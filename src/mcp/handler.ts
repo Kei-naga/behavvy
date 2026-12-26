@@ -2,8 +2,8 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import {
+  createBehavvyMcpServer,
   createPinnedChanges,
-  createStoryboardMcpServer,
   type McpServerDependencies,
 } from "./server.js";
 
@@ -114,7 +114,7 @@ export function createMcpHandler(
         });
       }
 
-      const server = createStoryboardMcpServer(deps, changes);
+      const server = createBehavvyMcpServer(deps, changes);
       const transport = new WebStandardStreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
         enableJsonResponse: true,
@@ -130,7 +130,7 @@ export function createMcpHandler(
 }
 
 export async function startStdioMcpServer(deps: McpServerDependencies): Promise<void> {
-  const server = createStoryboardMcpServer(deps);
+  const server = createBehavvyMcpServer(deps);
   const transport = new StdioServerTransport();
   await server.connect(transport);
 }

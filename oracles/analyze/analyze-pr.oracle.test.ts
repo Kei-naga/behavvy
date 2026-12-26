@@ -97,7 +97,7 @@ import fc from "fast-check";
 import {
   type AnalyzePrOptions,
   analyzePr,
-  type StoryboardConfig,
+  type BehavvyConfig,
 } from "../../src/core/analyze/index.js";
 import type {
   Exclusion,
@@ -408,7 +408,7 @@ function makeBasePr(files: ReadonlyArray<PrFile>): PullRequestData {
   };
 }
 
-function makeConfig(overrides: Partial<StoryboardConfig> = {}): StoryboardConfig {
+function makeConfig(overrides: Partial<BehavvyConfig> = {}): BehavvyConfig {
   return {
     language: overrides.language ?? "ja",
     ignore: overrides.ignore ?? [],

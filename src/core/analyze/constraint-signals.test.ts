@@ -11,7 +11,7 @@ import {
 import { analyzePr } from "./analyze-pr.js";
 import { analyzePrDeep } from "./analyze-pr-deep.js";
 import { type CodeParser, createTreeSitterCodeParser } from "./code-parser.js";
-import { DEFAULT_STORYBOARD_CONFIG, parseStoryboardConfig } from "./config.js";
+import { DEFAULT_BEHAVVY_CONFIG, parseBehavvyConfig } from "./config.js";
 import {
   classifyRisk,
   detectSchemaDefinitionChange,
@@ -246,7 +246,7 @@ describe("analyzePrDeep", () => {
       const { risks } = await analyzePrDeep(pr, {
         parser,
         config: {
-          ...DEFAULT_STORYBOARD_CONFIG,
+          ...DEFAULT_BEHAVVY_CONFIG,
           risk: { authPaths: [], publicApiPaths: [surface] },
         },
         repoSnapshot: {
@@ -275,7 +275,7 @@ describe("analyzePrDeep", () => {
     const pr = prOf([{ path, status: "added", added: [line] }]);
     const { risks } = await analyzePrDeep(pr, {
       parser,
-      config: parseStoryboardConfig("risk:\n  module_dependencies: true\n"),
+      config: parseBehavvyConfig("risk:\n  module_dependencies: true\n"),
       repoSnapshot: {
         trackedFiles: ["src/shared/base.ts", path],
         repoFiles: [

@@ -8,7 +8,7 @@ export const CONFIG_PATH = ".behavvy.yml";
 export const DEFAULT_MAX_CHANGED_LINES = 20_000 as const;
 
 /** What `.behavvy.yml` may hold; the READMEs list every setting (ADR-0037). */
-export const RawStoryboardConfigSchema = z
+export const RawBehavvyConfigSchema = z
   .object({
     language: z.enum(["ja", "en"]).optional(),
     ignore: z.array(NonEmptyStringSchema).optional(),
@@ -36,7 +36,7 @@ export const RawStoryboardConfigSchema = z
   })
   .strict();
 
-export interface StoryboardConfig {
+export interface BehavvyConfig {
   language: "ja" | "en";
   /** Globs of the files to leave out of the analysis; the last match decides, `!` undoes. */
   ignore: ReadonlyArray<string>;
@@ -58,7 +58,7 @@ export interface StoryboardConfig {
   };
 }
 
-export const DEFAULT_STORYBOARD_CONFIG: StoryboardConfig = {
+export const DEFAULT_BEHAVVY_CONFIG: BehavvyConfig = {
   language: "en",
   ignore: [],
   tests: [],
@@ -118,18 +118,18 @@ function parseYamlConfig(yamlText: string, source: string): unknown {
 }
 
 /** `source` names the file in the message of the `ConfigError` an invalid config throws. */
-export function parseStoryboardConfig(yamlText: string, source = CONFIG_PATH): StoryboardConfig {
+export function parseBehavvyConfig(yamlText: string, source = CONFIG_PATH): BehavvyConfig {
   const raw = parseYamlConfig(yamlText, source);
   if (raw === null || raw === undefined) {
     return {
-      language: DEFAULT_STORYBOARD_CONFIG.language,
+      language: DEFAULT_BEHAVVY_CONFIG.language,
       ignore: [],
       tests: [],
       risk: { authPaths: [] },
       limits: { maxChangedLines: DEFAULT_MAX_CHANGED_LINES },
     };
   }
-  const checked = RawStoryboardConfigSchema.safeParse(raw);
+  const checked = RawBehavvyConfigSchema.safeParse(raw);
   if (!checked.success) {
     const problems = checked.error.issues.map((issue) =>
       [...(issue.path.length > 0 ? [issue.path.join(".")] : []), describeIssue(issue)].join(": "),
@@ -138,7 +138,7 @@ export function parseStoryboardConfig(yamlText: string, source = CONFIG_PATH): S
   }
   const parsed = checked.data;
   return {
-    language: parsed.language ?? DEFAULT_STORYBOARD_CONFIG.language,
+    language: parsed.language ?? DEFAULT_BEHAVVY_CONFIG.language,
     ignore: parsed.ignore ?? [],
     tests: parsed.tests ?? [],
     risk: {

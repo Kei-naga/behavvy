@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildPr } from "../../../tests/support/builders/index.js";
-import {
-  analyzePrDeep,
-  createRegexCodeParser,
-  DEFAULT_STORYBOARD_CONFIG,
-} from "../analyze/index.js";
+import { analyzePrDeep, createRegexCodeParser, DEFAULT_BEHAVVY_CONFIG } from "../analyze/index.js";
 import { DeterministicRiskKindSchema, type FactRiskSignal } from "../schemas/index.js";
 import type { BoardLanguage } from "./render-html.js";
 import { describeSignal } from "./signal-text.js";
@@ -53,7 +49,7 @@ async function raiseEverySignal(): Promise<Array<FactRiskSignal>> {
     {
       parser: createRegexCodeParser(),
       config: {
-        ...DEFAULT_STORYBOARD_CONFIG,
+        ...DEFAULT_BEHAVVY_CONFIG,
         risk: { authPaths: [], publicApiPaths: ["src/api/**"], moduleDependencies: true },
       },
       repoSnapshot: {

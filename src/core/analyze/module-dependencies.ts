@@ -1,6 +1,6 @@
 import type { FactRiskSignal, Facts, PrData } from "../schemas/index.js";
 import type { CodeParser } from "./code-parser.js";
-import type { StoryboardConfig } from "./config.js";
+import type { BehavvyConfig } from "./config.js";
 import { classifyRisk } from "./constraint-signals.js";
 import {
   normalizeRepoPath,
@@ -114,7 +114,7 @@ export function detectModuleDependencyRisks(
   facts: Facts,
   snapshot: RepoAnalysisSnapshot | undefined,
   parser: CodeParser,
-  config: StoryboardConfig,
+  config: BehavvyConfig,
   roles: FileRoles = DEFAULT_FILE_ROLES,
 ): Array<FactRiskSignal> {
   if (config.risk.moduleDependencies !== true || snapshot?.baseFiles === undefined) {

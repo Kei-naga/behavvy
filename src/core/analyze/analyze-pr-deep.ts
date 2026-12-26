@@ -6,7 +6,7 @@ import {
   createRegexCodeParser,
   createTreeSitterCodeParser,
 } from "./code-parser.js";
-import { DEFAULT_STORYBOARD_CONFIG } from "./config.js";
+import { DEFAULT_BEHAVVY_CONFIG } from "./config.js";
 import { measureRepositoryCoverage } from "./coverage.js";
 import { buildDependencyGraph, type RepoFileSnapshot } from "./dependency-graph.js";
 import { createFileRoles } from "./file-roles.js";
@@ -89,7 +89,7 @@ export async function analyzePrDeep(
   options: AnalyzePrDeepOptions = {},
 ): Promise<Facts> {
   const settings = resolveAnalysisSettings(pr, options);
-  const config = settings.config ?? DEFAULT_STORYBOARD_CONFIG;
+  const config = settings.config ?? DEFAULT_BEHAVVY_CONFIG;
   const roles = createFileRoles(config.tests);
   const baseFacts = analyzePr(pr, settings);
   const settingsRisks = detectSettingsChanges(pr.files);

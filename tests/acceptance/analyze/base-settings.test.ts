@@ -4,7 +4,7 @@ import {
   analyzePrDeep,
   ConfigError,
   type PrFile,
-  parseStoryboardConfig,
+  parseBehavvyConfig,
 } from "../../../src/core/index.js";
 import { buildPr } from "../../support/builders/index.js";
 
@@ -71,7 +71,7 @@ describe("the settings a change is analyzed with", () => {
 
   it("uses the settings it is given instead of the ones at the base, even invalid ones", async () => {
     const files = [file("src/a.ts"), file("src/secret/b.ts")];
-    const config = parseStoryboardConfig('ignore: ["src/a.ts"]\n');
+    const config = parseBehavvyConfig('ignore: ["src/a.ts"]\n');
     for (const base of [HIDE, "language: EN\n"]) {
       expect((await analyze(files, { config: base }, { config })).included).toEqual([
         "src/secret/b.ts",

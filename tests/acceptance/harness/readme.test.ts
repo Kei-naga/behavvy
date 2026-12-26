@@ -2,10 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
-import {
-  parseStoryboardConfig,
-  RawStoryboardConfigSchema,
-} from "../../../src/core/analyze/config.js";
+import { parseBehavvyConfig, RawBehavvyConfigSchema } from "../../../src/core/analyze/config.js";
 import { LANGUAGES, type LanguageDefinition } from "../../../src/core/analyze/languages.js";
 
 const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
@@ -52,9 +49,9 @@ describe.each(["README.md", "README.ja.md"])("%s", (file) => {
     const examples = codeBlocks(readme, "yaml");
     expect(examples).toHaveLength(1);
     const example = examples[0] ?? "";
-    expect(() => parseStoryboardConfig(example)).not.toThrow();
+    expect(() => parseBehavvyConfig(example)).not.toThrow();
     expect(writtenPaths(parseYaml(example)).sort()).toEqual(
-      settingPaths(RawStoryboardConfigSchema).sort(),
+      settingPaths(RawBehavvyConfigSchema).sort(),
     );
   });
 

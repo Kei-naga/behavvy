@@ -5,8 +5,8 @@ import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it } from "vitest";
-import { parseStoryboardConfig, STICKY_COMMENT_MARKER } from "../../../src/core/index.js";
-import { createStoryboardMcpServer } from "../../../src/mcp/index.js";
+import { parseBehavvyConfig, STICKY_COMMENT_MARKER } from "../../../src/core/index.js";
+import { createBehavvyMcpServer } from "../../../src/mcp/index.js";
 import { buildPr } from "../../support/builders/index.js";
 import { InMemoryIssueComments } from "../../support/fakes/in-memory-issue-comments.js";
 import { createTestWorld } from "../../support/world.js";
@@ -68,18 +68,18 @@ function setup(options: {
     git(clone, "config", "--add", "remote.origin.pushurl", pushUrl);
   }
   const comments = new InMemoryIssueComments("me");
-  const server = createStoryboardMcpServer({
+  const server = createBehavvyMcpServer({
     scm: world.scm,
     boardStore: world.boardStore,
     clock: world.clock,
     defaultRepo: "Example/App",
-    ...(options.config !== undefined ? { config: parseStoryboardConfig(options.config) } : {}),
+    ...(options.config !== undefined ? { config: parseBehavvyConfig(options.config) } : {}),
     ...(options.publish ? { publish: { repoDir: clone, comments } } : {}),
   });
   return { world, origin, clone, comments, server };
 }
 
-async function connect(server: ReturnType<typeof createStoryboardMcpServer>): Promise<Client> {
+async function connect(server: ReturnType<typeof createBehavvyMcpServer>): Promise<Client> {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await server.connect(serverTransport);
   const client = new Client({ name: "test-mcp-client", version: "1.0.0" });
@@ -175,7 +175,7 @@ describe("publish_board", () => {
     await client.callTool({ name: "render_board", arguments: { change: CHANGE, narrative: null } });
     await client.callTool({ name: "publish_board", arguments: { change: CHANGE } });
 
-    const saved = await world.boardStore.loadBoardHtml(SAVED);
+    const saved = world.boardStore.savedHtml(SAVED);
     expect(saved).toContain(`<html lang="${lang}"`);
     const page = git(origin, "show", "gh-pages:changes/aaa1111..bbb2222/index.html");
     expect(page).toContain(`<html lang="${lang}"`);

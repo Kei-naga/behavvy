@@ -36,7 +36,7 @@ import fc from "fast-check";
 import {
   analyzePrDeep,
   createTreeSitterCodeParser,
-  DEFAULT_STORYBOARD_CONFIG,
+  DEFAULT_BEHAVVY_CONFIG,
   type FileContentPair,
 } from "../../src/core/analyze/index.js";
 import { FactsSchema, type PrData } from "../../src/core/schemas/index.js";
@@ -207,9 +207,9 @@ async function carriedBy(plan: Plan): Promise<Carried> {
   const facts = await analyzePrDeep(pr, {
     parser,
     config: {
-      ...DEFAULT_STORYBOARD_CONFIG,
+      ...DEFAULT_BEHAVVY_CONFIG,
       risk: {
-        ...DEFAULT_STORYBOARD_CONFIG.risk,
+        ...DEFAULT_BEHAVVY_CONFIG.risk,
         ...(publicApiPaths !== undefined ? { publicApiPaths } : {}),
       },
     },

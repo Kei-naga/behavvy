@@ -9,7 +9,7 @@ import {
   type PullRequestMeta,
   SCHEMA_VERSION,
 } from "../schemas/index.js";
-import { DEFAULT_STORYBOARD_CONFIG, type StoryboardConfig } from "./config.js";
+import { type BehavvyConfig, DEFAULT_BEHAVVY_CONFIG } from "./config.js";
 import {
   classifyRisk,
   detectSchemaDefinitionChange,
@@ -32,7 +32,7 @@ import { detectVerificationChanges } from "./verification-changes.js";
 
 export interface AnalyzePrOptions {
   gitattributes?: string;
-  config?: StoryboardConfig;
+  config?: BehavvyConfig;
 }
 
 const TEST_INSUFFICIENT_LINE_THRESHOLD = 50;
@@ -558,7 +558,7 @@ function copyMeta({ number, title, body, url, author }: PullRequestMeta): PullRe
 }
 
 export function analyzePr(pr: PrData, options: AnalyzePrOptions = {}): Facts {
-  const config = options.config ?? DEFAULT_STORYBOARD_CONFIG;
+  const config = options.config ?? DEFAULT_BEHAVVY_CONFIG;
   const matchBuiltIn = createLastMatch(BUILT_IN_NOISE_PATTERNS.flat());
   const gitattributesRules = parseGitattributes(options.gitattributes);
   const matchIgnore = createLastMatch(config.ignore);

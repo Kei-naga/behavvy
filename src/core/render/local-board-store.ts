@@ -47,16 +47,4 @@ export class LocalFileBoardStore implements BoardStore {
       throw error;
     }
   }
-
-  async loadBoardHtml(key: BoardKey): Promise<string | null> {
-    const { htmlPath } = this.resolvePaths(key);
-    try {
-      return await readFile(htmlPath, "utf8");
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-        return null;
-      }
-      throw error;
-    }
-  }
 }

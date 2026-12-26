@@ -1,4 +1,4 @@
-import { DEFAULT_STORYBOARD_CONFIG } from "../analyze/index.js";
+import { DEFAULT_BEHAVVY_CONFIG } from "../analyze/index.js";
 import {
   boardKeyOf,
   type IssueComment,
@@ -124,7 +124,7 @@ export function buildStickyComment(
 ): string {
   // The SHA goes into a code span unescaped, so it must be one that cannot leave it.
   validateBoardKey(boardKeyOf(board.facts.change));
-  const language = options.language ?? DEFAULT_STORYBOARD_CONFIG.language;
+  const language = options.language ?? DEFAULT_BEHAVVY_CONFIG.language;
   const labels = LABELS[language];
   const { facts, narrative } = board;
   const groups = groupSignals(facts.risks);
