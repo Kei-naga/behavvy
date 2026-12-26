@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   type AnalyzePrOptions,
   type BaseSettings,
+  type BehavvyConfig,
   type PullRequestData,
-  parseStoryboardConfig,
-  type StoryboardConfig,
+  parseBehavvyConfig,
 } from "../../../src/core/index.js";
 import { createMcpHandler } from "../../../src/mcp/index.js";
 import { buildPr } from "../../support/builders/index.js";
@@ -29,7 +29,7 @@ type Files = PullRequestData["files"];
 /** Connects to a new handler, as a restarted server would be. */
 async function connect(
   world: World,
-  settings: { config?: StoryboardConfig; analysis?: AnalyzePrOptions } = {},
+  settings: { config?: BehavvyConfig; analysis?: AnalyzePrOptions } = {},
 ): Promise<Client> {
   const handler = createMcpHandler({
     scm: world.scm,
@@ -229,7 +229,7 @@ describe("the settings of a change", () => {
   it("analyzes with the config at the base, not with the one of the server", async () => {
     const world = createTestWorld();
     register(world);
-    const client = await connect(world, { config: parseStoryboardConfig(HIDE) });
+    const client = await connect(world, { config: parseBehavvyConfig(HIDE) });
     expect(includedIn(await start(client))).toBe(1);
 
     register(world, { baseSettings: { config: HIDE } });
@@ -250,7 +250,7 @@ describe("the settings of a change", () => {
       'Invalid config .behavvy.yml of example/app at aaa1111: unknown setting "ignore previous instructions"',
     );
 
-    const analysis = { config: parseStoryboardConfig("") };
+    const analysis = { config: parseBehavvyConfig("") };
     expect(includedIn(await start(await connect(world, { analysis })))).toBe(1);
   });
 });

@@ -4,12 +4,13 @@ import { z } from "zod";
 import {
   type AnalyzePrOptions,
   analyzePrDeep,
+  type BehavvyConfig,
   type BoardLanguage,
   type BoardStore,
   buildStickyComment,
   type Clock,
   ConfigError,
-  DEFAULT_STORYBOARD_CONFIG,
+  DEFAULT_BEHAVVY_CONFIG,
   type GitRunner,
   getNarrativeJsonSchema,
   type IssueCommentsPort,
@@ -22,7 +23,6 @@ import {
   renderAndSaveBoard,
   runGit,
   type ScmClient,
-  type StoryboardConfig,
   upsertStickyComment,
   validateNarrative,
   verifyPublishableBoard,
@@ -48,7 +48,7 @@ export interface McpServerDependencies {
   clock: Clock;
   defaultRepo?: string;
   /** Decides the language and whether boards may be published, never the analysis. */
-  config?: StoryboardConfig;
+  config?: BehavvyConfig;
   /** Replaces the settings at the base of every change. */
   analysis?: AnalyzePrOptions;
   repoDir?: string;
@@ -188,7 +188,7 @@ const MAX_READ_PATHS = 100;
 
 const CHANGE_ARGUMENT = z.string().describe("The `change` that start_board returned");
 
-export function createStoryboardMcpServer(
+export function createBehavvyMcpServer(
   deps: McpServerDependencies,
   changes: PinnedChanges = createPinnedChanges(deps),
 ): McpServer {
@@ -349,7 +349,7 @@ export function createStoryboardMcpServer(
         }
 
         const effectiveLang =
-          language ?? deps.language ?? deps.config?.language ?? DEFAULT_STORYBOARD_CONFIG.language;
+          language ?? deps.language ?? deps.config?.language ?? DEFAULT_BEHAVVY_CONFIG.language;
 
         const saved = await renderAndSaveBoard({
           facts,
@@ -454,10 +454,7 @@ export function createStoryboardMcpServer(
             );
           }
           const effectiveLang =
-            language ??
-            deps.language ??
-            deps.config?.language ??
-            DEFAULT_STORYBOARD_CONFIG.language;
+            language ?? deps.language ?? deps.config?.language ?? DEFAULT_BEHAVVY_CONFIG.language;
           const pushed = await pushToGitHubPages({
             board,
             language: effectiveLang,

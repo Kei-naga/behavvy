@@ -13,12 +13,12 @@ export {
   type ParsedImport,
 } from "./code-parser.js";
 export {
+  type BehavvyConfig,
   CONFIG_PATH,
   ConfigError,
+  DEFAULT_BEHAVVY_CONFIG,
   DEFAULT_MAX_CHANGED_LINES,
-  DEFAULT_STORYBOARD_CONFIG,
-  parseStoryboardConfig,
-  type StoryboardConfig,
+  parseBehavvyConfig,
 } from "./config.js";
 export {
   buildDependencyGraph,

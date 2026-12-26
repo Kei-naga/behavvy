@@ -87,7 +87,7 @@ import {
   analyzePr,
   analyzePrDeep,
   createTreeSitterCodeParser,
-  DEFAULT_STORYBOARD_CONFIG,
+  DEFAULT_BEHAVVY_CONFIG,
   detectExportChanges,
   detectOverEngineeringSignals,
   detectPublicApiChanges,
@@ -834,9 +834,9 @@ async function risksAddedByExportDiff(
     })),
   };
   const config = {
-    ...DEFAULT_STORYBOARD_CONFIG,
+    ...DEFAULT_BEHAVVY_CONFIG,
     risk: {
-      ...DEFAULT_STORYBOARD_CONFIG.risk,
+      ...DEFAULT_BEHAVVY_CONFIG.risk,
       ...(publicApiPaths !== undefined ? { publicApiPaths: [...publicApiPaths] } : {}),
     },
   };

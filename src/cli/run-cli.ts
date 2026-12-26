@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import {
   type AnalyzePrOptions,
   analyzePrDeep,
+  type BehavvyConfig,
   type BoardLanguage,
   type BoardStore,
   buildStickyComment,
@@ -22,7 +23,7 @@ import {
   type Narrative,
   PrDataSchema,
   type PublishableBoard,
-  parseStoryboardConfig,
+  parseBehavvyConfig,
   publishToGitHubPages,
   pushToGitHubPages,
   refuseMovedHead,
@@ -32,7 +33,6 @@ import {
   renderBoardHtml,
   runGit,
   type ScmClient,
-  type StoryboardConfig,
   SystemClock,
   stageActionsArtifact,
   upsertStickyComment,
@@ -133,21 +133,18 @@ async function readOptionalFile(filePath: string | undefined): Promise<string | 
   return readFile(filePath, "utf8");
 }
 
-async function loadConfig(explicitPath: string, cwd: string): Promise<StoryboardConfig> {
-  return parseStoryboardConfig(
-    await readFile(path.resolve(cwd, explicitPath), "utf8"),
-    explicitPath,
-  );
+async function loadConfig(explicitPath: string, cwd: string): Promise<BehavvyConfig> {
+  return parseBehavvyConfig(await readFile(path.resolve(cwd, explicitPath), "utf8"), explicitPath);
 }
 
 /** The config for what the person at this machine decides: the language, and publishing. */
 async function loadOptionalConfig(
   explicitPath: string | undefined,
   cwd: string,
-): Promise<StoryboardConfig | undefined> {
+): Promise<BehavvyConfig | undefined> {
   if (explicitPath !== undefined) return loadConfig(explicitPath, cwd);
   const content = await readOptionalFile(path.join(cwd, CONFIG_PATH));
-  return content !== undefined ? parseStoryboardConfig(content) : undefined;
+  return content !== undefined ? parseBehavvyConfig(content) : undefined;
 }
 
 /** Only the files named by options: the rest comes from the base of the change (ADR-0042). */
@@ -172,7 +169,7 @@ function parseLanguage(raw: string | undefined): BoardLanguage | undefined {
 /** The language of text for readers: `--lang`, else the config; undefined leaves the default. */
 function resolveLanguage(
   raw: string | undefined,
-  config: StoryboardConfig | undefined,
+  config: BehavvyConfig | undefined,
 ): BoardLanguage | undefined {
   return parseLanguage(raw) ?? config?.language;
 }

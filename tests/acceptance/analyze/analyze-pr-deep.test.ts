@@ -11,7 +11,7 @@ import {
   buildBoard,
   type Facts,
   FactsSchema,
-  parseStoryboardConfig,
+  parseBehavvyConfig,
   renderBoardHtml,
 } from "../../../src/core/index.js";
 import { createMcpHandler } from "../../../src/mcp/index.js";
@@ -22,7 +22,7 @@ import { untrustedData } from "../../support/mcp-results.js";
 const execFileAsync = promisify(execFile);
 
 // A repository that names src/api as its published contract.
-const API_SURFACE_CONFIG = parseStoryboardConfig('risk:\n  public_api_paths: ["src/api/**"]\n');
+const API_SURFACE_CONFIG = parseBehavvyConfig('risk:\n  public_api_paths: ["src/api/**"]\n');
 
 async function git(args: ReadonlyArray<string>, cwd: string): Promise<string> {
   const { stdout } = await execFileAsync("git", [...args], { cwd, encoding: "utf8" });

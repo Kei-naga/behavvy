@@ -29,8 +29,7 @@ export class InMemoryBoardStore implements BoardStore {
     return entry === undefined ? null : structuredClone(entry.board);
   }
 
-  async loadBoardHtml(key: BoardKey): Promise<string | null> {
-    const entry = this.boards.get(this.toKey(key));
-    return entry === undefined ? null : entry.html;
+  savedHtml(key: BoardKey): string | undefined {
+    return this.boards.get(this.toKey(key))?.html;
   }
 }

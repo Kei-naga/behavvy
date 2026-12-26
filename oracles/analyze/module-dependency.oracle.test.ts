@@ -5,7 +5,7 @@
  * returns. It owns `src/core/analyze/module-dependencies.ts`.
  *
  * ```ts
- * const config = parseStoryboardConfig("risk:\n  module_dependencies: true\n");
+ * const config = parseBehavvyConfig("risk:\n  module_dependencies: true\n");
  * analyzePrDeep(pr("src/a/m0.ts", '+import { v } from "../b/m0";'), { config, repoSnapshot })
  * // → module-dependency-new (medium) from src/a to src/b, citing src/a/m0.ts
  * analyzePrDeep(pr("src/a/m0.ts", '+import { v } from "../b/m0";'), { repoSnapshot })
@@ -66,7 +66,7 @@ import {
   type CodeParser,
   createTreeSitterCodeParser,
   type FileContentPair,
-  parseStoryboardConfig,
+  parseBehavvyConfig,
   type RepoAnalysisSnapshot,
 } from "../../src/core/analyze/index.js";
 import type { FactRiskSignal, PrData } from "../../src/core/schemas/index.js";
@@ -359,7 +359,7 @@ async function drive(
     const options =
       plan.setting === "no config"
         ? { parser }
-        : { parser, config: parseStoryboardConfig(CONFIG_YAML[plan.setting]) };
+        : { parser, config: parseBehavvyConfig(CONFIG_YAML[plan.setting]) };
     observe("full", toObserved((await analyzePrDeep(pr, { ...options, repoSnapshot })).risks));
     observe("patch", toObserved((await analyzePrDeep(pr, options)).risks));
   } catch (error) {

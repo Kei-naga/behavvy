@@ -213,7 +213,7 @@ describe("Behavvy MCP server (in-process Streamable HTTP)", () => {
 
     const key = { repo: "example/app", baseSha: "aaa1111", sha: "bbb2222" };
     const savedBoard = await world.boardStore.loadBoard(key);
-    const savedHtml = await world.boardStore.loadBoardHtml(key);
+    const savedHtml = world.boardStore.savedHtml(key);
     expect(savedBoard?.narrative).toEqual(validNarrative);
     expect(savedBoard?.generation).toEqual({
       mode: "manual",

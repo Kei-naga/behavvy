@@ -139,7 +139,7 @@ describe("renderAndSaveBoard acceptance flow", () => {
 
     const key = { repo: "example/app", baseSha: "1111aaa", sha: "2222bbb" };
     const loadedBoard = await world.boardStore.loadBoard(key);
-    const loadedHtml = await world.boardStore.loadBoardHtml(key);
+    const loadedHtml = world.boardStore.savedHtml(key);
 
     expect(loadedBoard).toEqual(saved.board);
     expect(loadedHtml).toBe(saved.html);
@@ -372,9 +372,7 @@ describe("renderAndSaveBoard acceptance flow", () => {
     expect(
       await store.loadBoard({ repo: "other/repo", baseSha: "aaa0000", sha: "bbb9999" }),
     ).toBeNull();
-    expect(
-      await store.loadBoardHtml({ repo: "example/app", baseSha: "aaa0000", sha: "bbb9999" }),
-    ).toBe(saved.html);
+    expect(readFileSync(saved.htmlPath, "utf8")).toBe(saved.html);
     expect(saved.html).toContain("Facts-only");
     expect(saved.html).toContain("Fact");
   });

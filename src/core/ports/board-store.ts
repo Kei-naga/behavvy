@@ -23,7 +23,6 @@ export interface SavedBoardPaths {
 export interface BoardStore {
   saveBoard(key: BoardKey, board: Board, html: string): Promise<SavedBoardPaths>;
   loadBoard(key: BoardKey): Promise<Board | null>;
-  loadBoardHtml(key: BoardKey): Promise<string | null>;
 }
 
 export function validateBoardKey(key: BoardKey): void {

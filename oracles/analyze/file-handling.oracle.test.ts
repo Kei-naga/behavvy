@@ -47,7 +47,7 @@ import fc from "fast-check";
 import {
   analyzePrDeep,
   createTreeSitterCodeParser,
-  DEFAULT_STORYBOARD_CONFIG,
+  DEFAULT_BEHAVVY_CONFIG,
   type RepoAnalysisSnapshot,
 } from "../../src/core/analyze/index.js";
 import type { Facts, PrData, PrFile } from "../../src/core/schemas/index.js";
@@ -696,7 +696,7 @@ async function drive(
   try {
     const facts = await analyzePrDeep(toPr(plan), {
       config: {
-        ...DEFAULT_STORYBOARD_CONFIG,
+        ...DEFAULT_BEHAVVY_CONFIG,
         ignore: toList(plan.ignore),
         tests: toList(plan.tests),
         risk: {

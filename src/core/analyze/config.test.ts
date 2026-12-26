@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ConfigError, DEFAULT_MAX_CHANGED_LINES, parseStoryboardConfig } from "./config.js";
+import { ConfigError, DEFAULT_MAX_CHANGED_LINES, parseBehavvyConfig } from "./config.js";
 
-describe("parseStoryboardConfig", () => {
+describe("parseBehavvyConfig", () => {
   it("returns default configuration for empty YAML", () => {
-    expect(parseStoryboardConfig("")).toEqual({
+    expect(parseBehavvyConfig("")).toEqual({
       language: "en",
       ignore: [],
       tests: [],
@@ -27,7 +27,7 @@ risk:
 limits:
   max_changed_lines: 5000
 `;
-    expect(parseStoryboardConfig(yaml)).toEqual({
+    expect(parseBehavvyConfig(yaml)).toEqual({
       language: "en",
       ignore: ["examples/**", "!examples/auth/**"],
       tests: ["qa/**"],
@@ -38,40 +38,38 @@ limits:
 
   it("keeps risk.public_api_paths apart from unset, so an explicit empty list names no surface", () => {
     expect(
-      parseStoryboardConfig('risk:\n  public_api_paths: ["src/index.ts"]\n').risk.publicApiPaths,
+      parseBehavvyConfig('risk:\n  public_api_paths: ["src/index.ts"]\n').risk.publicApiPaths,
     ).toEqual(["src/index.ts"]);
-    expect(parseStoryboardConfig("risk:\n  public_api_paths: []\n").risk.publicApiPaths).toEqual(
-      [],
-    );
-    expect(parseStoryboardConfig("risk:\n  auth_paths: []\n").risk).not.toHaveProperty(
+    expect(parseBehavvyConfig("risk:\n  public_api_paths: []\n").risk.publicApiPaths).toEqual([]);
+    expect(parseBehavvyConfig("risk:\n  auth_paths: []\n").risk).not.toHaveProperty(
       "publicApiPaths",
     );
-    expect(() => parseStoryboardConfig('risk:\n  public_api_paths: [""]\n')).toThrow();
+    expect(() => parseBehavvyConfig('risk:\n  public_api_paths: [""]\n')).toThrow();
   });
 
   it("reads risk.module_dependencies as a boolean only", () => {
     for (const value of [true, false]) {
       expect(
-        parseStoryboardConfig(`risk:\n  module_dependencies: ${value}\n`).risk.moduleDependencies,
+        parseBehavvyConfig(`risk:\n  module_dependencies: ${value}\n`).risk.moduleDependencies,
       ).toBe(value);
     }
-    expect(() => parseStoryboardConfig("risk:\n  module_dependencies: [src]\n")).toThrow();
+    expect(() => parseBehavvyConfig("risk:\n  module_dependencies: [src]\n")).toThrow();
   });
 
   it("reads publish.allow_private_pages as a boolean only and leaves it unset by default", () => {
     for (const value of [true, false]) {
-      expect(parseStoryboardConfig(`publish:\n  allow_private_pages: ${value}\n`).publish).toEqual({
+      expect(parseBehavvyConfig(`publish:\n  allow_private_pages: ${value}\n`).publish).toEqual({
         allowPrivatePages: value,
       });
     }
-    expect(parseStoryboardConfig("language: en\n")).not.toHaveProperty("publish");
-    expect(() => parseStoryboardConfig('publish:\n  allow_private_pages: "yes"\n')).toThrow();
-    expect(() => parseStoryboardConfig("publish:\n  allow_private: true\n")).toThrow();
+    expect(parseBehavvyConfig("language: en\n")).not.toHaveProperty("publish");
+    expect(() => parseBehavvyConfig('publish:\n  allow_private_pages: "yes"\n')).toThrow();
+    expect(() => parseBehavvyConfig("publish:\n  allow_private: true\n")).toThrow();
   });
 
   it("reads language, and falls back to English when the file does not name one", () => {
-    expect(parseStoryboardConfig("language: ja\n").language).toBe("ja");
-    expect(parseStoryboardConfig("ignore: []\n").language).toBe("en");
+    expect(parseBehavvyConfig("language: ja\n").language).toBe("ja");
+    expect(parseBehavvyConfig("ignore: []\n").language).toBe("en");
   });
 
   it.each([
@@ -90,21 +88,21 @@ limits:
     ["risk:\n  auth: []\n", 'risk: unknown setting "auth"'],
     ["a: 1\nlanguage: fr\n", 'language: expected "ja" or "en"; unknown setting "a"'],
   ])("says where %j is wrong, in one line without schema terms", (yaml, problem) => {
-    expect(() => parseStoryboardConfig(yaml, "other.yml")).toThrow(
+    expect(() => parseBehavvyConfig(yaml, "other.yml")).toThrow(
       new ConfigError("other.yml", problem),
     );
   });
 
   it("names the file and the line of a syntax error", () => {
-    expect(() => parseStoryboardConfig("ignore: [\n")).toThrow(
+    expect(() => parseBehavvyConfig("ignore: [\n")).toThrow(
       /^Invalid config \.behavvy\.yml: [^\n]+ at line \d+, column \d+$/,
     );
   });
 
   it("rejects invalid limit values, unsupported languages, and unknown keys", () => {
-    expect(() => parseStoryboardConfig("limits:\n  max_changed_lines: 0\n")).toThrow();
-    expect(() => parseStoryboardConfig("language: EN\n")).toThrow();
-    expect(() => parseStoryboardConfig("language: fr\n")).toThrow();
-    expect(() => parseStoryboardConfig("unknown_key: true\n")).toThrow();
+    expect(() => parseBehavvyConfig("limits:\n  max_changed_lines: 0\n")).toThrow();
+    expect(() => parseBehavvyConfig("language: EN\n")).toThrow();
+    expect(() => parseBehavvyConfig("language: fr\n")).toThrow();
+    expect(() => parseBehavvyConfig("unknown_key: true\n")).toThrow();
   });
 });

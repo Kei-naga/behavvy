@@ -1,6 +1,6 @@
 import type { FactRiskSignal, PrData, PrFile } from "../schemas/index.js";
 import type { AnalyzePrOptions } from "./analyze-pr.js";
-import { CONFIG_PATH, parseStoryboardConfig } from "./config.js";
+import { CONFIG_PATH, parseBehavvyConfig } from "./config.js";
 import { classifyRisk } from "./constraint-signals.js";
 
 export const GITATTRIBUTES_PATH = ".gitattributes";
@@ -14,7 +14,7 @@ export function resolveAnalysisSettings(pr: PrData, given: AnalyzePrOptions): An
   const config =
     given.config ??
     (configText !== undefined
-      ? parseStoryboardConfig(configText, `${CONFIG_PATH} of ${pr.repo} at ${pr.baseSha}`)
+      ? parseBehavvyConfig(configText, `${CONFIG_PATH} of ${pr.repo} at ${pr.baseSha}`)
       : undefined);
   const gitattributes = given.gitattributes ?? baseGitattributes;
   return {

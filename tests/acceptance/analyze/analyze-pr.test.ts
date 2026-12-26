@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { analyzePr, FactsSchema, parseStoryboardConfig } from "../../../src/core/index.js";
+import { analyzePr, FactsSchema, parseBehavvyConfig } from "../../../src/core/index.js";
 import { buildPr } from "../../support/builders/index.js";
 
 describe("analyzePr acceptance flow", () => {
   it("produces schema-valid Facts with noise exclusions, diff ranges, and deterministic risks", () => {
-    const config = parseStoryboardConfig(`
+    const config = parseBehavvyConfig(`
 language: ja
 ignore:
   - "generated_client/**"

@@ -1,4 +1,4 @@
-import type { StoryboardConfig } from "../analyze/index.js";
+import type { BehavvyConfig } from "../analyze/index.js";
 import type { ScmClient } from "../ports/index.js";
 
 export interface PagesRefusal {
@@ -16,7 +16,7 @@ const HOW_TO_ALLOW =
 export async function refusePrivatePages(
   scm: Pick<ScmClient, "isPublicRepository">,
   repo: string,
-  config: StoryboardConfig | undefined,
+  config: BehavvyConfig | undefined,
 ): Promise<PagesRefusal | undefined> {
   if (config?.publish?.allowPrivatePages === true) return undefined;
   try {

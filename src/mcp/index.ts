@@ -5,4 +5,4 @@ export {
   startHttpMcpServer,
   startStdioMcpServer,
 } from "./handler.js";
-export { createStoryboardMcpServer, type McpServerDependencies } from "./server.js";
+export { createBehavvyMcpServer, type McpServerDependencies } from "./server.js";
