@@ -36,7 +36,7 @@ Add Behavvy to `.mcp.json` at the root of your repository:
   "mcpServers": {
     "behavvy": {
       "command": "npx",
-      "args": ["-y", "behavvy@0.1.0-beta.0", "mcp"]
+      "args": ["-y", "behavvy@0.1.0-beta.1", "mcp"]
     }
   }
 }
@@ -80,7 +80,7 @@ In Claude Code, a hook can have a board made and published each time the agent o
           {
             "type": "command",
             "if": "Bash(gh pr create *)",
-            "command": "npx -y behavvy@0.1.0-beta.0 hook pr-create",
+            "command": "npx -y behavvy@0.1.0-beta.1 hook pr-create",
             "timeout": 60
           }
         ]
@@ -91,7 +91,7 @@ In Claude Code, a hook can have a board made and published each time the agent o
           {
             "type": "command",
             "if": "PowerShell(gh pr create *)",
-            "command": "npx -y behavvy@0.1.0-beta.0 hook pr-create",
+            "command": "npx -y behavvy@0.1.0-beta.1 hook pr-create",
             "timeout": 60
           }
         ]
