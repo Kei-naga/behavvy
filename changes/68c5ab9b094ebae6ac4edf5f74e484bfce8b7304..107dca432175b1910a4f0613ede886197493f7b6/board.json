@@ -1,0 +1,1704 @@
+{
+  "schemaVersion": 3,
+  "generatedAt": "2026-12-26T14:25:47.514Z",
+  "generation": {
+    "mode": "manual",
+    "generator": "claude-code",
+    "model": "Claude"
+  },
+  "degraded": false,
+  "facts": {
+    "schemaVersion": 3,
+    "change": {
+      "repo": "Kei-naga/behavvy",
+      "baseSha": "68c5ab9b094ebae6ac4edf5f74e484bfce8b7304",
+      "headSha": "107dca432175b1910a4f0613ede886197493f7b6",
+      "pullRequest": {
+        "number": 202,
+        "title": "Remove unused ports and the old product name from code",
+        "body": "## Summary\n\nRemoves code that only tests used, and finishes the rename to Behavvy in identifiers before v0.1.0.\n\n- Delete the `IdGenerator` port, its implementation, its fake and its tests.\n- Remove `loadBoardHtml` from `BoardStore`. The render tests now read the saved file, or what the in-memory fake recorded (`savedHtml`).\n- Rename `StoryboardConfig`, `RawStoryboardConfigSchema`, `DEFAULT_STORYBOARD_CONFIG`, `parseStoryboardConfig` and `createStoryboardMcpServer` to their Behavvy names.\n\nCloses #193\n\n## Behavior & Laws\n\n- Oracles / Laws: unchanged. Five oracle files only follow the renamed identifiers, one of them in the code example of its law block. `oracles/laws.lock.json` is unchanged.\n- Acceptance tests: the board rendering, MCP and test harness tests are adjusted; the harness tests no longer check the removed ID generator.\n- `oracle-gaps` result (source, seed, remaining gaps): `src/core/analyze/analyze-pr.ts` and `src/core/analyze/module-dependencies.ts`, seed 42, 575 of 575 mutants killed, 0 gaps\n\n- [ ] This pull request changes `oracles/laws.lock.json` (law/behavior change — needs spec approval)\n- [x] This pull request does not change behavior (refactoring, docs, chore)\n\n## Design decisions\n\n- [x] This pull request makes no design decision (the product name follows ADR-0029)\n- [ ] ADRs added or superseded:\n\n## Definition of Done\n\n- [x] The behavior and laws are approved and covered by oracles and/or acceptance tests\n- [x] `oracle-gaps` completed with 0 unresolved gaps on owned modules (no separate `oracles-review` was run, because no law, model or check changed)\n- [x] `npm run check` passes (including `lint:oracles` and `typecheck`)\n- [x] No `skip` / `only` / `test.fails` or disabled oracle lint rules remain\n- [x] Related documentation is updated (N/A: no behavior or usage changed)\n\n## Notes for reviewers\n\nAn AI agent wrote this change. The repository name (`PR-Storyboard`) and the temporary directory prefixes in tests and `scripts/oracle-laws.mjs` keep the old name, because they are not identifiers.\n\nagy review: 1 round, 0 findings.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+        "url": "https://github.com/Kei-naga/behavvy/pull/202",
+        "author": "Kei-naga"
+      }
+    },
+    "files": [
+      {
+        "path": "oracles/analyze/analyze-pr.oracle.test.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 97,
+            "end": 103
+          },
+          {
+            "start": 408,
+            "end": 414
+          }
+        ]
+      },
+      {
+        "path": "oracles/analyze/code-risks.oracle.test.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 3,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 87,
+            "end": 93
+          },
+          {
+            "start": 834,
+            "end": 842
+          }
+        ]
+      },
+      {
+        "path": "oracles/analyze/export-changes.oracle.test.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 3,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 36,
+            "end": 42
+          },
+          {
+            "start": 207,
+            "end": 215
+          }
+        ]
+      },
+      {
+        "path": "oracles/analyze/file-handling.oracle.test.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 47,
+            "end": 53
+          },
+          {
+            "start": 696,
+            "end": 702
+          }
+        ]
+      },
+      {
+        "path": "oracles/analyze/module-dependency.oracle.test.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 3,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 5,
+            "end": 11
+          },
+          {
+            "start": 66,
+            "end": 72
+          },
+          {
+            "start": 359,
+            "end": 365
+          }
+        ]
+      },
+      {
+        "path": "src/cli/run-cli.ts",
+        "status": "modified",
+        "additions": 7,
+        "deletions": 10,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 6,
+            "end": 12
+          },
+          {
+            "start": 23,
+            "end": 29
+          },
+          {
+            "start": 33,
+            "end": 38
+          },
+          {
+            "start": 133,
+            "end": 150
+          },
+          {
+            "start": 169,
+            "end": 175
+          }
+        ]
+      },
+      {
+        "path": "src/core/analyze/analyze-pr-deep.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 6,
+            "end": 12
+          },
+          {
+            "start": 89,
+            "end": 95
+          }
+        ]
+      },
+      {
+        "path": "src/core/analyze/analyze-pr.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 3,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 9,
+            "end": 15
+          },
+          {
+            "start": 32,
+            "end": 38
+          },
+          {
+            "start": 558,
+            "end": 564
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [
+            "AnalyzePrOptions"
+          ],
+          "added": []
+        }
+      },
+      {
+        "path": "src/core/analyze/base-settings.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 6
+          },
+          {
+            "start": 14,
+            "end": 20
+          }
+        ]
+      },
+      {
+        "path": "src/core/analyze/config.test.ts",
+        "status": "modified",
+        "additions": 22,
+        "deletions": 24,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 9
+          },
+          {
+            "start": 27,
+            "end": 33
+          },
+          {
+            "start": 38,
+            "end": 75
+          },
+          {
+            "start": 88,
+            "end": 108
+          }
+        ]
+      },
+      {
+        "path": "src/core/analyze/config.ts",
+        "status": "modified",
+        "additions": 7,
+        "deletions": 7,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 8,
+            "end": 14
+          },
+          {
+            "start": 36,
+            "end": 42
+          },
+          {
+            "start": 58,
+            "end": 64
+          },
+          {
+            "start": 118,
+            "end": 135
+          },
+          {
+            "start": 138,
+            "end": 144
+          }
+        ],
+        "exportChanges": {
+          "removed": [
+            "DEFAULT_STORYBOARD_CONFIG",
+            "RawStoryboardConfigSchema",
+            "StoryboardConfig",
+            "parseStoryboardConfig"
+          ],
+          "changed": [],
+          "added": [
+            "BehavvyConfig",
+            "DEFAULT_BEHAVVY_CONFIG",
+            "RawBehavvyConfigSchema",
+            "parseBehavvyConfig"
+          ]
+        }
+      },
+      {
+        "path": "src/core/analyze/constraint-signals.test.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 3,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 11,
+            "end": 17
+          },
+          {
+            "start": 246,
+            "end": 252
+          },
+          {
+            "start": 275,
+            "end": 281
+          }
+        ]
+      },
+      {
+        "path": "src/core/analyze/index.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 3,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 13,
+            "end": 24
+          }
+        ],
+        "exportChanges": {
+          "removed": [
+            "DEFAULT_STORYBOARD_CONFIG",
+            "StoryboardConfig",
+            "parseStoryboardConfig"
+          ],
+          "changed": [],
+          "added": [
+            "BehavvyConfig",
+            "DEFAULT_BEHAVVY_CONFIG",
+            "parseBehavvyConfig"
+          ]
+        }
+      },
+      {
+        "path": "src/core/analyze/module-dependencies.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 6
+          },
+          {
+            "start": 114,
+            "end": 120
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [
+            "detectModuleDependencyRisks"
+          ],
+          "added": []
+        }
+      },
+      {
+        "path": "src/core/index.ts",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 6,
+            "end": 15
+          }
+        ],
+        "exportChanges": {
+          "removed": [
+            "IdGenerator",
+            "RandomIdGenerator"
+          ],
+          "changed": [],
+          "added": []
+        }
+      },
+      {
+        "path": "src/core/ports/board-store.ts",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 23,
+            "end": 28
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [
+            "BoardStore"
+          ],
+          "added": []
+        }
+      },
+      {
+        "path": "src/core/ports/id-generator.test.ts",
+        "status": "deleted",
+        "additions": 0,
+        "deletions": 14,
+        "classification": "included",
+        "changedLineRanges": []
+      },
+      {
+        "path": "src/core/ports/id-generator.ts",
+        "status": "deleted",
+        "additions": 0,
+        "deletions": 11,
+        "classification": "included",
+        "changedLineRanges": [],
+        "exportChanges": {
+          "removed": [
+            "IdGenerator",
+            "RandomIdGenerator"
+          ],
+          "changed": [],
+          "added": []
+        }
+      },
+      {
+        "path": "src/core/ports/index.ts",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 9,
+            "end": 14
+          }
+        ],
+        "exportChanges": {
+          "removed": [
+            "IdGenerator",
+            "RandomIdGenerator"
+          ],
+          "changed": [],
+          "added": []
+        }
+      },
+      {
+        "path": "src/core/publish/sticky-comment.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 4
+          },
+          {
+            "start": 124,
+            "end": 130
+          }
+        ]
+      },
+      {
+        "path": "src/core/publish/visibility.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 4
+          },
+          {
+            "start": 16,
+            "end": 22
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [
+            "refusePrivatePages"
+          ],
+          "added": []
+        }
+      },
+      {
+        "path": "src/core/render/local-board-store.ts",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 12,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 47,
+            "end": 50
+          }
+        ]
+      },
+      {
+        "path": "src/core/render/render-html.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 4
+          },
+          {
+            "start": 879,
+            "end": 885
+          }
+        ]
+      },
+      {
+        "path": "src/core/render/signal-text.test.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 6,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 6
+          },
+          {
+            "start": 49,
+            "end": 55
+          }
+        ]
+      },
+      {
+        "path": "src/mcp/handler.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 3,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 2,
+            "end": 9
+          },
+          {
+            "start": 114,
+            "end": 120
+          },
+          {
+            "start": 130,
+            "end": 136
+          }
+        ]
+      },
+      {
+        "path": "src/mcp/index.ts",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 5,
+            "end": 8
+          }
+        ],
+        "exportChanges": {
+          "removed": [
+            "createStoryboardMcpServer"
+          ],
+          "changed": [],
+          "added": [
+            "createBehavvyMcpServer"
+          ]
+        }
+      },
+      {
+        "path": "src/mcp/server.ts",
+        "status": "modified",
+        "additions": 6,
+        "deletions": 9,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 4,
+            "end": 16
+          },
+          {
+            "start": 23,
+            "end": 28
+          },
+          {
+            "start": 48,
+            "end": 54
+          },
+          {
+            "start": 188,
+            "end": 194
+          },
+          {
+            "start": 349,
+            "end": 355
+          },
+          {
+            "start": 454,
+            "end": 460
+          }
+        ],
+        "exportChanges": {
+          "removed": [
+            "createStoryboardMcpServer"
+          ],
+          "changed": [
+            "McpServerDependencies"
+          ],
+          "added": [
+            "createBehavvyMcpServer"
+          ]
+        }
+      },
+      {
+        "path": "tests/acceptance/analyze/analyze-pr-deep.test.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 11,
+            "end": 17
+          },
+          {
+            "start": 22,
+            "end": 28
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/analyze/analyze-pr.test.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 10
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/analyze/base-settings.test.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 4,
+            "end": 10
+          },
+          {
+            "start": 71,
+            "end": 77
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/harness/deterministic-execution.test.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 12,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 2,
+            "end": 32
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/harness/readme.test.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 6,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 2,
+            "end": 8
+          },
+          {
+            "start": 49,
+            "end": 57
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/mcp/mcp-server.test.ts",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 213,
+            "end": 219
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/mcp/pinned-change.test.ts",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 5,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 4,
+            "end": 12
+          },
+          {
+            "start": 29,
+            "end": 35
+          },
+          {
+            "start": 229,
+            "end": 235
+          },
+          {
+            "start": 250,
+            "end": 256
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/mcp/publish-board.test.ts",
+        "status": "modified",
+        "additions": 6,
+        "deletions": 6,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 5,
+            "end": 12
+          },
+          {
+            "start": 68,
+            "end": 85
+          },
+          {
+            "start": 175,
+            "end": 181
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/render/render-board.test.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 4,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 139,
+            "end": 145
+          },
+          {
+            "start": 372,
+            "end": 378
+          }
+        ]
+      },
+      {
+        "path": "tests/support/fakes/fixed-id-generator.ts",
+        "status": "deleted",
+        "additions": 0,
+        "deletions": 12,
+        "classification": "included",
+        "changedLineRanges": []
+      },
+      {
+        "path": "tests/support/fakes/in-memory-board-store.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 3,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 29,
+            "end": 35
+          }
+        ]
+      },
+      {
+        "path": "tests/support/fakes/index.ts",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 4
+          }
+        ]
+      },
+      {
+        "path": "tests/support/world.test.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 5,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 2,
+            "end": 14
+          }
+        ]
+      },
+      {
+        "path": "tests/support/world.ts",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 9,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 11
+          },
+          {
+            "start": 13,
+            "end": 18
+          }
+        ]
+      }
+    ],
+    "verificationFiles": [
+      "oracles/analyze/analyze-pr.oracle.test.ts",
+      "oracles/analyze/ci-deploy.oracle.test.ts",
+      "oracles/analyze/code-risks.oracle.test.ts",
+      "oracles/analyze/coverage.oracle.test.ts",
+      "oracles/analyze/dependency-graph.oracle.test.ts",
+      "oracles/analyze/export-changes.oracle.test.ts",
+      "oracles/analyze/file-handling.oracle.test.ts",
+      "oracles/analyze/module-dependency.oracle.test.ts",
+      "oracles/analyze/risk-file-roles.oracle.test.ts",
+      "oracles/analyze/schema-definition.oracle.test.ts",
+      "oracles/analyze/verification-changes.oracle.test.ts",
+      "oracles/render/coverage.oracle.test.ts",
+      "oracles/render/exclusion.oracle.test.ts",
+      "oracles/render/export-changes.oracle.test.ts",
+      "oracles/validate/board-checks.oracle.test.ts",
+      "oracles/validate/validate-narrative.oracle.test.ts",
+      "src/cli/hooks/gh-pr-create.test.ts",
+      "src/cli/run-cli.test.ts",
+      "src/core/analyze/code-parser.test.ts",
+      "src/core/analyze/config.test.ts",
+      "src/core/analyze/constraint-signals.test.ts",
+      "src/core/analyze/file-roles.test.ts",
+      "src/core/analyze/glob.test.ts",
+      "src/core/analyze/languages.test.ts",
+      "src/core/analyze/risk-order.test.ts",
+      "src/core/analyze/verification-changes.test.ts",
+      "src/core/analyze/worktree.test.ts",
+      "src/core/ports/board-store.test.ts",
+      "src/core/ports/clock.test.ts",
+      "src/core/ports/scm.test.ts",
+      "src/core/publish/git-pages.test.ts",
+      "src/core/publish/sticky-comment.test.ts",
+      "src/core/publish/targets.test.ts",
+      "src/core/render/build-board.test.ts",
+      "src/core/render/render-flow-svg.test.ts",
+      "src/core/render/render-html.test.ts",
+      "src/core/render/sanitize.test.ts",
+      "src/core/render/signal-text.test.ts",
+      "src/core/scm/git-change.test.ts",
+      "src/core/scm/github.test.ts",
+      "src/core/validate/validate-narrative.test.ts",
+      "tests/acceptance/analyze/analyze-pr-deep.test.ts",
+      "tests/acceptance/analyze/analyze-pr.test.ts",
+      "tests/acceptance/analyze/base-settings.test.ts",
+      "tests/acceptance/cli/hook-pr-create.test.ts",
+      "tests/acceptance/cli/publish.test.ts",
+      "tests/acceptance/cli/run-cli.test.ts",
+      "tests/acceptance/collect/collect-pr.test.ts",
+      "tests/acceptance/harness/adr-lint-rules.test.ts",
+      "tests/acceptance/harness/adr-on-stop.test.ts",
+      "tests/acceptance/harness/agy-review-gate.test.ts",
+      "tests/acceptance/harness/antigravity-hooks.test.ts",
+      "tests/acceptance/harness/deterministic-execution.test.ts",
+      "tests/acceptance/harness/doc-references.test.ts",
+      "tests/acceptance/harness/oracle-gaps-report.test.ts",
+      "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+      "tests/acceptance/harness/oracle-laws.test.ts",
+      "tests/acceptance/harness/readme.test.ts",
+      "tests/acceptance/harness/safety-gate.test.ts",
+      "tests/acceptance/harness/session-start.test.ts",
+      "tests/acceptance/mcp/mcp-server.test.ts",
+      "tests/acceptance/mcp/mcp-stdio.test.ts",
+      "tests/acceptance/mcp/pinned-change.test.ts",
+      "tests/acceptance/mcp/publish-board.test.ts",
+      "tests/acceptance/render/render-board.snapshot.test.ts",
+      "tests/acceptance/render/render-board.test.ts",
+      "tests/contract/github-issue-comments.contract.test.ts",
+      "tests/contract/github-scm-client.contract.test.ts",
+      "tests/contract/schemas.contract.test.ts",
+      "tests/contract/validate-narrative.contract.test.ts",
+      "tests/support/builders/pr-builder.test.ts",
+      "tests/support/fakes/fixed-clock.test.ts",
+      "tests/support/world.test.ts"
+    ],
+    "risks": [
+      {
+        "kind": "assertion-removed",
+        "severity": "medium",
+        "path": "tests/acceptance/harness/deterministic-execution.test.ts",
+        "added": 0,
+        "removed": 3,
+        "evidence": [
+          {
+            "path": "tests/acceptance/harness/deterministic-execution.test.ts"
+          }
+        ],
+        "hardToReverse": false
+      },
+      {
+        "kind": "assertion-removed",
+        "severity": "medium",
+        "path": "tests/support/world.test.ts",
+        "added": 0,
+        "removed": 2,
+        "evidence": [
+          {
+            "path": "tests/support/world.test.ts"
+          }
+        ],
+        "hardToReverse": false
+      },
+      {
+        "kind": "expectation-changed",
+        "severity": "low",
+        "path": "src/core/analyze/config.test.ts",
+        "added": 18,
+        "removed": 18,
+        "evidence": [
+          {
+            "path": "src/core/analyze/config.test.ts"
+          }
+        ],
+        "hardToReverse": false
+      },
+      {
+        "kind": "expectation-changed",
+        "severity": "low",
+        "path": "tests/acceptance/harness/readme.test.ts",
+        "added": 1,
+        "removed": 1,
+        "evidence": [
+          {
+            "path": "tests/acceptance/harness/readme.test.ts"
+          }
+        ],
+        "hardToReverse": false
+      },
+      {
+        "kind": "expectation-changed",
+        "severity": "low",
+        "path": "tests/acceptance/render/render-board.test.ts",
+        "added": 1,
+        "removed": 1,
+        "evidence": [
+          {
+            "path": "tests/acceptance/render/render-board.test.ts"
+          }
+        ],
+        "hardToReverse": false
+      },
+      {
+        "kind": "test-deletion",
+        "severity": "low",
+        "path": "src/core/ports/id-generator.test.ts",
+        "deletedImplementations": [
+          "src/core/ports/id-generator.ts"
+        ],
+        "evidence": [
+          {
+            "path": "src/core/ports/id-generator.test.ts"
+          }
+        ],
+        "hardToReverse": false
+      },
+      {
+        "kind": "test-deletion",
+        "severity": "high",
+        "path": "tests/support/fakes/fixed-id-generator.ts",
+        "deletedImplementations": [],
+        "evidence": [
+          {
+            "path": "tests/support/fakes/fixed-id-generator.ts"
+          }
+        ],
+        "hardToReverse": false
+      }
+    ],
+    "coverage": {
+      "unjudged": [],
+      "repository": {
+        "depth": "head-and-base",
+        "sourcesRead": 173,
+        "sourcesTotal": 173
+      }
+    },
+    "dependencyGraph": {
+      "modules": [
+        {
+          "id": "oracles/analyze",
+          "changed": true
+        },
+        {
+          "id": "oracles/render",
+          "changed": false
+        },
+        {
+          "id": "oracles/validate",
+          "changed": false
+        },
+        {
+          "id": "src/cli",
+          "changed": true
+        },
+        {
+          "id": "src/cli/hooks",
+          "changed": false
+        },
+        {
+          "id": "src/core",
+          "changed": true
+        },
+        {
+          "id": "src/core/analyze",
+          "changed": true
+        },
+        {
+          "id": "src/core/collect",
+          "changed": false
+        },
+        {
+          "id": "src/core/ports",
+          "changed": true
+        },
+        {
+          "id": "src/core/publish",
+          "changed": true
+        },
+        {
+          "id": "src/core/render",
+          "changed": true
+        },
+        {
+          "id": "src/core/schemas",
+          "changed": false
+        },
+        {
+          "id": "src/core/scm",
+          "changed": false
+        },
+        {
+          "id": "src/core/validate",
+          "changed": false
+        },
+        {
+          "id": "src/mcp",
+          "changed": true
+        },
+        {
+          "id": "tests/acceptance/analyze",
+          "changed": true
+        },
+        {
+          "id": "tests/acceptance/cli",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/collect",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/harness",
+          "changed": true
+        },
+        {
+          "id": "tests/acceptance/mcp",
+          "changed": true
+        },
+        {
+          "id": "tests/acceptance/render",
+          "changed": true
+        },
+        {
+          "id": "tests/contract",
+          "changed": false
+        },
+        {
+          "id": "tests/support",
+          "changed": true
+        },
+        {
+          "id": "tests/support/builders",
+          "changed": false
+        },
+        {
+          "id": "tests/support/fakes",
+          "changed": true
+        }
+      ],
+      "edges": [
+        {
+          "from": "oracles/analyze",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "oracles/analyze",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "oracles/render",
+          "to": "src/core/render"
+        },
+        {
+          "from": "oracles/validate",
+          "to": "src/core/render"
+        },
+        {
+          "from": "src/cli",
+          "to": "src/cli/hooks"
+        },
+        {
+          "from": "src/cli",
+          "to": "src/core"
+        },
+        {
+          "from": "src/cli",
+          "to": "src/mcp"
+        },
+        {
+          "from": "src/cli/hooks",
+          "to": "src/core"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/collect"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/publish"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/render"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/scm"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/validate"
+        },
+        {
+          "from": "src/core/analyze",
+          "to": "oracles/analyze"
+        },
+        {
+          "from": "src/core/analyze",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "src/core/collect",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "src/core/ports",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "src/core/render"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "src/core/validate"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "src/core/render",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "src/core/render",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "src/core/render",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "src/core/render",
+          "to": "tests/support/builders"
+        },
+        {
+          "from": "src/core/render",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "src/core/scm",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "src/core/scm",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "src/mcp",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/analyze",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/analyze",
+          "to": "src/mcp"
+        },
+        {
+          "from": "tests/acceptance/analyze",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/analyze",
+          "to": "tests/support/builders"
+        },
+        {
+          "from": "tests/acceptance/analyze",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "tests/acceptance/cli",
+          "to": "src/cli"
+        },
+        {
+          "from": "tests/acceptance/cli",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/cli",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/cli",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "tests/acceptance/collect",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/collect",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/harness",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "tests/acceptance/harness",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/mcp",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/mcp",
+          "to": "src/mcp"
+        },
+        {
+          "from": "tests/acceptance/mcp",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/mcp",
+          "to": "tests/support/builders"
+        },
+        {
+          "from": "tests/acceptance/mcp",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "tests/acceptance/render",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/render",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "tests/acceptance/render",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/render",
+          "to": "tests/support/builders"
+        },
+        {
+          "from": "tests/acceptance/render",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "tests/contract",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/support",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "tests/support/fakes",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/support/fakes",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "tests/support/fakes",
+          "to": "src/core/schemas"
+        }
+      ]
+    },
+    "stats": {
+      "totalFiles": 41,
+      "includedFiles": 41,
+      "excludedFiles": 0,
+      "totalAdditions": 113,
+      "totalDeletions": 205,
+      "truncated": false
+    }
+  },
+  "narrative": {
+    "schemaVersion": 2,
+    "summary": {
+      "headline": "テストからしか使われないポートと旧称 Storyboard の識別子がコードからなくなり、利用者から見える CLI・MCP・設定の動作は変えない。",
+      "why": "製品名は Behavvy に変わった（ADR-0029）が、設定や MCP サーバの識別子には旧称が残っていた。また、IdGenerator と BoardStore.loadBoardHtml には製品側の呼び出し元がなく、ポートが実際に使う範囲より多くを約束していた。Issue #193 はこれらの整理を求めており、v0.1.0 の公開前に、コードを読む人と BoardStore を実装する人の混乱をなくすのが目的。",
+      "approach": "使われていないポートを実装・フェイク・テストごと削除し、残りは識別子の置き換えだけにした。保存された HTML の確認は、ポートのメソッドではなく、保存先のファイルかフェイクの記録を直接読む形に変えた。",
+      "what": "IdGenerator と RandomIdGenerator を削除し、BoardStore の契約を saveBoard と loadBoard の 2 つにした。StoryboardConfig、parseStoryboardConfig、createStoryboardMcpServer などを Behavvy の名前に変えた。oracle は参照する名前だけが変わり、laws.lock.json は変わらない。",
+      "userImpact": {
+        "hasImpact": false,
+        "description": "CLI のコマンド、設定ファイルの書式、MCP のツール、ボードの表示を変える差分はない。影響を受けるのは、このリポジトリのコードを直接 import する開発者だけ。"
+      },
+      "evidence": [
+        {
+          "path": "src/core/ports/board-store.ts"
+        },
+        {
+          "path": "src/core/ports/id-generator.ts"
+        },
+        {
+          "path": "src/core/analyze/config.ts"
+        },
+        {
+          "path": "src/mcp/server.ts"
+        }
+      ]
+    },
+    "asIsToBe": [
+      {
+        "topic": "ボード保存先の契約",
+        "actor": "BoardStore を実装・利用する開発者",
+        "asIs": "BoardStore の実装は、保存とボードの読み込みに加えて、製品では呼ばれない HTML の読み込み（loadBoardHtml）も用意する必要があった。",
+        "toBe": "必要なのは saveBoard と loadBoard だけになる。保存される HTML の内容と場所は変わらない。使われないポートをなくす目的に対応する。",
+        "evidence": [
+          {
+            "path": "src/core/ports/board-store.ts"
+          },
+          {
+            "path": "src/core/render/local-board-store.ts"
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "tests/acceptance/render/render-board.test.ts"
+            },
+            {
+              "path": "tests/acceptance/mcp/mcp-server.test.ts"
+            },
+            {
+              "path": "tests/acceptance/mcp/publish-board.test.ts"
+            }
+          ]
+        }
+      },
+      {
+        "topic": "ID 生成のポート",
+        "actor": "core を import する開発者",
+        "asIs": "core は IdGenerator と RandomIdGenerator を公開していたが、使うのはテストだけだった。",
+        "toBe": "どちらも core から取得できない。テスト環境の再現性の確認は時計だけを対象にする。使われないポートをなくす目的に対応する。",
+        "evidence": [
+          {
+            "path": "src/core/index.ts"
+          },
+          {
+            "path": "src/core/ports/id-generator.ts"
+          },
+          {
+            "path": "tests/support/world.ts"
+          }
+        ],
+        "verification": {
+          "status": "uncovered"
+        }
+      },
+      {
+        "topic": "設定と MCP サーバの識別子",
+        "actor": "コードを読む・import する開発者",
+        "asIs": "設定の型・既定値・解析関数と MCP サーバの生成関数が、旧称の Storyboard を名乗っていた。",
+        "toBe": "BehavvyConfig、DEFAULT_BEHAVVY_CONFIG、parseBehavvyConfig、createBehavvyMcpServer になり、製品名と一致する。設定の解釈と既定値は同じ。旧称をなくす目的に対応する。",
+        "evidence": [
+          {
+            "path": "src/core/analyze/config.ts"
+          },
+          {
+            "path": "src/core/analyze/index.ts"
+          },
+          {
+            "path": "src/mcp/server.ts"
+          },
+          {
+            "path": "src/mcp/index.ts"
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "src/core/analyze/config.test.ts"
+            },
+            {
+              "path": "tests/acceptance/analyze/base-settings.test.ts"
+            },
+            {
+              "path": "tests/acceptance/mcp/pinned-change.test.ts"
+            }
+          ]
+        }
+      }
+    ],
+    "discrepancies": {
+      "unexplainedChanges": [],
+      "unimplementedClaims": []
+    },
+    "readingGuide": {
+      "startingPoints": [
+        {
+          "path": "src/core/ports/board-store.ts",
+          "reason": "BoardStore の契約から何がなくなったかが分かる。"
+        },
+        {
+          "path": "src/core/render/local-board-store.ts",
+          "reason": "削除された HTML 読み込みの実装と、残る保存・読み込みを確かめられる。"
+        },
+        {
+          "path": "src/core/analyze/config.ts",
+          "reason": "改名の中心。設定の解釈と既定値が変わっていないかを確かめられる。"
+        },
+        {
+          "path": "tests/acceptance/render/render-board.test.ts",
+          "reason": "保存された HTML の確認方法がどう変わったかが分かる。"
+        },
+        {
+          "path": "tests/acceptance/harness/deterministic-execution.test.ts",
+          "reason": "減った検証が、削除した ID 生成だけを対象にしていたかを確かめられる。"
+        }
+      ],
+      "fileSummaries": [
+        {
+          "path": "oracles/analyze/analyze-pr.oracle.test.ts",
+          "summary": "設定の型名だけが新しい名前に変わる。"
+        },
+        {
+          "path": "oracles/analyze/code-risks.oracle.test.ts",
+          "summary": "既定設定の参照名だけが変わる。"
+        },
+        {
+          "path": "oracles/analyze/export-changes.oracle.test.ts",
+          "summary": "既定設定の参照名だけが変わる。"
+        },
+        {
+          "path": "oracles/analyze/file-handling.oracle.test.ts",
+          "summary": "既定設定の参照名だけが変わる。"
+        },
+        {
+          "path": "oracles/analyze/module-dependency.oracle.test.ts",
+          "summary": "設定の解析関数の名前が、law のコード例を含めて変わる。"
+        },
+        {
+          "path": "src/cli/run-cli.ts",
+          "summary": "CLI が設定を読む処理で、新しい型名と関数名を使う。"
+        },
+        {
+          "path": "src/core/analyze/analyze-pr-deep.ts",
+          "summary": "既定設定の参照名だけが変わる。"
+        },
+        {
+          "path": "src/core/analyze/analyze-pr.ts",
+          "summary": "設定の型名と既定設定の参照名だけが変わる。"
+        },
+        {
+          "path": "src/core/analyze/base-settings.ts",
+          "summary": "base の設定を解析する関数の名前だけが変わる。"
+        },
+        {
+          "path": "src/core/analyze/config.test.ts",
+          "summary": "設定の解析の期待値は同じまま、呼ぶ関数の名前が変わる。"
+        },
+        {
+          "path": "src/core/analyze/config.ts",
+          "summary": "設定のスキーマ・型・既定値・解析関数を Behavvy の名前に変える。"
+        },
+        {
+          "path": "src/core/analyze/constraint-signals.test.ts",
+          "summary": "既定設定と解析関数の参照名だけが変わる。"
+        },
+        {
+          "path": "src/core/analyze/index.ts",
+          "summary": "改名した設定関連の識別子を公開する。"
+        },
+        {
+          "path": "src/core/analyze/module-dependencies.ts",
+          "summary": "設定の型名だけが変わる。"
+        },
+        {
+          "path": "src/core/index.ts",
+          "summary": "IdGenerator と RandomIdGenerator の公開をやめる。"
+        },
+        {
+          "path": "src/core/ports/board-store.ts",
+          "summary": "BoardStore の契約から loadBoardHtml を外す。"
+        },
+        {
+          "path": "src/core/ports/id-generator.test.ts",
+          "summary": "削除した RandomIdGenerator のテストを削除する。"
+        },
+        {
+          "path": "src/core/ports/id-generator.ts",
+          "summary": "製品で使われていない ID 生成のポートと実装を削除する。"
+        },
+        {
+          "path": "src/core/ports/index.ts",
+          "summary": "ID 生成のポートの公開をやめる。"
+        },
+        {
+          "path": "src/core/publish/sticky-comment.ts",
+          "summary": "コメントの既定の言語を取る参照名だけが変わる。"
+        },
+        {
+          "path": "src/core/publish/visibility.ts",
+          "summary": "設定の型名だけが変わる。"
+        },
+        {
+          "path": "src/core/render/local-board-store.ts",
+          "summary": "保存済み HTML を読むメソッドを削除する。保存とボードの読み込みは同じ。"
+        },
+        {
+          "path": "src/core/render/render-html.ts",
+          "summary": "ボードの既定の言語を取る参照名だけが変わる。"
+        },
+        {
+          "path": "src/core/render/signal-text.test.ts",
+          "summary": "既定設定の参照名だけが変わる。"
+        },
+        {
+          "path": "src/mcp/handler.ts",
+          "summary": "新しい名前の関数で MCP サーバを作る。"
+        },
+        {
+          "path": "src/mcp/index.ts",
+          "summary": "createBehavvyMcpServer を公開する。"
+        },
+        {
+          "path": "src/mcp/server.ts",
+          "summary": "MCP サーバの生成関数と設定の参照名が変わる。"
+        },
+        {
+          "path": "tests/acceptance/analyze/analyze-pr-deep.test.ts",
+          "summary": "設定関連の参照名だけが変わる。"
+        },
+        {
+          "path": "tests/acceptance/analyze/analyze-pr.test.ts",
+          "summary": "設定関連の参照名だけが変わる。"
+        },
+        {
+          "path": "tests/acceptance/analyze/base-settings.test.ts",
+          "summary": "設定関連の参照名だけが変わる。"
+        },
+        {
+          "path": "tests/acceptance/harness/deterministic-execution.test.ts",
+          "summary": "ID の検証を外し、時計の再現性と独立性の検証を残す。"
+        },
+        {
+          "path": "tests/acceptance/harness/readme.test.ts",
+          "summary": "README の設定例を解析する関数の名前が変わる。"
+        },
+        {
+          "path": "tests/acceptance/mcp/mcp-server.test.ts",
+          "summary": "保存された HTML をフェイクの記録から確かめる。"
+        },
+        {
+          "path": "tests/acceptance/mcp/pinned-change.test.ts",
+          "summary": "MCP サーバの生成関数の参照名が変わる。"
+        },
+        {
+          "path": "tests/acceptance/mcp/publish-board.test.ts",
+          "summary": "HTML をフェイクの記録から確かめ、改名した識別子を使う。"
+        },
+        {
+          "path": "tests/acceptance/render/render-board.test.ts",
+          "summary": "保存された HTML を、実際のファイルかフェイクの記録から確かめる。"
+        },
+        {
+          "path": "tests/support/fakes/fixed-id-generator.ts",
+          "summary": "削除したポートのフェイクを削除する。"
+        },
+        {
+          "path": "tests/support/fakes/in-memory-board-store.ts",
+          "summary": "loadBoardHtml を、テスト専用の savedHtml に置き換える。"
+        },
+        {
+          "path": "tests/support/fakes/index.ts",
+          "summary": "FixedIdGenerator の公開をやめる。"
+        },
+        {
+          "path": "tests/support/world.test.ts",
+          "summary": "ID の検証を外し、時計が独立していることの検証を残す。"
+        },
+        {
+          "path": "tests/support/world.ts",
+          "summary": "テスト環境から ID 生成と idPrefix を外す。"
+        }
+      ]
+    },
+    "risks": [
+      {
+        "kind": "other",
+        "severity": "low",
+        "title": "ID 生成に関する検証がなくなる",
+        "detail": "テスト環境の検証から ID の期待値が消え、RandomIdGenerator のテストも削除された。対象の実装とフェイクも同じ PR で削除されている。",
+        "evidence": [
+          {
+            "path": "tests/acceptance/harness/deterministic-execution.test.ts"
+          },
+          {
+            "path": "tests/support/world.test.ts"
+          },
+          {
+            "path": "src/core/ports/id-generator.test.ts"
+          }
+        ]
+      },
+      {
+        "kind": "breaking-change",
+        "severity": "low",
+        "title": "内部モジュールの公開名が変わる",
+        "detail": "ソースやビルド後のファイルを直接 import するコードは、旧い名前では動かなくなる。package.json に exports はなく、ライブラリとしての入口は案内していない。",
+        "evidence": [
+          {
+            "path": "src/core/index.ts"
+          },
+          {
+            "path": "src/core/analyze/index.ts"
+          },
+          {
+            "path": "src/mcp/index.ts"
+          }
+        ]
+      }
+    ]
+  }
+}
