@@ -7,6 +7,21 @@ export const CONFIG_PATH = ".behavvy.yml";
 
 export const DEFAULT_MAX_CHANGED_LINES = 20_000 as const;
 
+/** Where boards can be published (ADR-0048). */
+export const PUBLISH_TARGETS = ["github-pages", "actions-artifact"] as const;
+export type PublishTarget = (typeof PUBLISH_TARGETS)[number];
+
+const isRunnerLabel = (value: unknown): boolean =>
+  NonEmptyStringSchema.safeParse(value).success &&
+  // GitHub would evaluate an expression, and with it text the repository did not choose.
+  !String(value).includes("${{");
+
+// Not a z.union: that reports what is wrong with one label, in the words for a glob.
+const RunnerSchema = z.custom<string | Array<string>>((value) => {
+  const labels = [value].flat();
+  return labels.length > 0 && labels.every(isRunnerLabel);
+}, "expected a runner label or a list of them, without expressions");
+
 /** What `.behavvy.yml` may hold; the READMEs list every setting (ADR-0037). */
 export const RawBehavvyConfigSchema = z
   .object({
@@ -29,7 +44,8 @@ export const RawBehavvyConfigSchema = z
       .optional(),
     publish: z
       .object({
-        allow_private_pages: z.boolean().optional(),
+        target: z.enum(PUBLISH_TARGETS).optional(),
+        runner: RunnerSchema.optional(),
       })
       .strict()
       .optional(),
@@ -53,8 +69,10 @@ export interface BehavvyConfig {
     maxChangedLines: number;
   };
   publish?: {
-    /** Whether boards may go to GitHub Pages although the repository is not public (ADR-0030). */
-    allowPrivatePages?: boolean;
+    /** Where boards go; naming GitHub Pages also allows it for a repository that is not public. */
+    target?: PublishTarget;
+    /** The labels of the runner that makes Artifacts; only the default branch's config counts. */
+    runner?: ReadonlyArray<string>;
   };
 }
 
@@ -86,6 +104,11 @@ const TYPE_NAMES: Readonly<Record<string, string>> = {
   object: "a mapping of settings",
 };
 
+/** Settings that are gone, and what to write instead. */
+const RETIRED_SETTINGS: ReadonlyMap<string, string> = new Map([
+  ["allow_private_pages", "write `target: github-pages` to allow GitHub Pages"],
+]);
+
 const quoteAll = (values: ReadonlyArray<unknown>): string =>
   values.map((value) => JSON.stringify(value)).join(" or ");
 
@@ -101,10 +124,23 @@ function describeIssue(issue: z.core.$ZodIssue): string {
     case "too_small":
       return `expected ${issue.minimum} or more`;
     case "unrecognized_keys":
-      return `unknown setting ${quoteAll(issue.keys)}`;
+      return [
+        `unknown setting ${quoteAll(issue.keys)}`,
+        ...issue.keys.flatMap((key) => RETIRED_SETTINGS.get(key) ?? []),
+      ].join("; ");
     default:
       return issue.message;
   }
+}
+
+function publishSettings({
+  target,
+  runner,
+}: NonNullable<z.infer<typeof RawBehavvyConfigSchema>["publish"]>): BehavvyConfig["publish"] {
+  return {
+    ...(target !== undefined ? { target } : {}),
+    ...(runner !== undefined ? { runner: [runner].flat() } : {}),
+  };
 }
 
 function parseYamlConfig(yamlText: string, source: string): unknown {
@@ -153,8 +189,6 @@ export function parseBehavvyConfig(yamlText: string, source = CONFIG_PATH): Beha
     limits: {
       maxChangedLines: parsed.limits?.max_changed_lines ?? DEFAULT_MAX_CHANGED_LINES,
     },
-    ...(parsed.publish?.allow_private_pages !== undefined
-      ? { publish: { allowPrivatePages: parsed.publish.allow_private_pages } }
-      : {}),
+    ...(parsed.publish !== undefined ? { publish: publishSettings(parsed.publish) } : {}),
   };
 }

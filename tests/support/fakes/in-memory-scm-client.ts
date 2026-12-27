@@ -1,9 +1,18 @@
-import type { PullRequestRef, ScmClient } from "../../../src/core/ports/index.js";
+import type {
+  PullRequestRef,
+  ScmClient,
+  WorkflowRun,
+  WorkflowRunRef,
+} from "../../../src/core/ports/index.js";
 import { PrDataSchema, type PullRequestData } from "../../../src/core/schemas/index.js";
 
 export class InMemoryScmClient implements ScmClient {
   /** What every repository answers when asked whether it is public; an Error is thrown. */
   publicAnswer: boolean | Error = true;
+  /** The files of every default branch by path; an Error is thrown. */
+  defaultBranch: Readonly<Record<string, string>> | Error = {};
+  /** Answers what a pushed commit started. */
+  workflowRun: (ref: WorkflowRunRef) => WorkflowRun | undefined = () => undefined;
   private readonly pullRequests = new Map<string, PullRequestData>();
   readonly requestedPullRequests: Array<PullRequestRef> = [];
 
@@ -37,5 +46,14 @@ export class InMemoryScmClient implements ScmClient {
   async isPublicRepository(_repo: string): Promise<boolean> {
     if (this.publicAnswer instanceof Error) throw this.publicAnswer;
     return this.publicAnswer;
+  }
+
+  async getDefaultBranchFile(_repo: string, path: string): Promise<string | undefined> {
+    if (this.defaultBranch instanceof Error) throw this.defaultBranch;
+    return this.defaultBranch[path];
+  }
+
+  async getWorkflowRun(ref: WorkflowRunRef): Promise<WorkflowRun | undefined> {
+    return this.workflowRun(ref);
   }
 }

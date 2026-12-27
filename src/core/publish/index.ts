@@ -1,12 +1,21 @@
+export type { BoardWorkflow } from "./board-workflow.js";
+export { type GitRunner, runGit } from "./git-branch.js";
 export {
   defaultGitHubPagesUrl,
-  type GitRunner,
   type PushedBoard,
   type PushToGitHubPagesInput,
   pushToGitHubPages,
-  runGit,
 } from "./git-pages.js";
 export { type MovedHeadRefusal, refuseMovedHead } from "./moved-head.js";
+export {
+  type PlaceBoardWorkflowInput,
+  type PlaceBoardWorkflowResult,
+  type PublishBoardInput,
+  type PublishBoardResult,
+  placeBoardWorkflow,
+  publishBoard,
+} from "./publish-board.js";
+export { explainRefusal, type PublishRefusal } from "./publish-refusals.js";
 export {
   type PushRepositoryInput,
   type PushRepositoryRefusal,
@@ -23,13 +32,10 @@ export {
   upsertStickyComment,
 } from "./sticky-comment.js";
 export {
-  type ActionsArtifactInput,
   type GitHubPagesInput,
   type PublishableBoard,
   type PublishedBoard,
-  type PublishTarget,
   publishToGitHubPages,
-  stageActionsArtifact,
   verifyPublishableBoard,
 } from "./targets.js";
 export { type PagesRefusal, refusePrivatePages } from "./visibility.js";

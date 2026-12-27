@@ -18,6 +18,8 @@ export {
   ConfigError,
   DEFAULT_BEHAVVY_CONFIG,
   DEFAULT_MAX_CHANGED_LINES,
+  PUBLISH_TARGETS,
+  type PublishTarget,
   parseBehavvyConfig,
 } from "./config.js";
 export {

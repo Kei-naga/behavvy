@@ -85,6 +85,7 @@ describe("Behavvy MCP server over stdio", () => {
 
       const tools = await client.listTools();
       expect(tools.tools.map((t) => t.name).sort()).toEqual([
+        "place_board_workflow",
         "publish_board",
         "read_changes",
         "render_board",
@@ -96,6 +97,12 @@ describe("Behavvy MCP server over stdio", () => {
         render_board: {
           readOnlyHint: false,
           destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: true,
+        },
+        place_board_workflow: {
+          readOnlyHint: false,
+          destructiveHint: true,
           idempotentHint: true,
           openWorldHint: true,
         },

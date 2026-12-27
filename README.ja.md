@@ -58,13 +58,17 @@ HTML ファイルができるので、ブラウザで開きます。GitHub に�
 
 > PR 123 のボードを公開して。
 
-ボードが GitHub Pages に公開され、リンクが PR にコメントされます。コミットを追加で push したら、もう一度、ボードの作成と公開を指示します。コメントのリンク先は新しいボードに変わり、前のボードも元の URL に残ります。
+ボードが公開され、リンクが PR にコメントされます。コミットを追加で push したら、もう一度、ボードの作成と公開を指示します。コメントのリンク先は新しいボードに変わり、前のボードも元の URL に残ります。
 
-初めて公開した後に、GitHub Pages を有効にします。**Settings → Pages** で **Deploy from a branch** を選び、`gh-pages` と `/ (root)` を指定します。
+**Public リポジトリ**では、GitHub Pages に公開します。初めて公開した後に、GitHub Pages を有効にします。**Settings → Pages** で **Deploy from a branch** を選び、`gh-pages` と `/ (root)` を指定します。
 
-- **Private リポジトリの場合:** 公開したページは誰でも見られることがあるため、[設定](#設定)で許可しない限り公開しない。
 - **すでに GitHub Pages を使っている場合:** サイトを `gh-pages` から配信しているときだけ、ボードが表示される。公開すると、サイト全体で Jekyll が無効になる。
 - **公開したボードを消す場合:** `gh-pages` ブランチから `changes/<base SHA>..<head SHA>/` を削除して push する。`pr-<番号>/` がそのボードを開くなら、それも削除する。ブランチの Git の履歴には残る。
+
+**Private と Internal のリポジトリ**では、[設定](#設定)の `publish.target` で公開先を選ぶまで、どこにも公開しません。
+
+- **`actions-artifact`:** ボードを GitHub Actions の Artifact にする。開けるのは、リポジトリを読める人だけ。30 日で期限が切れるので、必要ならもう一度公開する。初回は、エージェントが小さなワークフローを見せ、確認を取ってから `behavvy-boards` ブランチに置く。ワークフローは、ボードを公開するたびに 1 回動く。`publish.runner` を書けば、自前のランナーで動く。
+- **`github-pages`:** ボードを見られる人は、GitHub のプランで変わる。Free の Private リポジトリでは Pages を使えない。Pro と Team では誰でも見られる。Enterprise Cloud ではサイトの公開範囲の設定で決まる。
 
 ### 3. 自動でボードを作る（任意）
 
@@ -117,7 +121,7 @@ Claude Code では、エージェントが PR を作るたびに、フックで�
 
 設定しなくても使えます。既定の動作を変えたいときは、リポジトリのルートに `.behavvy.yml` を置いて必要な項目だけを書きます。
 
-`ignore`・`tests`・`risk`・`limits` は、PR のベースブランチにある設定を使います。マージすると効き始め、すでに開いている PR には、ベースブランチを取り込むと効きます。PR の中で設定を変えても、その PR 自身のボードには影響しません。`language` と `publish` は手元の設定を使うので、変えたらエージェントを再起動します。
+`ignore`・`tests`・`risk`・`limits` は、PR のベースブランチにある設定を使います。マージすると効き始め、すでに開いている PR には、ベースブランチを取り込むと効きます。PR の中で設定を変えても、その PR 自身のボードには影響しません。`language` と `publish.target` は手元の設定を使うので、変えたらエージェントを再起動します。`publish.runner` は、既定ブランチの設定を使います。
 
 ```yaml
 # ボードの見出しやラベルの言語。en（既定）か ja。
@@ -152,8 +156,11 @@ limits:
   max_changed_lines: 20000
 
 publish:
-  # リポジトリが Public でなくても GitHub Pages に公開する。既定では公開しない。
-  allow_private_pages: false
+  # ボードの公開先。github-pages か actions-artifact。Public リポジトリでは省略できる。
+  # 省略すると GitHub Pages に公開し、リポジトリが Private に変わったら公開を止める。
+  target: actions-artifact
+  # Artifact を作るランナーのラベル。リストで書くと、すべてのラベルを持つランナーで動く。
+  runner: ubuntu-slim
 ```
 
 `generated/`・`vendor/`・`dist/`・`e2e/` は、本番コードを置くリポジトリもあるので、名前だけでは判断しません。本番コードを置いていなければ、上の例から、その行を写してください。
@@ -162,8 +169,8 @@ publish:
 
 ## 今後の予定
 
-- GitHub Pages 以外の公開先を増やす（Amazon S3 などのクラウドストレージ）
-- Private リポジトリのボードもチーム内で共有できる、チームサーバを用意する
+- チームのボードを残し、一覧・検索できるチームサーバを用意する
+- 公開先を増やす（Cloudflare など）
 
 ## ライセンス
 

@@ -186,6 +186,12 @@
     "limits": "One changed TS, Python, or Markdown file per history (added, modified, deleted, or patch-only) from representative roles (no root, tests/, testdata/, docs/; plain or *.test.* names); which paths take each role is checked by src/core/analyze/file-roles.test.ts; abstractions are TypeScript only, and Markdown files hold the same TypeScript."
   },
   {
+    "id": "place-only-acknowledged-workflow",
+    "statement": "For every placing operation, the workflow is placed only when the Artifact is the specified target and the acknowledged content equals what should be placed now. Only the workflow file changes, and otherwise nothing is written.",
+    "authority": "docs/adr/0048-private-boards-as-actions-artifacts.md; issue #204; Decision by Kei-naga (GitHub Kei-naga), 2026-12-27",
+    "limits": "Up to four operations with two boards of one repository, and one lost race per operation. A clone of a fork (ADR-0038) and a moved head (ADR-0047) refuse every publish. The workflow is compared as parsed YAML, with each action pinned to some commit."
+  },
+  {
     "id": "public-api-change-detection-and-severity",
     "statement": "For every changed source file that is neither a test nor a doc file, public-api with severity high fires iff its path or previous path matches a configured public API path and its exports changed (an export added or removed, or its kind or normalized signature changed, each `export * from` source counting as its own export) or it was renamed; an export change anywhere else raises no risk signal; the signal carries a rename's previous path and the sorted removed, changed, and added exports as separate values; evidence cites only the changed file.",
     "authority": "docs/adr/0005-deterministic-shallow-analysis.md; Decision by Kei-naga (GitHub Kei-naga), 2026-12-12: for files that are neither tests nor docs (issue #32), an export change is an export added, removed, or changed in signature/kind; body-only and non-exported edits emit nothing; docs/adr/0025-public-api-surface-from-config.md; issue #112; Decision by Kei-naga (GitHub Kei-naga), 2026-12-20: severity comes from the configured public API surface (risk.public_api_paths), never from how an export changed: an export change in a file on it is public-api high; a renamed file is on the surface when its path or previous path matches, and a rename alone of such a file is public-api high that carries the previous path; each export-star source is its own export; evidence cites only the changed file path; issue #172; Decision by Kei-naga (GitHub Kei-naga), 2026-12-26: a signal carries values, not sentences: the previous path and the sorted removed, changed, and added exports are separate values; docs/adr/0027-export-changes-as-facts.md; issue #84; Decision by Kei-naga (GitHub Kei-naga), 2026-12-22: an export change off the configured surface, or while no surface is configured, is a fact on the changed file and raises no risk signal",
@@ -196,6 +202,18 @@
     "statement": "For every changed file (added, modified, deleted, or patch-only), its export change is reported iff the file is neither a test nor a doc file.",
     "authority": "docs/adr/0005-deterministic-shallow-analysis.md; issue #32; Decision by Kei-naga (GitHub Kei-naga), 2026-12-13: the export diff skips test and doc files for every kind of change; docs/adr/0027-export-changes-as-facts.md; issue #84; Decision by Kei-naga (GitHub Kei-naga), 2026-12-22: an export change is reported as a fact on the changed file; issue #168; Decision by Kei-naga (GitHub Kei-naga), 2026-12-26: an extension (.md, .mdx, .rst, .adoc) alone makes a file a doc, so a docs/ directory decides no role",
     "limits": "One changed TS, Python, or Markdown file per history (added, modified, deleted, or patch-only) from representative roles (no root, tests/, testdata/, docs/; plain or *.test.* names); which paths take each role is checked by src/core/analyze/file-roles.test.ts; abstractions are TypeScript only, and Markdown files hold the same TypeScript."
+  },
+  {
+    "id": "publish-only-where-specified",
+    "statement": "For every visibility and setting, a board is published to the specified destination or nowhere. A repository that is not confirmed to be public goes to GitHub Pages only when the config file says `target: github-pages`.",
+    "authority": "docs/adr/0048-private-boards-as-actions-artifacts.md; issue #204; Decision by Kei-naga (GitHub Kei-naga), 2026-12-27; docs/adr/0030-refuse-private-pages.md",
+    "limits": "Up to four operations with two boards of one repository, and one lost race per operation. A clone of a fork (ADR-0038) and a moved head (ADR-0047) refuse every publish. Whether a publish to the Artifact succeeds is `publish-through-known-workflow`'s promise."
+  },
+  {
+    "id": "publish-through-known-workflow",
+    "statement": "For every publish to the Artifact, the board is published without confirmation only when the workflow on `behavvy-boards` equals the expected content. If it is missing or different, nothing is written to GitHub, and the content and the runner are returned. The check runs again when a push that lost a race is retried.",
+    "authority": "docs/adr/0048-private-boards-as-actions-artifacts.md; issue #204; Decision by Kei-naga (GitHub Kei-naga), 2026-12-27",
+    "limits": "Up to four operations with two boards of one repository, and one lost race per operation. A clone of a fork (ADR-0038) and a moved head (ADR-0047) refuse every publish."
   },
   {
     "id": "schema-definition-files",
@@ -274,5 +292,11 @@
     "statement": "For every PR and head file listing, facts.verificationFiles lists once each, in UTF-16 order, every path in pr.headFiles or among the PR's files that are not deleted that its ecosystem's default test runner would collect: its file name carries a test marker (*.test.*, *_test.*, test_*.py, *Test.java, ...), or it is a JavaScript or TypeScript file under __tests__/, or a .rs file directly in a tests/ directory. It never lists a snapshot, a doc, a data file, a file under testdata/, or conftest.py.",
     "authority": "docs/adr/0016-mapping-behavior-to-verification.md; Issue #45; Decision by Kei-naga (GitHub Kei-naga), 2026-12-17: a file the PR keeps counts even when the head listing is missing or truncated, and a deleted one does not; Issue #90; Decision by Kei-naga (GitHub Kei-naga), 2026-12-20: facts.verificationFiles holds only the files a default test runner collects, so test support code, placeholders, and snapshots in test directories are not verification evidence; issue #168; Decision by Kei-naga (GitHub Kei-naga), 2026-12-26: an extension (.md, .mdx, .rst, .adoc) alone makes a file a doc, so a docs/ directory decides no role",
     "limits": "Paths come from representative roles (no root, tests/, testdata/, docs/; plain or *.test.* names; ts, py, rs, md, json, .env, sql); which paths and diffs take each role is checked by src/core/analyze/file-roles.test.ts; no ignore or tests list is configured, whose effect is owned by file-handling.oracle.test.ts; up to 5 files per PR. Collection follows each runner's default; a repository's own runner configuration (Jest testMatch, Cargo [[test]] targets, tests/<dir>/main.rs) is not read. Also drawn: __tests__/, files directly in a directory, __snapshots__/, .rs, .js, conftest.py, .gitkeep-style dotfiles, and .snap. Up to 4 files at head besides the PR's own."
+  },
+  {
+    "id": "workflow-runner-from-default-branch",
+    "statement": "For every config, the workflow's runner equals `publish.runner` on the default branch, or `ubuntu-slim` when it is unset. The local config has no effect. A config that is invalid or cannot be read stops the operation.",
+    "authority": "docs/adr/0048-private-boards-as-actions-artifacts.md; issue #204; Decision by Kei-naga (GitHub Kei-naga), 2026-12-27",
+    "limits": "Up to four operations with two boards of one repository, and one lost race per operation. A clone of a fork (ADR-0038) and a moved head (ADR-0047) refuse every publish. Fifteen configs of the default branch."
   }
 ]

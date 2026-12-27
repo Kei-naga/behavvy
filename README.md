@@ -58,13 +58,17 @@ You get an HTML file to open in your browser. Nothing is posted to GitHub.
 
 > Publish the board for PR 123.
 
-The board goes to GitHub Pages, and the pull request gets a comment with a link to it. After you push more commits, ask your agent to make and publish the board again. The comment then links to the new board, and earlier boards stay at their own URLs.
+The board is published, and the pull request gets a comment with a link to it. After you push more commits, ask your agent to make and publish the board again. The comment then links to the new board, and earlier boards stay at their own URLs.
 
-After the first time you publish, turn on GitHub Pages: in **Settings → Pages**, choose **Deploy from a branch**, then `gh-pages` and `/ (root)`.
+**Public repositories** publish to GitHub Pages. After the first time, turn it on: in **Settings → Pages**, choose **Deploy from a branch**, then `gh-pages` and `/ (root)`.
 
-- **Private repositories:** the published page may be visible to anyone, so Behavvy does not publish unless you [allow it](#configuration).
 - **Repositories that already use GitHub Pages:** boards appear only if the site is served from `gh-pages`. Publishing turns off Jekyll for the whole site.
 - **To remove a published board:** delete its directory, `changes/<base SHA>..<head SHA>/`, from the `gh-pages` branch and push. If `pr-<number>/` opens that board, delete it too. The board stays in the branch's Git history.
+
+**Private and internal repositories** publish nowhere until you choose a place with `publish.target` in the [configuration](#configuration):
+
+- **`actions-artifact`:** the board becomes a GitHub Actions Artifact, which only people who can read the repository can open. It expires after 30 days; publish again to get a new one. The first time, your agent shows you a small workflow and asks before adding it to the `behavvy-boards` branch. The workflow runs once for each board you publish, on your own runner if you set `publish.runner`.
+- **`github-pages`:** who can see the board depends on your GitHub plan. Free has no Pages for private repositories, anyone can see the board on Pro and Team, and the site's visibility setting decides on Enterprise Cloud.
 
 ### 3. Make boards automatically (optional)
 
@@ -117,7 +121,7 @@ The board lists what it could not check as "Not judged", so you never mistake it
 
 Behavvy works without configuration. To change a default, add a `.behavvy.yml` with only the settings you need to the root of your repository.
 
-Settings under `ignore`, `tests`, `risk`, and `limits` come from the base branch of the pull request, so they take effect once merged, and a pull request cannot change how its own board is made. A pull request that is already open gets them when you merge the base branch into it. `language` and `publish` come from your local copy: restart your agent after changing them.
+Settings under `ignore`, `tests`, `risk`, and `limits` come from the base branch of the pull request, so they take effect once merged, and a pull request cannot change how its own board is made. A pull request that is already open gets them when you merge the base branch into it. `language` and `publish.target` come from your local copy: restart your agent after changing them. `publish.runner` comes from the default branch.
 
 ```yaml
 # Language of the board's labels: en (default) or ja.
@@ -152,8 +156,11 @@ limits:
   max_changed_lines: 20000
 
 publish:
-  # Publish to GitHub Pages even if the repository is not public. Off by default.
-  allow_private_pages: false
+  # Where boards go: github-pages or actions-artifact. A public repository can leave this out:
+  # boards go to GitHub Pages, and publishing stops if the repository becomes private.
+  target: actions-artifact
+  # The runner that makes the Artifact: a label, or a list of labels it must all have.
+  runner: ubuntu-slim
 ```
 
 Behavvy does not guess from the directory names `generated/`, `vendor/`, `dist/`, and `e2e/`, since some repositories keep production code there. If yours does not, copy those lines from the example above.
@@ -162,8 +169,8 @@ Behavvy raises no signals for files in `ignore`, except for suspected secrets an
 
 ## Roadmap
 
-- More places to publish than GitHub Pages, such as cloud storage like Amazon S3
-- A team server for sharing boards within your team, including those from private repositories
+- A team server for keeping, listing, and searching your team's boards
+- More places to publish, such as Cloudflare
 
 ## License
 

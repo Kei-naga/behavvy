@@ -15,4 +15,6 @@ export {
   parseRepoSlug,
   type RepoRef,
   type ScmClient,
+  type WorkflowRun,
+  type WorkflowRunRef,
 } from "./scm.js";

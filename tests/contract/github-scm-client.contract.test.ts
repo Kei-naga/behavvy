@@ -164,4 +164,91 @@ describe("GitHubScmClient contract against recorded GitHub REST API fixtures", (
 
     await expect(client.isPublicRepository("example/app")).rejects.toThrow(/Not Found/);
   });
+
+  /** A client whose GitHub gives `answers` in turn, and the URLs it asked for. */
+  function answering(...answers: Array<Response>) {
+    const urls: Array<string> = [];
+    const client = new GitHubScmClient({
+      token,
+      repoDir,
+      fetch: async (input) => {
+        urls.push(String(input));
+        return answers.shift() ?? Response.json({ message: "Unexpected" }, { status: 500 });
+      },
+    });
+    return { client, urls };
+  }
+
+  it("reads a file of the default branch as its text", async () => {
+    const text = "publish:\n  runner: self-hosted\n";
+    const { client, urls } = answering(
+      new Response(text, {
+        headers: { "content-type": "application/vnd.github.raw; charset=utf-8" },
+      }),
+    );
+
+    expect(await client.getDefaultBranchFile("example/app", ".behavvy.yml")).toBe(text);
+    expect(urls).toEqual(["https://api.github.com/repos/example/app/contents/.behavvy.yml"]);
+  });
+
+  it("tells a file the default branch does not have from one that cannot be read", async () => {
+    const notFound = () => Response.json({ message: "Not Found" }, { status: 404 });
+    const { client, urls } = answering(
+      notFound(),
+      Response.json({ private: true }),
+      // A repository the token cannot read.
+      notFound(),
+      notFound(),
+      Response.json({ message: "Forbidden" }, { status: 403 }),
+      Response.json([{ name: "a.yml" }]),
+    );
+    const read = () => client.getDefaultBranchFile("example/app", ".behavvy.yml");
+
+    expect(await read()).toBeUndefined();
+    expect(urls[1]).toBe("https://api.github.com/repos/example/app");
+    await expect(read()).rejects.toThrow(/Not Found/);
+    await expect(read()).rejects.toThrow(/Forbidden/);
+    await expect(read()).rejects.toThrow(/not a file/);
+  });
+
+  const RUN = {
+    id: 7,
+    path: ".github/workflows/behavvy-board.yml",
+    html_url: "https://github.com/example/app/actions/runs/7",
+    status: "completed",
+  };
+  const runsOf = (...runs: Array<object>) => Response.json({ workflow_runs: runs });
+  const artifactsOf = (...artifacts: Array<object>) => Response.json({ artifacts });
+  const runRef = { repo: "example/app", workflow: RUN.path, commit: "c0ffee" };
+
+  it.each([
+    ["no run", [], undefined],
+    ["no run of another workflow", [{ ...RUN, path: ".github/workflows/ci.yml" }], undefined],
+    ["a queued run", [{ ...RUN, status: "queued" }], "queued"],
+    ["a run in progress", [{ ...RUN, status: "in_progress" }], "running"],
+  ])("finds %s of a commit", async (_name, runs, state) => {
+    const { client, urls } = answering(runsOf(...runs));
+
+    expect(await client.getWorkflowRun(runRef)).toEqual(
+      state === undefined ? undefined : { url: RUN.html_url, state },
+    );
+    expect(urls).toEqual(["https://api.github.com/repos/example/app/actions/runs?head_sha=c0ffee"]);
+  });
+
+  it("links to the Artifact of a finished run while it lasts", async () => {
+    const { client, urls } = answering(
+      runsOf(RUN),
+      artifactsOf({ id: 1, expired: true }, { id: 2, expired: false }),
+      runsOf(RUN),
+      artifactsOf({ id: 1, expired: true }),
+    );
+    const finished = { url: RUN.html_url, state: "finished" };
+
+    expect(await client.getWorkflowRun(runRef)).toEqual({
+      ...finished,
+      artifactUrl: `${RUN.html_url}/artifacts/2`,
+    });
+    expect(urls[1]).toBe("https://api.github.com/repos/example/app/actions/runs/7/artifacts");
+    expect(await client.getWorkflowRun(runRef)).toEqual(finished);
+  });
 });

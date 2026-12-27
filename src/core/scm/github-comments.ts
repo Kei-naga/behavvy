@@ -1,11 +1,11 @@
-import { Octokit } from "@octokit/rest";
+import type { Octokit } from "@octokit/rest";
 import {
   type IssueComment,
   type IssueCommentsPort,
   type PullRequestRef,
   parseRepoSlug,
 } from "../ports/index.js";
-import { type GitHubScmClientOptions, resolveGitHubToken } from "./github.js";
+import { createOctokit, type GitHubScmClientOptions } from "./github.js";
 
 type GitHubIssueCommentsOptions = Omit<GitHubScmClientOptions, "repoDir">;
 
@@ -46,11 +46,7 @@ export class GitHubIssueComments implements IssueCommentsPort {
   private readonly octokit: Octokit;
 
   constructor(options: GitHubIssueCommentsOptions = {}) {
-    this.octokit = new Octokit({
-      auth: resolveGitHubToken(options),
-      ...(options.baseUrl !== undefined ? { baseUrl: options.baseUrl } : {}),
-      ...(options.fetch !== undefined ? { request: { fetch: options.fetch } } : {}),
-    });
+    this.octokit = createOctokit(options);
   }
 
   async currentUser(): Promise<string | undefined> {
