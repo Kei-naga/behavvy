@@ -127,8 +127,10 @@ export class GitHubScmClient implements ScmClient {
       if (typeof content !== "string") throw new Error(`${path} of ${repo} is not a file.`);
       return content;
     } catch (error) {
-      if (error instanceof Error && "status" in error && error.status === 404) return undefined;
-      throw error;
+      if (!(error instanceof Error && "status" in error && error.status === 404)) throw error;
+      // GitHub also answers 404 for a repository the token cannot read; this throws for that one.
+      await this.octokit.rest.repos.get({ owner, repo: name });
+      return undefined;
     }
   }
 

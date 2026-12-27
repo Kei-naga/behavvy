@@ -92,29 +92,20 @@ const CONFIG_CODES: ReadonlySet<PublishRefusal["code"]> = new Set([
 ]);
 
 /** A refusal with what the AI has to do about it, and what it has to show to the user. */
-function refusalError({ code, message, workflow, runUrl }: PublishRefusal) {
+function refusalError({ code, message, reason, workflow, runUrl }: PublishRefusal) {
   const hints = [
     ...(CONFIG_CODES.has(code) ? ["This server reads the config only when it starts."] : []),
     ...(workflow !== undefined
       ? [
-          "Show the user the content and the runner in `workflow`. Only when they agree, call `place_board_workflow` with exactly that content.",
+          "Show the user the content and the runner in `workflow` below. Only when they agree, call `place_board_workflow` with exactly that content.",
         ]
       : []),
   ];
-  return {
-    isError: true,
-    content: [
-      {
-        type: "text" as const,
-        text: JSON.stringify({
-          error: code,
-          message: [message, ...hints].join(" "),
-          workflow,
-          runUrl,
-        }),
-      },
-    ],
-  };
+  const text = JSON.stringify({ error: code, message: [message, ...hints].join(" "), runUrl });
+  // The config of the repository names the runner, and an error about that config quotes it.
+  return reason === undefined && workflow === undefined
+    ? { isError: true, content: [{ type: "text" as const, text }] }
+    : { isError: true, ...toolResponse([text], { reason, workflow }) };
 }
 
 function toolFailure(error: unknown, fallbackCode: string) {

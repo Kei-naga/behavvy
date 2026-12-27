@@ -15,7 +15,7 @@ export {
   placeBoardWorkflow,
   publishBoard,
 } from "./publish-board.js";
-export type { PublishRefusal } from "./publish-refusals.js";
+export { explainRefusal, type PublishRefusal } from "./publish-refusals.js";
 export {
   type PushRepositoryInput,
   type PushRepositoryRefusal,

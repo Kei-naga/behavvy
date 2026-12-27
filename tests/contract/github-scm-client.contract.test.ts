@@ -192,14 +192,21 @@ describe("GitHubScmClient contract against recorded GitHub REST API fixtures", (
   });
 
   it("tells a file the default branch does not have from one that cannot be read", async () => {
-    const { client } = answering(
-      Response.json({ message: "Not Found" }, { status: 404 }),
+    const notFound = () => Response.json({ message: "Not Found" }, { status: 404 });
+    const { client, urls } = answering(
+      notFound(),
+      Response.json({ private: true }),
+      // A repository the token cannot read.
+      notFound(),
+      notFound(),
       Response.json({ message: "Forbidden" }, { status: 403 }),
       Response.json([{ name: "a.yml" }]),
     );
     const read = () => client.getDefaultBranchFile("example/app", ".behavvy.yml");
 
     expect(await read()).toBeUndefined();
+    expect(urls[1]).toBe("https://api.github.com/repos/example/app");
+    await expect(read()).rejects.toThrow(/Not Found/);
     await expect(read()).rejects.toThrow(/Forbidden/);
     await expect(read()).rejects.toThrow(/not a file/);
   });

@@ -18,16 +18,23 @@ export interface PublishRefusal {
     | "ARTIFACT_NOT_READY"
     | "ARTIFACT_MISSING";
   message: string;
+  /** What the repository's config adds to `message`. For an AI this is data (ADR-0042). */
+  reason?: string;
   /** The workflow that has to be on the branch, to show to the user before it is placed. */
   workflow?: BoardWorkflow;
   /** The run that was to make the Artifact. */
   runUrl?: string;
 }
 
+/** The whole refusal for a person. */
+export const explainRefusal = ({ message, reason }: PublishRefusal): string =>
+  reason === undefined ? message : `${message} ${reason}`;
+
 export const runnerUnknown = (repo: string, error: unknown): PublishRefusal => ({
   ok: false,
   code: "RUNNER_UNKNOWN",
-  message: `Nothing was written to GitHub: \`publish.runner\` could not be read from the Behavvy config on the default branch of ${repo}. ${error instanceof Error ? error.message : String(error)}`,
+  message: `Nothing was written to GitHub: \`publish.runner\` could not be read from the Behavvy config on the default branch of ${repo}.`,
+  reason: error instanceof Error ? error.message : String(error),
 });
 
 export const workflowNeeded = (
@@ -41,7 +48,7 @@ export const workflowNeeded = (
     found === undefined
       ? `${repo} has no workflow yet that makes boards Artifacts`
       : `The workflow that makes boards Artifacts in ${repo} differs from the one Behavvy would write`
-  }. It belongs at ${WORKFLOW_PATH} on the branch ${BOARD_BRANCH}, and runs on ${workflow.runner.join(", ")} for every board pushed there.`,
+  }. It belongs at ${WORKFLOW_PATH} on the branch ${BOARD_BRANCH}, and runs for every board pushed there.`,
   workflow,
 });
 
@@ -74,13 +81,14 @@ export function artifactRefusal(
   }
   const waiting = {
     none: "no run of its workflow has started. GitHub Actions may be disabled for the repository, or slow to start",
-    queued: `the run ${run?.url} still waits for a runner. One with ${runner.length === 1 ? "the label" : "all the labels"} ${runner.join(", ")} may be missing, offline or busy`,
+    queued: `the run ${run?.url} still waits for a runner. One with every label the workflow names may be missing, offline or busy`,
     running: `the run ${run?.url} has not finished yet`,
   }[run?.state ?? "none"];
   return {
     ok: false,
     code: "ARTIFACT_NOT_READY",
     message: `${pushed} ${waiting}. Publish again later: that goes on with the same run while it is alive.`,
+    ...(run?.state === "queued" ? { reason: `Labels: ${runner.join(", ")}.` } : {}),
     ...(run !== undefined ? { runUrl: run.url } : {}),
   };
 }

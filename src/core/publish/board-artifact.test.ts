@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { WorkflowRun } from "../ports/index.js";
 import { BoardArtifact } from "./board-artifact.js";
 import { boardWorkflow } from "./board-workflow.js";
+import { explainRefusal } from "./publish-refusals.js";
 import { verifyPublishableBoard } from "./targets.js";
 
 const RUN_URL = "https://github.com/Example/App/actions/runs/1";
@@ -89,19 +90,14 @@ describe("waiting for the Artifact of a board", () => {
 
   it.each([
     ["no run starts", undefined, ["ubuntu-slim"], "Actions may be disabled"],
-    ["no runner takes the run", QUEUED, ["mine"], "the label mine may be missing"],
-    [
-      "no runner has every label",
-      QUEUED,
-      ["self-hosted", "arm"],
-      "all the labels self-hosted, arm",
-    ],
+    ["no runner takes the run", QUEUED, ["mine"], "Labels: mine."],
+    ["no runner has every label", QUEUED, ["self-hosted", "arm"], "Labels: self-hosted, arm."],
     ["the run goes on", RUNNING, ["mine"], "has not finished yet"],
   ])("gives up within a minute when %s, and says so", async (_name, run, runner, reason) => {
     const { result, waited } = await waitThrough([run], runner);
 
     expect(result).toMatchObject({ ok: false, code: "ARTIFACT_NOT_READY" });
-    expect(result).toHaveProperty("message", expect.stringContaining(reason));
+    expect(result.ok ? "" : explainRefusal(result)).toContain(reason);
     expect(result.ok ? undefined : result.runUrl).toBe(run?.url);
     expect(waited).toBeGreaterThan(30_000);
     expect(waited).toBeLessThan(60_000);

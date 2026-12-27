@@ -15,6 +15,7 @@ import {
   CONFIG_PATH,
   collectPr,
   defaultGitHubPagesUrl,
+  explainRefusal,
   FactsSchema,
   type GenerationMode,
   GitHubIssueComments,
@@ -426,7 +427,7 @@ export async function runCli(
               result.code === "WORKFLOW_NEEDED"
                 ? ` Look at it with \`behavvy place-workflow --repo ${board.facts.change.repo} --target ${target}\`, then publish again.`
                 : "";
-            throw new Error(`${result.message}${next}`);
+            throw new Error(`${explainRefusal(result)}${next}`);
           }
           const { ok: _ok, ...published } = result;
           stdout(JSON.stringify(published));
@@ -479,13 +480,13 @@ export async function runCli(
           });
         const shown = await place();
         if (shown.ok || shown.workflow === undefined) {
-          throw new Error(shown.ok ? "The workflow was placed unseen." : shown.message);
+          throw new Error(shown.ok ? "The workflow was placed unseen." : explainRefusal(shown));
         }
         const { content } = shown.workflow;
         const digest = createHash("sha256").update(content).digest("hex");
         if (values.accept === digest) {
           const placed = await place(content);
-          if (!placed.ok) throw new Error(placed.message);
+          if (!placed.ok) throw new Error(explainRefusal(placed));
           const { ok: _ok, ...result } = placed;
           stdout(JSON.stringify(result));
           return 0;
