@@ -36,7 +36,7 @@ Behavvy は、MCP に対応した AI エージェントから使います。現�
   "mcpServers": {
     "behavvy": {
       "command": "npx",
-      "args": ["-y", "behavvy@0.1.0-beta.1", "mcp"]
+      "args": ["-y", "behavvy@0.1.0-beta.2", "mcp"]
     }
   }
 }
@@ -84,7 +84,7 @@ Claude Code では、エージェントが PR を作るたびに、フックで�
           {
             "type": "command",
             "if": "Bash(gh pr create *)",
-            "command": "npx -y behavvy@0.1.0-beta.1 hook pr-create",
+            "command": "npx -y behavvy@0.1.0-beta.2 hook pr-create",
             "timeout": 60
           }
         ]
@@ -95,7 +95,7 @@ Claude Code では、エージェントが PR を作るたびに、フックで�
           {
             "type": "command",
             "if": "PowerShell(gh pr create *)",
-            "command": "npx -y behavvy@0.1.0-beta.1 hook pr-create",
+            "command": "npx -y behavvy@0.1.0-beta.2 hook pr-create",
             "timeout": 60
           }
         ]
