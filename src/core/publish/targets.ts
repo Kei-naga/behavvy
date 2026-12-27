@@ -11,12 +11,9 @@ import {
 } from "../schemas/index.js";
 import { validateNarrative } from "../validate/index.js";
 
-export type PublishTarget = "github-pages" | "actions-artifact";
-
 export interface PublishedBoard {
-  target: PublishTarget;
-  /** Where readers open the board; absent when the target has no stable URL of its own. */
-  url?: string;
+  /** Where readers open the board. */
+  url: string;
   files: Array<string>;
 }
 
@@ -27,12 +24,6 @@ export interface GitHubPagesInput {
   siteDir: string;
   /** The Pages site root, e.g. `https://owner.github.io/repo/`. */
   baseUrl: string;
-}
-
-export interface ActionsArtifactInput {
-  board: Board;
-  html: string;
-  outDir: string;
 }
 
 /** A board of a pull request, the only kind that has somewhere to be published. */
@@ -133,15 +124,7 @@ export async function publishToGitHubPages(input: GitHubPagesInput): Promise<Pub
   const noJekyll = path.join(input.siteDir, ".nojekyll");
   await writeFile(noJekyll, "", "utf8");
   return {
-    target: "github-pages",
     url: new URL(boardSegment, base).href,
     files: [...files, entryPath, noJekyll],
   };
-}
-
-/** Lays out the files of an Actions artifact; the workflow uploads the directory. */
-export async function stageActionsArtifact(input: ActionsArtifactInput): Promise<PublishedBoard> {
-  const board = verifyPublishableBoard(input.board);
-  const files = await writeBoardFiles(input.outDir, board, input.html);
-  return { target: "actions-artifact", files };
 }

@@ -58,6 +58,7 @@ async function setup() {
     const code = await runCli(args, {
       scm: world.scm,
       clock: world.clock,
+      sleep: async () => {},
       cwd: workDir,
       createIssueComments: () => comments,
       stdout: (line) => out.push(line),
@@ -96,15 +97,13 @@ async function expectLanguage(
   const results = [
     await run(["render", "--facts", facts, "--out", "again", ...args]),
     await run(["publish", ...board, "--target", "github-pages", "--site-dir", "site", ...args]),
-    await run(["publish", ...board, "--target", "actions-artifact", "--out", "artifact", ...args]),
     await run(["comment", ...board, ...args]),
   ];
 
-  expect(results.map((result) => result.stderr)).toEqual(["", "", "", ""]);
+  expect(results.map((result) => result.stderr)).toEqual(["", "", ""]);
   const htmlPaths = [
     JSON.parse(results[0]?.stdout ?? "").htmlPath,
     path.join(workDir, "site", "changes", "111aaa..222bbb", "index.html"),
-    path.join(workDir, "artifact", "index.html"),
   ];
   for (const htmlPath of htmlPaths) {
     expect(readFileSync(htmlPath, "utf8")).toContain(`<html lang="${expected}"`);
@@ -114,7 +113,7 @@ async function expectLanguage(
 }
 
 describe("behavvy publish and comment", () => {
-  it("publishes the board to a Pages checkout and an artifact directory, rendered from board.json", async () => {
+  it("lays the board out in a Pages checkout, rendered from board.json", async () => {
     const { workDir, run, boardPath } = await setup();
 
     const pages = await run([
@@ -130,16 +129,6 @@ describe("behavvy publish and comment", () => {
       "--lang",
       "en",
     ]);
-    const artifact = await run([
-      "publish",
-      "--board",
-      boardPath,
-      "--target",
-      "actions-artifact",
-      "--out",
-      "artifact",
-    ]);
-
     expect(pages.code).toBe(0);
     expect(JSON.parse(pages.stdout).url).toBe(BOARD_URL);
     const pagesHtml = readFileSync(
@@ -155,11 +144,6 @@ describe("behavvy publish and comment", () => {
     expect(pagesHtml).toContain('href="../../pr-83/"');
     expect(readFileSync(path.join(workDir, "site", "pr-83", "index.html"), "utf8")).toContain(
       "../changes/111aaa..222bbb/",
-    );
-    expect(artifact.code).toBe(0);
-    expect(JSON.parse(artifact.stdout).target).toBe("actions-artifact");
-    expect(readFileSync(path.join(workDir, "artifact", "index.html"), "utf8")).toContain(
-      'lang="en"',
     );
   });
 
@@ -190,7 +174,8 @@ describe("behavvy publish and comment", () => {
     const results = [
       await run(["render", "--facts", facts, "--out", "again"]),
       await run(["publish", ...board, "--target", "github-pages", "--site-dir", "site"]),
-      await run(["publish", ...board, "--target", "actions-artifact", "--out", "artifact"]),
+      await run(["publish", ...board, "--target", "actions-artifact", "--push"]),
+      await run(["place-workflow", "--repo", "Example/App", "--target", "actions-artifact"]),
       await run(["comment", ...board]),
     ];
 
@@ -200,7 +185,7 @@ describe("behavvy publish and comment", () => {
         'Invalid config .behavvy.yml: language: expected "ja" or "en"',
       );
     }
-    for (const dir of ["again", "site", "artifact"]) {
+    for (const dir of ["again", "site"]) {
       expect(existsSync(path.join(workDir, dir))).toBe(false);
     }
     expect(comments.comments({ repo: "Example/App", prNumber: 83 })).toEqual([]);
@@ -208,7 +193,10 @@ describe("behavvy publish and comment", () => {
 
   it.each([
     [["--target", "github-pages"], /--site-dir/],
-    [["--target", "actions-artifact"], /--out/],
+    [["--target", "actions-artifact"], /--push is required/],
+    [["--target", "actions-artifact", "--push", "--site-dir", "s"], /--site-dir is only for/],
+    [["--target", "actions-artifact", "--push", "--branch", "b"], /--branch is only for/],
+    [["--target", "actions-artifact", "--push", "--base-url", "b"], /--base-url is only for/],
     [["--target", "gist"], /Unsupported --target "gist"/],
     [["--target", "github-pages", "--site-dir", "s", "--base-url", "http://x.example/"], /https/],
   ])("refuses publish %j", async (args, message) => {
@@ -221,7 +209,7 @@ describe("behavvy publish and comment", () => {
   });
 
   const push = ["--target", "github-pages", "--push"];
-  const allow = "publish:\n  allow_private_pages: true\n";
+  const allow = "publish:\n  target: github-pages\n";
 
   it.each([
     ["is not public", false],
@@ -237,7 +225,7 @@ describe("behavvy publish and comment", () => {
 
       expect(refused.code).toBe(1);
       expect(refused.stderr).toContain("Example/App");
-      expect(refused.stderr).toContain("publish.allow_private_pages");
+      expect(refused.stderr).toContain("publish.target");
       expect(git(origin, "for-each-ref").trim()).toBe("");
 
       writeFileSync(path.join(workDir, ".behavvy.yml"), allow);
@@ -257,6 +245,66 @@ describe("behavvy publish and comment", () => {
     expect(pushed.code).toBe(0);
     expect(JSON.parse(pushed.stdout).url).toBe(BOARD_URL);
     expect(git(origin, "for-each-ref")).toContain("refs/heads/gh-pages");
+  });
+
+  const place = ["place-workflow", "--repo", "Example/App", "--target", "actions-artifact"];
+  const pushArtifact = ["--target", "actions-artifact", "--push"];
+  const artifactUrl = "https://github.com/Example/App/actions/runs/1/artifacts/2";
+
+  it("publishes an Artifact once the workflow it showed was accepted", async () => {
+    const { workDir, run, boardPath, scm } = await setup();
+    const origin = addOrigin(workDir);
+    const placedFile = (file: string) => git(origin, "show", `behavvy-boards:${file}`);
+    scm.publicAnswer = false;
+    scm.defaultBranch = { ".behavvy.yml": "publish:\n  runner: [self-hosted, linux]\n" };
+    scm.workflowRun = () => ({ url: "https://run", state: "finished", artifactUrl });
+
+    const needed = await run(["publish", "--board", boardPath, ...pushArtifact]);
+
+    expect(needed.code).toBe(1);
+    expect(needed.stderr).toContain("behavvy place-workflow");
+
+    const shown = await run(place);
+
+    expect(shown.code).toBe(0);
+    expect(shown.stdout).toMatch(/runs-on: .*self-hosted.*linux/);
+    const accept = /--accept [0-9a-f]{64}/.exec(shown.stderr)?.[0].split(" ") ?? [];
+
+    const wrong = await run([...place, "--accept", "0".repeat(64)]);
+
+    expect(wrong.code).toBe(1);
+    expect(wrong.stdout).toBe(shown.stdout);
+    expect(git(origin, "for-each-ref").trim()).toBe("");
+
+    const placed = await run([...place, ...accept]);
+
+    expect(placed.stderr).toBe("");
+    expect(JSON.parse(placed.stdout).commit).toBe(
+      git(origin, "rev-parse", "behavvy-boards").trim(),
+    );
+    expect(placedFile(".github/workflows/behavvy-board.yml").trim()).toBe(shown.stdout.trim());
+
+    const published = await run(["publish", "--board", boardPath, ...pushArtifact, "--lang", "ja"]);
+
+    expect(published.stderr).toBe("");
+    expect(JSON.parse(published.stdout)).toEqual({
+      target: "actions-artifact",
+      url: artifactUrl,
+      commit: git(origin, "rev-parse", "behavvy-boards").trim(),
+    });
+    expect(placedFile("board.html")).toContain('<html lang="ja"');
+  });
+
+  it("places no workflow while the boards go elsewhere", async () => {
+    const { workDir, run } = await setup();
+    const origin = addOrigin(workDir);
+
+    const refused = await run(["place-workflow", "--repo", "Example/App"]);
+
+    expect(refused.code).toBe(1);
+    expect(refused.stdout).toBe("");
+    expect(refused.stderr).toContain("publish.target: actions-artifact");
+    expect(git(origin, "for-each-ref").trim()).toBe("");
   });
 
   const fork = "git@github.com:someone/fork.git";
@@ -391,22 +439,16 @@ describe("behavvy publish and comment", () => {
     expect(comments.comments({ repo: "Example/App", prNumber: 83 })).toEqual([]);
   });
 
-  it("still lays out files that do not go to GitHub once the head has moved", async () => {
+  it("still lays out a Pages checkout once the head has moved", async () => {
     const { run, boardPath, scm } = await setup();
     scm.register(
       buildPr().withRepo("Example/App").withNumber(83).withShas("111aaa", "333ccc").build(),
     );
-    const publish = ["publish", "--board", boardPath, "--target"];
 
-    const results = [
-      await run([...publish, "github-pages", "--site-dir", "site"]),
-      await run([...publish, "actions-artifact", "--out", "artifact"]),
-    ];
+    const pages = ["--target", "github-pages", "--site-dir", "site"];
+    const { code, stderr } = await run(["publish", "--board", boardPath, ...pages]);
 
-    expect(results.map(({ code, stderr }) => ({ code, stderr }))).toEqual([
-      { code: 0, stderr: "" },
-      { code: 0, stderr: "" },
-    ]);
+    expect({ code, stderr }).toEqual({ code: 0, stderr: "" });
   });
 
   it("comments past a marked comment by someone the repository does not trust", async () => {

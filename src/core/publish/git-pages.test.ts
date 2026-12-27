@@ -4,7 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Board } from "../schemas/index.js";
-import { defaultGitHubPagesUrl, type GitRunner, pushToGitHubPages, runGit } from "./git-pages.js";
+import { type GitRunner, runGit } from "./git-branch.js";
+import { defaultGitHubPagesUrl, pushToGitHubPages } from "./git-pages.js";
 
 const tempDirs: Array<string> = [];
 
@@ -211,9 +212,9 @@ describe("pushToGitHubPages, when git gets in the way", () => {
 
   it.each([
     [{ remote: "--upload-pack=touch x" }, /Unsafe git remote/],
-    [{ branch: "-delete" }, /Unsafe Pages branch/],
-    [{ branch: "a..b" }, /Unsafe Pages branch/],
-    [{ branch: "pages*" }, /Unsafe Pages branch/],
+    [{ branch: "-delete" }, /Unsafe git branch/],
+    [{ branch: "a..b" }, /Unsafe git branch/],
+    [{ branch: "pages*" }, /Unsafe git branch/],
   ])("refuses %j before running git", async (option, message) => {
     const calls: Array<ReadonlyArray<string>> = [];
     const recording: GitRunner = async (args, cwd) => {

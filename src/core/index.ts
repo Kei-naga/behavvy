@@ -17,6 +17,8 @@ export {
   type ScmClient,
   SystemClock,
   validateBoardKey,
+  type WorkflowRun,
+  type WorkflowRunRef,
 } from "./ports/index.js";
 export * from "./publish/index.js";
 export * from "./render/index.js";

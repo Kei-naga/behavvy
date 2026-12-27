@@ -1,6 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { Octokit } from "@octokit/rest";
-import { type PullRequestRef, parseRepoSlug, type ScmClient } from "../ports/index.js";
+import {
+  type PullRequestRef,
+  parseRepoSlug,
+  type ScmClient,
+  type WorkflowRun,
+  type WorkflowRunRef,
+} from "../ports/index.js";
 import {
   PrDataSchema,
   type PullRequestData,
@@ -105,6 +111,55 @@ export class GitHubScmClient implements ScmClient {
     const { data } = await this.octokit.rest.repos.get({ owner, repo: name });
     // Older GitHub Enterprise servers report no visibility.
     return data.private === false && (data.visibility ?? "public") === "public";
+  }
+
+  async getDefaultBranchFile(repo: string, path: string): Promise<string | undefined> {
+    const { owner, name } = parseRepoSlug(repo);
+    try {
+      const { data } = await this.octokit.rest.repos.getContent({
+        owner,
+        repo: name,
+        path,
+        mediaType: { format: "raw" },
+      });
+      // Octokit types only the JSON answer; a raw file is its text.
+      const content: unknown = data;
+      if (typeof content !== "string") throw new Error(`${path} of ${repo} is not a file.`);
+      return content;
+    } catch (error) {
+      if (error instanceof Error && "status" in error && error.status === 404) return undefined;
+      throw error;
+    }
+  }
+
+  async getWorkflowRun({
+    repo,
+    workflow,
+    commit,
+  }: WorkflowRunRef): Promise<WorkflowRun | undefined> {
+    const target = parseRepoSlug(repo);
+    const at = { owner: target.owner, repo: target.name };
+    const { data } = await this.octokit.rest.actions.listWorkflowRunsForRepo({
+      ...at,
+      head_sha: commit,
+    });
+    // Not the runs of one workflow: GitHub answers 404 for a workflow that never ran.
+    const run = data.workflow_runs.find((candidate) => candidate.path === workflow);
+    if (run === undefined) return undefined;
+    if (run.status !== "completed") {
+      return { url: run.html_url, state: run.status === "in_progress" ? "running" : "queued" };
+    }
+    const { artifacts } = (
+      await this.octokit.rest.actions.listWorkflowRunArtifacts({ ...at, run_id: run.id })
+    ).data;
+    const artifact = artifacts.find(({ expired }) => !expired);
+    return {
+      url: run.html_url,
+      state: "finished",
+      ...(artifact !== undefined
+        ? { artifactUrl: `${run.html_url}/artifacts/${artifact.id}` }
+        : {}),
+    };
   }
 
   private async fetchPullRequest(ref: PullRequestRef) {

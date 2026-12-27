@@ -56,16 +56,27 @@ limits:
     expect(() => parseBehavvyConfig("risk:\n  module_dependencies: [src]\n")).toThrow();
   });
 
-  it("reads publish.allow_private_pages as a boolean only and leaves it unset by default", () => {
-    for (const value of [true, false]) {
-      expect(parseBehavvyConfig(`publish:\n  allow_private_pages: ${value}\n`).publish).toEqual({
-        allowPrivatePages: value,
-      });
-    }
-    expect(parseBehavvyConfig("language: en\n")).not.toHaveProperty("publish");
-    expect(() => parseBehavvyConfig('publish:\n  allow_private_pages: "yes"\n')).toThrow();
-    expect(() => parseBehavvyConfig("publish:\n  allow_private: true\n")).toThrow();
+  it.each([
+    ["target: github-pages", { target: "github-pages" }],
+    ["target: actions-artifact", { target: "actions-artifact" }],
+    ["runner: self-hosted", { runner: ["self-hosted"] }],
+    ["runner: [self-hosted, linux]", { runner: ["self-hosted", "linux"] }],
+  ])("reads publish.%s", (setting, expected) => {
+    expect(parseBehavvyConfig(`publish:\n  ${setting}\n`).publish).toEqual(expected);
   });
+
+  it("leaves the destination of boards unset by default", () => {
+    expect(parseBehavvyConfig("language: en\n")).not.toHaveProperty("publish");
+  });
+
+  it.each(['""', "[]", '[linux, ""]', `"$\{{ vars.RUNNER }}"`, "{ group: builders }"])(
+    "refuses %s as publish.runner",
+    (runner) => {
+      expect(() => parseBehavvyConfig(`publish:\n  runner: ${runner}\n`)).toThrow(
+        "publish.runner: expected a runner label or a list of them, without expressions",
+      );
+    },
+  );
 
   it("reads language, and falls back to English when the file does not name one", () => {
     expect(parseBehavvyConfig("language: ja\n").language).toBe("ja");
@@ -86,6 +97,11 @@ limits:
     ["limits:\n  max_changed_lines: 1.5\n", "limits.max_changed_lines: expected a whole number"],
     ["limits:\n  max_changed_lines: 0\n", "limits.max_changed_lines: expected 1 or more"],
     ["risk:\n  auth: []\n", 'risk: unknown setting "auth"'],
+    ["publish:\n  target: gist\n", 'publish.target: expected "github-pages" or "actions-artifact"'],
+    [
+      "publish:\n  allow_private_pages: true\n",
+      'publish: unknown setting "allow_private_pages"; write `target: github-pages` to allow GitHub Pages',
+    ],
     ["a: 1\nlanguage: fr\n", 'language: expected "ja" or "en"; unknown setting "a"'],
   ])("says where %j is wrong, in one line without schema terms", (yaml, problem) => {
     expect(() => parseBehavvyConfig(yaml, "other.yml")).toThrow(

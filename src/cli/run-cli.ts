@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -23,18 +24,15 @@ import {
   type Narrative,
   PrDataSchema,
   type PublishableBoard,
+  type PublishTarget,
   parseBehavvyConfig,
+  placeBoardWorkflow,
+  publishBoard,
   publishToGitHubPages,
-  pushToGitHubPages,
   refuseMovedHead,
-  refuseOtherRepository,
-  refusePrivatePages,
   renderAndSaveBoard,
-  renderBoardHtml,
-  runGit,
   type ScmClient,
   SystemClock,
-  stageActionsArtifact,
   upsertStickyComment,
   validateNarrative,
   verifyPublishableBoard,
@@ -49,6 +47,7 @@ export interface CliRuntimeDeps {
   createBoardStore?: (outDir: string) => BoardStore;
   createIssueComments?: () => IssueCommentsPort;
   clock?: Clock;
+  sleep?: (ms: number) => Promise<unknown>;
   cwd?: string;
   stdout?: (text: string) => void;
   stderr?: (text: string) => void;
@@ -66,7 +65,8 @@ Usage:
   behavvy validate <narrative.json> --facts <facts.json>
   behavvy render   --facts <facts.json> [--narrative <narrative.json>] [--out <dir>] [--lang ja|en] [--mode auto|manual|facts-only] [--generator <name>] [--model <name>] [--config <file>]
   behavvy publish  --board <board.json> --target github-pages (--push [--remote <name>] [--branch <name>] | --site-dir <dir>) [--base-url <url>] [--lang ja|en] [--config <file>]
-  behavvy publish  --board <board.json> --target actions-artifact --out <dir> [--lang ja|en] [--config <file>]
+  behavvy publish  --board <board.json> --target actions-artifact --push [--remote <name>] [--lang ja|en] [--config <file>]
+  behavvy place-workflow [--accept <digest>] [--repo <owner/name>] [--target actions-artifact] [--remote <name>] [--config <file>]  (shows the workflow that --target actions-artifact needs, and places it once you accept it)
   behavvy comment  --board <board.json> [--board-url <url>] [--artifact-url <url>] [--author <login>] [--lang ja|en] [--config <file>]
   behavvy mcp      [--transport stdio|http] [--port <port>] [--repo <owner/name>] [--out <dir>] [--lang ja|en] [--config <file>] [--gitattributes <file>]
   behavvy hook     pr-create  (Claude Code PostToolUse hook: after \`gh pr create\`, asks the agent for the board)
@@ -101,6 +101,8 @@ function createLazyGitHubScm(repoDir: string): ScmClient {
     getPullRequest: async (ref) => resolve().getPullRequest(ref),
     getHeadSha: async (ref) => resolve().getHeadSha(ref),
     isPublicRepository: async (repo) => resolve().isPublicRepository(repo),
+    getDefaultBranchFile: async (repo, file) => resolve().getDefaultBranchFile(repo, file),
+    getWorkflowRun: async (ref) => resolve().getWorkflowRun(ref),
   };
 }
 
@@ -172,6 +174,13 @@ function resolveLanguage(
   config: BehavvyConfig | undefined,
 ): BoardLanguage | undefined {
   return parseLanguage(raw) ?? config?.language;
+}
+
+function parsePublishTarget(raw: string | undefined): PublishTarget {
+  if (raw === "github-pages" || raw === "actions-artifact") return raw;
+  throw new RangeError(
+    `Unsupported --target "${raw ?? ""}": expected "github-pages" or "actions-artifact".`,
+  );
 }
 
 function parseGenerationMode(raw: string | undefined): GenerationMode {
@@ -374,7 +383,6 @@ export async function runCli(
             push: { type: "boolean" },
             remote: { type: "string" },
             branch: { type: "string" },
-            out: { type: "string" },
             lang: { type: "string" },
             config: { type: "string" },
           },
@@ -383,67 +391,110 @@ export async function runCli(
         const board = await readBoard(cwd, values.board);
         const config = await loadOptionalConfig(values.config, cwd);
         const language = resolveLanguage(values.lang, config);
+        const target = parsePublishTarget(values.target);
+        const siteDir = values["site-dir"];
+        const baseUrl = values["base-url"];
+        const { push, remote, branch } = values;
+        if (target === "actions-artifact") {
+          for (const name of ["site-dir", "base-url", "branch"] as const) {
+            if (values[name] !== undefined) {
+              throw new RangeError(`Option --${name} is only for --target github-pages.`);
+            }
+          }
+        }
         // Every target renders again from the validated board.json, so the published HTML never
         // depends on files the generating job (where the AI ran) could have left behind.
-        const languageOption = language !== undefined ? { language } : {};
-        if (values.target === "github-pages") {
-          const baseUrl = values["base-url"] ?? defaultGitHubPagesUrl(board.facts.change.repo);
-          if (values.push === true) {
-            if (values["site-dir"] !== undefined) {
-              throw new RangeError("Option --push cannot be combined with --site-dir.");
-            }
-            const mismatch = await refuseOtherRepository({
-              git: runGit,
-              repoDir: cwd,
-              remote: values.remote ?? "origin",
-              repo: board.facts.change.repo,
-            });
-            if (mismatch !== undefined) throw new Error(mismatch.message);
-            const scm = resolveScm();
-            const refusal = await refusePrivatePages(scm, board.facts.change.repo, config);
-            if (refusal !== undefined) throw new Error(refusal.message);
-            const moved = await refuseMovedHead(scm, board);
-            if (moved !== undefined) throw new Error(moved.message);
-            const pushed = await pushToGitHubPages({
-              board,
-              ...languageOption,
-              repoDir: cwd,
-              baseUrl,
-              ...(values.remote !== undefined ? { remote: values.remote } : {}),
-              ...(values.branch !== undefined ? { branch: values.branch } : {}),
-            });
-            stdout(JSON.stringify(pushed));
-            return 0;
+        if (push === true) {
+          if (siteDir !== undefined) {
+            throw new RangeError("Option --push cannot be combined with --site-dir.");
           }
-          if (values["site-dir"] === undefined) {
-            throw new RangeError(
-              "Option --push or --site-dir <dir> is required for --target github-pages.",
-            );
-          }
-          const published = await publishToGitHubPages({
+          const result = await publishBoard({
             board,
-            ...languageOption,
-            siteDir: path.resolve(cwd, values["site-dir"]),
-            baseUrl,
+            target,
+            repoDir: cwd,
+            scm: resolveScm(),
+            clock,
+            ...(config !== undefined ? { config } : {}),
+            ...(language !== undefined ? { language } : {}),
+            ...(remote !== undefined ? { remote } : {}),
+            ...(branch !== undefined ? { branch } : {}),
+            ...(baseUrl !== undefined ? { baseUrl } : {}),
+            ...(deps.sleep !== undefined ? { sleep: deps.sleep } : {}),
           });
+          if (!result.ok) {
+            const next =
+              result.code === "WORKFLOW_NEEDED"
+                ? ` Look at it with \`behavvy place-workflow --repo ${board.facts.change.repo} --target ${target}\`, then publish again.`
+                : "";
+            throw new Error(`${result.message}${next}`);
+          }
+          const { ok: _ok, ...published } = result;
           stdout(JSON.stringify(published));
           return 0;
         }
-        if (values.target === "actions-artifact") {
-          if (values.out === undefined) {
-            throw new RangeError("Option --out <dir> is required for --target actions-artifact.");
-          }
-          const published = await stageActionsArtifact({
-            board,
-            html: renderBoardHtml(board, languageOption),
-            outDir: path.resolve(cwd, values.out),
+        if (target === "actions-artifact") {
+          throw new RangeError("Option --push is required for --target actions-artifact.");
+        }
+        if (siteDir === undefined) {
+          throw new RangeError(
+            "Option --push or --site-dir <dir> is required for --target github-pages.",
+          );
+        }
+        const published = await publishToGitHubPages({
+          board,
+          ...(language !== undefined ? { language } : {}),
+          siteDir: path.resolve(cwd, siteDir),
+          baseUrl: baseUrl ?? defaultGitHubPagesUrl(board.facts.change.repo),
+        });
+        stdout(JSON.stringify(published));
+        return 0;
+      }
+
+      case "place-workflow": {
+        const { values } = parseArgs({
+          args: [...rest],
+          options: {
+            accept: { type: "string" },
+            repo: { type: "string" },
+            target: { type: "string" },
+            remote: { type: "string" },
+            config: { type: "string" },
+          },
+          allowPositionals: false,
+        });
+        const repo = values.repo ?? detectRepo(cwd);
+        if (!repo) {
+          throw new RangeError("Repository slug is required. Pass `--repo owner/name`.");
+        }
+        const config = await loadOptionalConfig(values.config, cwd);
+        const place = (acknowledged?: string) =>
+          placeBoardWorkflow({
+            repo,
+            repoDir: cwd,
+            scm: resolveScm(),
+            ...(config !== undefined ? { config } : {}),
+            ...(values.target !== undefined ? { target: parsePublishTarget(values.target) } : {}),
+            ...(values.remote !== undefined ? { remote: values.remote } : {}),
+            ...(acknowledged !== undefined ? { acknowledged } : {}),
           });
-          stdout(JSON.stringify(published));
+        const shown = await place();
+        if (shown.ok || shown.workflow === undefined) {
+          throw new Error(shown.ok ? "The workflow was placed unseen." : shown.message);
+        }
+        const { content } = shown.workflow;
+        const digest = createHash("sha256").update(content).digest("hex");
+        if (values.accept === digest) {
+          const placed = await place(content);
+          if (!placed.ok) throw new Error(placed.message);
+          const { ok: _ok, ...result } = placed;
+          stdout(JSON.stringify(result));
           return 0;
         }
-        throw new RangeError(
-          `Unsupported --target "${values.target ?? ""}": expected "github-pages" or "actions-artifact".`,
+        stdout(content);
+        stderr(
+          `${shown.message}\nTo agree to the content above, run the same command with \`--accept ${digest}\`.`,
         );
+        return values.accept === undefined ? 0 : 1;
       }
 
       case "comment": {
@@ -507,7 +558,11 @@ export async function runCli(
           repoDir: cwd,
           // Credentials are resolved on the first publish, so a server that never publishes
           // starts without a GitHub token.
-          publish: { repoDir: cwd, comments: createLazyIssueComments(resolveIssueComments) },
+          publish: {
+            repoDir: cwd,
+            comments: createLazyIssueComments(resolveIssueComments),
+            ...(deps.sleep !== undefined ? { sleep: deps.sleep } : {}),
+          },
           ...(defaultRepo !== undefined ? { defaultRepo } : {}),
           ...(config !== undefined ? { config } : {}),
           analysis: await loadExplicitAnalysisSettings(values, cwd),

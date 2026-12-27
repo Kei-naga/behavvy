@@ -1,4 +1,4 @@
-import type { GitRunner } from "./git-pages.js";
+import type { GitRunner } from "./git-branch.js";
 
 const GITHUB_REMOTE =
   /^(?:https:\/\/github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)([^/]+\/[^/]+?)(?:\.git)?\/?$/i;

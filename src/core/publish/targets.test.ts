@@ -12,7 +12,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderBoardHtml } from "../render/index.js";
 import { type Board, BoardSchema } from "../schemas/index.js";
-import { publishToGitHubPages, stageActionsArtifact, verifyPublishableBoard } from "./targets.js";
+import { publishToGitHubPages, verifyPublishableBoard } from "./targets.js";
 
 const tempDirs: Array<string> = [];
 
@@ -92,7 +92,6 @@ describe("publishToGitHubPages", () => {
       baseUrl: "https://example.github.io/App",
     });
 
-    expect(published.target).toBe("github-pages");
     expect(published.url).toBe("https://example.github.io/App/changes/aaaa1111..bbbb2222/");
     const boardDir = path.join(siteDir, "changes", "aaaa1111..bbbb2222");
     expect(readFileSync(path.join(boardDir, "index.html"), "utf8")).toContain('<html lang="en"');
@@ -165,22 +164,6 @@ describe("publishToGitHubPages", () => {
         baseUrl: "https://example.github.io/App/",
       }),
     ).rejects.toThrow(/Unsafe commit SHA/);
-  });
-});
-
-describe("stageActionsArtifact", () => {
-  it("lays out index.html and board.json in the artifact directory", async () => {
-    const outDir = path.join(tempDir(), "artifact");
-    const board = boardFor(83, "bbbb2222");
-
-    const published = await stageActionsArtifact({ board, html: "<p>board</p>", outDir });
-
-    expect(published).toEqual({
-      target: "actions-artifact",
-      files: [path.join(outDir, "index.html"), path.join(outDir, "board.json")],
-    });
-    expect(readFileSync(path.join(outDir, "index.html"), "utf8")).toBe("<p>board</p>");
-    expect(readdirSync(outDir).sort()).toEqual(["board.json", "index.html"]);
   });
 });
 

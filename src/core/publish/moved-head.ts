@@ -20,6 +20,6 @@ export async function refuseMovedHead(
   if (current === headSha) return undefined;
   return {
     code: "CHANGE_MOVED",
-    message: `The head of ${repo}#${pullRequest.number} is now ${current}, but the board describes ${headSha}. Nothing was written to GitHub. Make the board again from the current pull request.`,
+    message: `The head of ${repo}#${pullRequest.number} is now ${current}, but the board describes ${headSha}. Make the board again from the current pull request.`,
   };
 }
