@@ -97,6 +97,7 @@ limits:
     ["limits:\n  max_changed_lines: 1.5\n", "limits.max_changed_lines: expected a whole number"],
     ["limits:\n  max_changed_lines: 0\n", "limits.max_changed_lines: expected 1 or more"],
     ["risk:\n  auth: []\n", 'risk: unknown setting "auth"'],
+    ["toString: 1\n", 'unknown setting "toString"'],
     ["publish:\n  target: gist\n", 'publish.target: expected "github-pages" or "actions-artifact"'],
     [
       "publish:\n  allow_private_pages: true\n",

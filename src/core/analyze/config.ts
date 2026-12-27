@@ -105,9 +105,9 @@ const TYPE_NAMES: Readonly<Record<string, string>> = {
 };
 
 /** Settings that are gone, and what to write instead. */
-const RETIRED_SETTINGS: Readonly<Record<string, string>> = {
-  allow_private_pages: "write `target: github-pages` to allow GitHub Pages",
-};
+const RETIRED_SETTINGS: ReadonlyMap<string, string> = new Map([
+  ["allow_private_pages", "write `target: github-pages` to allow GitHub Pages"],
+]);
 
 const quoteAll = (values: ReadonlyArray<unknown>): string =>
   values.map((value) => JSON.stringify(value)).join(" or ");
@@ -126,7 +126,7 @@ function describeIssue(issue: z.core.$ZodIssue): string {
     case "unrecognized_keys":
       return [
         `unknown setting ${quoteAll(issue.keys)}`,
-        ...issue.keys.flatMap((key) => RETIRED_SETTINGS[key] ?? []),
+        ...issue.keys.flatMap((key) => RETIRED_SETTINGS.get(key) ?? []),
       ].join("; ");
     default:
       return issue.message;
