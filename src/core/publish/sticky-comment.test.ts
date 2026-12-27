@@ -183,7 +183,7 @@ describe("buildStickyComment", () => {
     expect(body).not.toContain("javascript:");
     expect(body).not.toContain("ボードを開く");
     expect(body).toContain("[Artifact](https://github.com/example/app/actions/runs/1/artifacts/2)");
-    expect(body).toContain("index.html");
+    expect(body).toContain("リポジトリを読める人だけが開ける");
   });
 
   it("lists at most five high-severity signals and counts the rest", () => {

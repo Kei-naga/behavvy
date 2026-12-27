@@ -64,17 +64,24 @@ export function resolveGitHubToken(options: ResolveGitHubTokenOptions = {}): str
   );
 }
 
+const silent = () => undefined;
+
+export function createOctokit(options: Omit<GitHubScmClientOptions, "repoDir">): Octokit {
+  return new Octokit({
+    auth: resolveGitHubToken(options),
+    ...(options.baseUrl !== undefined ? { baseUrl: options.baseUrl } : {}),
+    ...(options.fetch !== undefined ? { request: { fetch: options.fetch } } : {}),
+    // Octokit logs every failed request, even one that is an answer to us. The others are thrown.
+    log: { debug: silent, info: silent, warn: console.warn, error: silent },
+  });
+}
+
 export class GitHubScmClient implements ScmClient {
   private readonly octokit: Octokit;
   private readonly repoDir: string;
 
   constructor(options: GitHubScmClientOptions) {
-    const token = resolveGitHubToken(options);
-    this.octokit = new Octokit({
-      auth: token,
-      ...(options.baseUrl !== undefined ? { baseUrl: options.baseUrl } : {}),
-      ...(options.fetch !== undefined ? { request: { fetch: options.fetch } } : {}),
-    });
+    this.octokit = createOctokit(options);
     this.repoDir = options.repoDir;
   }
 
