@@ -1,0 +1,2280 @@
+{
+  "schemaVersion": 3,
+  "generatedAt": "2026-12-27T07:17:34.753Z",
+  "generation": {
+    "mode": "manual",
+    "generator": "mcp-client"
+  },
+  "degraded": false,
+  "facts": {
+    "schemaVersion": 3,
+    "change": {
+      "repo": "Kei-naga/behavvy",
+      "baseSha": "6942b13fee3bd00064ae05960fa4e0cb9674601a",
+      "headSha": "f58b8e7268bebd9fdc0319597426c3e261d946df",
+      "pullRequest": {
+        "number": 208,
+        "title": "Publish boards of private repositories as Actions Artifacts",
+        "body": "## Summary\n\nPublishes boards of private repositories as GitHub Actions Artifacts, which only people who can read the repository can open.\n\n- `publish.target` in `.behavvy.yml` chooses the destination: `github-pages` or `actions-artifact`. When it is unset, a public repository still goes to Pages, and any other stops with an explanation. Behavvy never switches destination by itself.\n- Writing `target: github-pages` is now what allows Pages for a repository that is not public. `allow_private_pages` is removed, and a config that still has it gets an error that names the replacement.\n- The Artifact is made by a workflow on the `behavvy-boards` branch. Behavvy shows its content first, and places it only after that content was accepted (`place_board_workflow` in MCP, `place-workflow --accept <sha256>` in the CLI).\n- `publish.runner` names the runner, self-hosted ones included. It is read from the default branch and defaults to `ubuntu-slim`.\n- `publish --target actions-artifact --out <dir>` of the CLI is replaced by this flow, so `--out` is gone from `publish`.\n\nCloses #204\n\n## Behavior & Laws\n\n- Oracles / Laws: `publish-only-where-specified`, `publish-through-known-workflow`, `place-only-acknowledged-workflow`, `workflow-runner-from-default-branch` (all new, in `oracles/publish/publish-board.oracle.test.ts`)\n- Acceptance tests: `tests/acceptance/cli/publish.test.ts`, `tests/acceptance/mcp/publish-board.test.ts`, `tests/acceptance/mcp/mcp-stdio.test.ts`; contract tests in `tests/contract/github-scm-client.contract.test.ts`\n- `oracle-gaps` result (source, seed, remaining gaps): `publish-board.ts`, `board-workflow.ts` and `visibility.ts` in `src/core/publish/`, default seed, 151 mutants, 0 gaps\n\n- [x] This pull request changes `oracles/laws.lock.json` (law/behavior change — needs spec approval)\n- [ ] This pull request does not change behavior (refactoring, docs, chore)\n\nThe maintainer approved the four laws on 2026-12-27.\n\n## Design decisions\n\n- [ ] This pull request makes no design decision\n- [x] ADRs added or superseded: ADR-0048 is corrected in place, as the maintainer decided. Its automatic choice of destination was a mistake, and nothing had been built or released from it.\n\n## Definition of Done\n\n- [x] The behavior and laws are approved and covered by oracles and/or acceptance tests\n- [x] `oracle-gaps` completed with 0 unresolved gaps on owned modules\n- [x] `npm run check` passes (including `lint:oracles` and `typecheck`)\n- [x] No `skip` / `only` / `test.fails` or disabled oracle lint rules remain\n- [x] Related documentation is updated\n\n## Notes for reviewers\n\nAn AI agent wrote this pull request.\n\n**Please look at first:** one rule in ADR-0048 was added during implementation and was not discussed beforehand. If the same board is already at the tip of the branch, and its run is still going or its Artifact still exists, publishing again uses that run instead of pushing.\n\n**Checked on GitHub:** the whole flow ran in a private test repository on a GitHub-hosted runner: refusal without the workflow, placing it, publishing, the pull request comment, and publishing again. The Artifact URL answers 404 without signing in. This exposed two defects, both fixed here: the comment told readers to unzip the Artifact, and a missing config was logged like a failure.\n\n**Not checked yet:** a real self-hosted runner. Only tests cover `publish.runner` with other labels.\n\n**Not covered by a test:** the quieter Octokit log. It was checked by running the CLI.\n\n**agy review:** 3 rounds, 5 findings (3 medium, 2 low); the last round had none.\n\n- Fixed: a repository the token cannot read was taken for one without a config (medium); text from the repository's config was outside the untrusted block of the MCP answer (medium); a setting named like an `Object.prototype` member leaked native function text into the error (low).\n- Dismissed: ADR-0048 is rewritten in place (medium). The maintainer decided this, as described above.\n- Dismissed: two publishes in the same millisecond write the same `published.json` (low). It needs a clock that stands still or is set back to that exact millisecond, and ends in an error, not a wrong board.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+        "url": "https://github.com/Kei-naga/behavvy/pull/208",
+        "author": "Kei-naga"
+      }
+    },
+    "files": [
+      {
+        "path": "README.ja.md",
+        "status": "modified",
+        "additions": 15,
+        "deletions": 8,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 58,
+            "end": 75
+          },
+          {
+            "start": 121,
+            "end": 127
+          },
+          {
+            "start": 156,
+            "end": 166
+          },
+          {
+            "start": 169,
+            "end": 176
+          }
+        ]
+      },
+      {
+        "path": "README.md",
+        "status": "modified",
+        "additions": 15,
+        "deletions": 8,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 58,
+            "end": 75
+          },
+          {
+            "start": 121,
+            "end": 127
+          },
+          {
+            "start": 156,
+            "end": 166
+          },
+          {
+            "start": 169,
+            "end": 176
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+        "status": "modified",
+        "additions": 13,
+        "deletions": 6,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 2,
+            "end": 8
+          },
+          {
+            "start": 32,
+            "end": 51
+          },
+          {
+            "start": 56,
+            "end": 62
+          },
+          {
+            "start": 68,
+            "end": 79
+          }
+        ]
+      },
+      {
+        "path": "oracles/laws.lock.json",
+        "status": "modified",
+        "additions": 24,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 185,
+            "end": 196
+          },
+          {
+            "start": 203,
+            "end": 220
+          },
+          {
+            "start": 292,
+            "end": 302
+          }
+        ]
+      },
+      {
+        "path": "oracles/publish/fake-remote.ts",
+        "status": "added",
+        "additions": 184,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 184
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "CLONE",
+            "FakeRemote",
+            "Files"
+          ]
+        }
+      },
+      {
+        "path": "oracles/publish/publish-board.oracle.test.ts",
+        "status": "added",
+        "additions": 1102,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 1102
+          }
+        ]
+      },
+      {
+        "path": "src/cli/run-cli.ts",
+        "status": "modified",
+        "additions": 114,
+        "deletions": 58,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 5
+          },
+          {
+            "start": 15,
+            "end": 21
+          },
+          {
+            "start": 25,
+            "end": 39
+          },
+          {
+            "start": 48,
+            "end": 54
+          },
+          {
+            "start": 66,
+            "end": 73
+          },
+          {
+            "start": 102,
+            "end": 109
+          },
+          {
+            "start": 177,
+            "end": 189
+          },
+          {
+            "start": 384,
+            "end": 389
+          },
+          {
+            "start": 392,
+            "end": 501
+          },
+          {
+            "start": 559,
+            "end": 569
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [
+            "CliRuntimeDeps"
+          ],
+          "added": []
+        }
+      },
+      {
+        "path": "src/core/analyze/config.test.ts",
+        "status": "modified",
+        "additions": 25,
+        "deletions": 8,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 56,
+            "end": 83
+          },
+          {
+            "start": 97,
+            "end": 108
+          }
+        ]
+      },
+      {
+        "path": "src/core/analyze/config.ts",
+        "status": "modified",
+        "additions": 41,
+        "deletions": 7,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 7,
+            "end": 27
+          },
+          {
+            "start": 44,
+            "end": 51
+          },
+          {
+            "start": 69,
+            "end": 78
+          },
+          {
+            "start": 104,
+            "end": 114
+          },
+          {
+            "start": 124,
+            "end": 148
+          },
+          {
+            "start": 189,
+            "end": 194
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [
+            "BehavvyConfig"
+          ],
+          "added": [
+            "PUBLISH_TARGETS",
+            "PublishTarget"
+          ]
+        }
+      },
+      {
+        "path": "src/core/analyze/index.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 18,
+            "end": 25
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "PUBLISH_TARGETS",
+            "PublishTarget"
+          ]
+        }
+      },
+      {
+        "path": "src/core/index.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 17,
+            "end": 24
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "WorkflowRun",
+            "WorkflowRunRef"
+          ]
+        }
+      },
+      {
+        "path": "src/core/ports/index.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 15,
+            "end": 20
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "WorkflowRun",
+            "WorkflowRunRef"
+          ]
+        }
+      },
+      {
+        "path": "src/core/ports/scm.ts",
+        "status": "modified",
+        "additions": 18,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 10,
+            "end": 39
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [
+            "ScmClient"
+          ],
+          "added": [
+            "WorkflowRun",
+            "WorkflowRunRef"
+          ]
+        }
+      },
+      {
+        "path": "src/core/publish/board-artifact.test.ts",
+        "status": "added",
+        "additions": 105,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 105
+          }
+        ]
+      },
+      {
+        "path": "src/core/publish/board-artifact.ts",
+        "status": "added",
+        "additions": 82,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 82
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "BoardArtifact"
+          ]
+        }
+      },
+      {
+        "path": "src/core/publish/board-workflow.ts",
+        "status": "added",
+        "additions": 49,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 49
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "ARTIFACT_FILE",
+            "BOARD_BRANCH",
+            "BoardWorkflow",
+            "DEFAULT_RUNNER",
+            "PUBLISHED_FILE",
+            "WORKFLOW_PATH",
+            "boardWorkflow"
+          ]
+        }
+      },
+      {
+        "path": "src/core/publish/git-branch.ts",
+        "status": "added",
+        "additions": 143,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 143
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "GitRunner",
+            "PushToBranchInput",
+            "PushToBranchResult",
+            "pushToBranch",
+            "runGit"
+          ]
+        }
+      },
+      {
+        "path": "src/core/publish/git-pages.test.ts",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 4,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 4,
+            "end": 11
+          },
+          {
+            "start": 212,
+            "end": 220
+          }
+        ]
+      },
+      {
+        "path": "src/core/publish/git-pages.ts",
+        "status": "modified",
+        "additions": 16,
+        "deletions": 116,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 5
+          },
+          {
+            "start": 7,
+            "end": 12
+          },
+          {
+            "start": 27,
+            "end": 48
+          }
+        ],
+        "exportChanges": {
+          "removed": [
+            "GitRunner",
+            "runGit"
+          ],
+          "changed": [],
+          "added": []
+        }
+      },
+      {
+        "path": "src/core/publish/index.ts",
+        "status": "modified",
+        "additions": 11,
+        "deletions": 5,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 21
+          },
+          {
+            "start": 32,
+            "end": 41
+          }
+        ],
+        "exportChanges": {
+          "removed": [
+            "ActionsArtifactInput",
+            "PublishTarget",
+            "stageActionsArtifact"
+          ],
+          "changed": [
+            "GitRunner",
+            "runGit"
+          ],
+          "added": [
+            "BoardWorkflow",
+            "PlaceBoardWorkflowInput",
+            "PlaceBoardWorkflowResult",
+            "PublishBoardInput",
+            "PublishBoardResult",
+            "PublishRefusal",
+            "explainRefusal",
+            "placeBoardWorkflow",
+            "publishBoard"
+          ]
+        }
+      },
+      {
+        "path": "src/core/publish/moved-head.ts",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 20,
+            "end": 25
+          }
+        ]
+      },
+      {
+        "path": "src/core/publish/publish-board.ts",
+        "status": "added",
+        "additions": 161,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 161
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "PlaceBoardWorkflowInput",
+            "PlaceBoardWorkflowResult",
+            "PublishBoardInput",
+            "PublishBoardResult",
+            "placeBoardWorkflow",
+            "publishBoard"
+          ]
+        }
+      },
+      {
+        "path": "src/core/publish/publish-refusals.ts",
+        "status": "added",
+        "additions": 94,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 94
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "PublishRefusal",
+            "artifactRefusal",
+            "explainRefusal",
+            "runnerUnknown",
+            "targetNotArtifact",
+            "workflowNeeded",
+            "workflowNotAcknowledged"
+          ]
+        }
+      },
+      {
+        "path": "src/core/publish/push-repository.ts",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 4
+          }
+        ]
+      },
+      {
+        "path": "src/core/publish/sticky-comment.test.ts",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 183,
+            "end": 189
+          }
+        ]
+      },
+      {
+        "path": "src/core/publish/sticky-comment.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 62,
+            "end": 68
+          },
+          {
+            "start": 78,
+            "end": 84
+          }
+        ]
+      },
+      {
+        "path": "src/core/publish/targets.test.ts",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 18,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 12,
+            "end": 18
+          },
+          {
+            "start": 92,
+            "end": 97
+          },
+          {
+            "start": 167,
+            "end": 172
+          }
+        ]
+      },
+      {
+        "path": "src/core/publish/targets.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 19,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 11,
+            "end": 19
+          },
+          {
+            "start": 26,
+            "end": 31
+          },
+          {
+            "start": 124,
+            "end": 130
+          }
+        ],
+        "exportChanges": {
+          "removed": [
+            "ActionsArtifactInput",
+            "PublishTarget",
+            "stageActionsArtifact"
+          ],
+          "changed": [
+            "PublishedBoard"
+          ],
+          "added": []
+        }
+      },
+      {
+        "path": "src/core/publish/visibility.ts",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 5,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 6,
+            "end": 13
+          },
+          {
+            "start": 18,
+            "end": 34
+          }
+        ]
+      },
+      {
+        "path": "src/core/publish/workflow-file.test.ts",
+        "status": "added",
+        "additions": 17,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 17
+          }
+        ]
+      },
+      {
+        "path": "src/core/publish/workflow-file.ts",
+        "status": "added",
+        "additions": 35,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 35
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "PLACE_MESSAGE",
+            "explainWorkflowScope",
+            "readWorkflow",
+            "writeWorkflow"
+          ]
+        }
+      },
+      {
+        "path": "src/core/scm/github-comments.ts",
+        "status": "modified",
+        "additions": 3,
+        "deletions": 7,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 11
+          },
+          {
+            "start": 46,
+            "end": 52
+          }
+        ]
+      },
+      {
+        "path": "src/core/scm/github.ts",
+        "status": "modified",
+        "additions": 71,
+        "deletions": 7,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 12
+          },
+          {
+            "start": 64,
+            "end": 87
+          },
+          {
+            "start": 120,
+            "end": 176
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "createOctokit"
+          ]
+        }
+      },
+      {
+        "path": "src/mcp/server.ts",
+        "status": "modified",
+        "additions": 101,
+        "deletions": 31,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 15,
+            "end": 27
+          },
+          {
+            "start": 47,
+            "end": 70
+          },
+          {
+            "start": 85,
+            "end": 113
+          },
+          {
+            "start": 158,
+            "end": 167
+          },
+          {
+            "start": 224,
+            "end": 230
+          },
+          {
+            "start": 424,
+            "end": 430
+          },
+          {
+            "start": 465,
+            "end": 497
+          },
+          {
+            "start": 504,
+            "end": 512
+          },
+          {
+            "start": 520,
+            "end": 568
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [
+            "McpPublishDependencies",
+            "McpServerDependencies"
+          ],
+          "added": []
+        }
+      },
+      {
+        "path": "tests/acceptance/cli/publish.test.ts",
+        "status": "modified",
+        "additions": 76,
+        "deletions": 34,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 58,
+            "end": 64
+          },
+          {
+            "start": 97,
+            "end": 109
+          },
+          {
+            "start": 113,
+            "end": 119
+          },
+          {
+            "start": 129,
+            "end": 134
+          },
+          {
+            "start": 145,
+            "end": 150
+          },
+          {
+            "start": 174,
+            "end": 181
+          },
+          {
+            "start": 185,
+            "end": 191
+          },
+          {
+            "start": 193,
+            "end": 202
+          },
+          {
+            "start": 209,
+            "end": 215
+          },
+          {
+            "start": 225,
+            "end": 231
+          },
+          {
+            "start": 247,
+            "end": 312
+          },
+          {
+            "start": 439,
+            "end": 454
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/mcp/mcp-stdio.test.ts",
+        "status": "modified",
+        "additions": 7,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 85,
+            "end": 91
+          },
+          {
+            "start": 100,
+            "end": 111
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/mcp/publish-board.test.ts",
+        "status": "modified",
+        "additions": 183,
+        "deletions": 12,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 9,
+            "end": 15
+          },
+          {
+            "start": 75,
+            "end": 81
+          },
+          {
+            "start": 108,
+            "end": 126
+          },
+          {
+            "start": 140,
+            "end": 151
+          },
+          {
+            "start": 162,
+            "end": 170
+          },
+          {
+            "start": 290,
+            "end": 298
+          },
+          {
+            "start": 316,
+            "end": 322
+          },
+          {
+            "start": 329,
+            "end": 335
+          },
+          {
+            "start": 366,
+            "end": 533
+          }
+        ]
+      },
+      {
+        "path": "tests/contract/github-scm-client.contract.test.ts",
+        "status": "modified",
+        "additions": 87,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 164,
+            "end": 254
+          }
+        ]
+      },
+      {
+        "path": "tests/support/fakes/in-memory-scm-client.ts",
+        "status": "modified",
+        "additions": 19,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 18
+          },
+          {
+            "start": 47,
+            "end": 59
+          }
+        ]
+      }
+    ],
+    "verificationFiles": [
+      "oracles/analyze/analyze-pr.oracle.test.ts",
+      "oracles/analyze/ci-deploy.oracle.test.ts",
+      "oracles/analyze/code-risks.oracle.test.ts",
+      "oracles/analyze/coverage.oracle.test.ts",
+      "oracles/analyze/dependency-graph.oracle.test.ts",
+      "oracles/analyze/export-changes.oracle.test.ts",
+      "oracles/analyze/file-handling.oracle.test.ts",
+      "oracles/analyze/module-dependency.oracle.test.ts",
+      "oracles/analyze/risk-file-roles.oracle.test.ts",
+      "oracles/analyze/schema-definition.oracle.test.ts",
+      "oracles/analyze/verification-changes.oracle.test.ts",
+      "oracles/publish/publish-board.oracle.test.ts",
+      "oracles/render/coverage.oracle.test.ts",
+      "oracles/render/exclusion.oracle.test.ts",
+      "oracles/render/export-changes.oracle.test.ts",
+      "oracles/validate/board-checks.oracle.test.ts",
+      "oracles/validate/validate-narrative.oracle.test.ts",
+      "src/cli/hooks/gh-pr-create.test.ts",
+      "src/cli/run-cli.test.ts",
+      "src/core/analyze/code-parser.test.ts",
+      "src/core/analyze/config.test.ts",
+      "src/core/analyze/constraint-signals.test.ts",
+      "src/core/analyze/file-roles.test.ts",
+      "src/core/analyze/glob.test.ts",
+      "src/core/analyze/languages.test.ts",
+      "src/core/analyze/risk-order.test.ts",
+      "src/core/analyze/verification-changes.test.ts",
+      "src/core/analyze/worktree.test.ts",
+      "src/core/ports/board-store.test.ts",
+      "src/core/ports/clock.test.ts",
+      "src/core/ports/scm.test.ts",
+      "src/core/publish/board-artifact.test.ts",
+      "src/core/publish/git-pages.test.ts",
+      "src/core/publish/sticky-comment.test.ts",
+      "src/core/publish/targets.test.ts",
+      "src/core/publish/workflow-file.test.ts",
+      "src/core/render/build-board.test.ts",
+      "src/core/render/render-flow-svg.test.ts",
+      "src/core/render/render-html.test.ts",
+      "src/core/render/sanitize.test.ts",
+      "src/core/render/signal-text.test.ts",
+      "src/core/scm/git-change.test.ts",
+      "src/core/scm/github.test.ts",
+      "src/core/validate/validate-narrative.test.ts",
+      "tests/acceptance/analyze/analyze-pr-deep.test.ts",
+      "tests/acceptance/analyze/analyze-pr.test.ts",
+      "tests/acceptance/analyze/base-settings.test.ts",
+      "tests/acceptance/cli/hook-pr-create.test.ts",
+      "tests/acceptance/cli/publish.test.ts",
+      "tests/acceptance/cli/run-cli.test.ts",
+      "tests/acceptance/collect/collect-pr.test.ts",
+      "tests/acceptance/harness/adr-lint-rules.test.ts",
+      "tests/acceptance/harness/adr-on-stop.test.ts",
+      "tests/acceptance/harness/agy-review-gate.test.ts",
+      "tests/acceptance/harness/antigravity-hooks.test.ts",
+      "tests/acceptance/harness/deterministic-execution.test.ts",
+      "tests/acceptance/harness/doc-references.test.ts",
+      "tests/acceptance/harness/oracle-gaps-report.test.ts",
+      "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+      "tests/acceptance/harness/oracle-laws.test.ts",
+      "tests/acceptance/harness/readme.test.ts",
+      "tests/acceptance/harness/safety-gate.test.ts",
+      "tests/acceptance/harness/session-start.test.ts",
+      "tests/acceptance/mcp/mcp-server.test.ts",
+      "tests/acceptance/mcp/mcp-stdio.test.ts",
+      "tests/acceptance/mcp/pinned-change.test.ts",
+      "tests/acceptance/mcp/publish-board.test.ts",
+      "tests/acceptance/render/render-board.snapshot.test.ts",
+      "tests/acceptance/render/render-board.test.ts",
+      "tests/contract/github-issue-comments.contract.test.ts",
+      "tests/contract/github-scm-client.contract.test.ts",
+      "tests/contract/schemas.contract.test.ts",
+      "tests/contract/validate-narrative.contract.test.ts",
+      "tests/support/builders/pr-builder.test.ts",
+      "tests/support/fakes/fixed-clock.test.ts",
+      "tests/support/world.test.ts"
+    ],
+    "risks": [
+      {
+        "kind": "assertion-removed",
+        "severity": "medium",
+        "path": "src/core/analyze/config.test.ts",
+        "added": 2,
+        "removed": 3,
+        "evidence": [
+          {
+            "path": "src/core/analyze/config.test.ts"
+          }
+        ],
+        "hardToReverse": false
+      },
+      {
+        "kind": "assertion-removed",
+        "severity": "medium",
+        "path": "src/core/publish/targets.test.ts",
+        "added": 0,
+        "removed": 4,
+        "evidence": [
+          {
+            "path": "src/core/publish/targets.test.ts"
+          }
+        ],
+        "hardToReverse": false
+      },
+      {
+        "kind": "expectation-changed",
+        "severity": "low",
+        "path": "src/core/publish/sticky-comment.test.ts",
+        "added": 1,
+        "removed": 1,
+        "evidence": [
+          {
+            "path": "src/core/publish/sticky-comment.test.ts"
+          }
+        ],
+        "hardToReverse": false
+      },
+      {
+        "kind": "expectation-changed",
+        "severity": "low",
+        "path": "tests/acceptance/cli/publish.test.ts",
+        "added": 20,
+        "removed": 6,
+        "evidence": [
+          {
+            "path": "tests/acceptance/cli/publish.test.ts"
+          }
+        ],
+        "hardToReverse": false
+      },
+      {
+        "kind": "expectation-changed",
+        "severity": "low",
+        "path": "tests/acceptance/mcp/publish-board.test.ts",
+        "added": 41,
+        "removed": 6,
+        "evidence": [
+          {
+            "path": "tests/acceptance/mcp/publish-board.test.ts"
+          }
+        ],
+        "hardToReverse": false
+      }
+    ],
+    "coverage": {
+      "unjudged": [],
+      "repository": {
+        "depth": "head-and-base",
+        "sourcesRead": 183,
+        "sourcesTotal": 183
+      }
+    },
+    "dependencyGraph": {
+      "modules": [
+        {
+          "id": ".",
+          "changed": true
+        },
+        {
+          "id": "docs/adr",
+          "changed": true
+        },
+        {
+          "id": "oracles",
+          "changed": true
+        },
+        {
+          "id": "oracles/analyze",
+          "changed": false
+        },
+        {
+          "id": "oracles/publish",
+          "changed": true
+        },
+        {
+          "id": "src/cli",
+          "changed": true
+        },
+        {
+          "id": "src/cli/hooks",
+          "changed": false
+        },
+        {
+          "id": "src/core",
+          "changed": true
+        },
+        {
+          "id": "src/core/analyze",
+          "changed": true
+        },
+        {
+          "id": "src/core/collect",
+          "changed": false
+        },
+        {
+          "id": "src/core/ports",
+          "changed": true
+        },
+        {
+          "id": "src/core/publish",
+          "changed": true
+        },
+        {
+          "id": "src/core/render",
+          "changed": false
+        },
+        {
+          "id": "src/core/schemas",
+          "changed": false
+        },
+        {
+          "id": "src/core/scm",
+          "changed": true
+        },
+        {
+          "id": "src/core/validate",
+          "changed": false
+        },
+        {
+          "id": "src/mcp",
+          "changed": true
+        },
+        {
+          "id": "tests/acceptance/analyze",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/cli",
+          "changed": true
+        },
+        {
+          "id": "tests/acceptance/collect",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/harness",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/mcp",
+          "changed": true
+        },
+        {
+          "id": "tests/acceptance/render",
+          "changed": false
+        },
+        {
+          "id": "tests/contract",
+          "changed": true
+        },
+        {
+          "id": "tests/support",
+          "changed": false
+        },
+        {
+          "id": "tests/support/builders",
+          "changed": false
+        },
+        {
+          "id": "tests/support/fakes",
+          "changed": true
+        }
+      ],
+      "edges": [
+        {
+          "from": "oracles/analyze",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "oracles/publish",
+          "to": "src/core"
+        },
+        {
+          "from": "src/cli",
+          "to": "src/cli/hooks"
+        },
+        {
+          "from": "src/cli",
+          "to": "src/core"
+        },
+        {
+          "from": "src/cli",
+          "to": "src/mcp"
+        },
+        {
+          "from": "src/cli/hooks",
+          "to": "src/core"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/collect"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/publish"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/render"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/scm"
+        },
+        {
+          "from": "src/core",
+          "to": "src/core/validate"
+        },
+        {
+          "from": "src/core/analyze",
+          "to": "oracles/analyze"
+        },
+        {
+          "from": "src/core/analyze",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "src/core/collect",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "src/core/ports",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "src/core/render"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "src/core/validate"
+        },
+        {
+          "from": "src/core/publish",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "src/core/render",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "src/core/render",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "src/core/render",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "src/core/scm",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "src/core/scm",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "src/core/scm",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "src/mcp",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/analyze",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/analyze",
+          "to": "src/mcp"
+        },
+        {
+          "from": "tests/acceptance/analyze",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "tests/acceptance/cli",
+          "to": "src/cli"
+        },
+        {
+          "from": "tests/acceptance/cli",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/cli",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/cli",
+          "to": "tests/support/builders"
+        },
+        {
+          "from": "tests/acceptance/cli",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "tests/acceptance/collect",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/harness",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "tests/acceptance/mcp",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/mcp",
+          "to": "src/mcp"
+        },
+        {
+          "from": "tests/acceptance/mcp",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/mcp",
+          "to": "tests/support/builders"
+        },
+        {
+          "from": "tests/acceptance/mcp",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "tests/acceptance/render",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/acceptance/render",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "tests/contract",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/contract",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "tests/support",
+          "to": "tests/support/fakes"
+        },
+        {
+          "from": "tests/support/fakes",
+          "to": "src/core"
+        },
+        {
+          "from": "tests/support/fakes",
+          "to": "src/core/ports"
+        },
+        {
+          "from": "tests/support/fakes",
+          "to": "src/core/schemas"
+        }
+      ]
+    },
+    "stats": {
+      "totalFiles": 39,
+      "includedFiles": 39,
+      "excludedFiles": 0,
+      "totalAdditions": 2835,
+      "totalDeletions": 359,
+      "truncated": false
+    }
+  },
+  "narrative": {
+    "schemaVersion": 2,
+    "summary": {
+      "headline": "Private リポジトリのボードを、リポジトリを読める人だけが開ける Actions Artifact として公開できるようになり、公開先は設定の `publish.target` だけで決まる",
+      "why": "Private リポジトリでは、GitHub Pages に置いたボードが誰にでも見えることがある。そのため、これまでは Pages を明示的に許可しない限り公開を断っており、読める人を限った公開先がなかった。v0.1 の公開前に、追加のサービスなしで使える公開先を用意することが目的（Issue #204、ADR-0048）。self-hosted ランナーを使うリポジトリにも初めから対応する。",
+      "approach": "ボードを専用ブランチ `behavvy-boards` に push し、そこに置いた小さなワークフローが Artifact にする。公開先は暗黙に切り替えない。CI で動くものを増やすため、ワークフローは内容を見せて同意を得てから、公開とは別の操作で置く。",
+      "what": "`publish.target` に `actions-artifact` を指定すると、`publish_board` と `behavvy publish --push` がボードを push し、run の終了を待って Artifact の URL を返す。ワークフローがないか、期待する内容と違えば、何も書かずにその内容を返す。同意後は `place_board_workflow` または `place-workflow --accept <sha256>` で置く。`publish.runner` は既定ブランチの設定だけから読む。`allow_private_pages` と、CLI の `publish --out` は廃止した。",
+      "userImpact": {
+        "hasImpact": true,
+        "description": "Private と Internal のリポジトリの利用者は、公開先を選べるようになる。`allow_private_pages` を書いている設定は、書き換え方を示すエラーになる。`publish --target actions-artifact --out` を使う CI は動かなくなる。Public リポジトリで設定がない場合の公開先は、GitHub Pages のまま。"
+      },
+      "evidence": [
+        {
+          "path": "src/core/publish/publish-board.ts",
+          "startLine": 80,
+          "endLine": 161
+        },
+        {
+          "path": "src/core/publish/board-workflow.ts",
+          "startLine": 20,
+          "endLine": 49
+        },
+        {
+          "path": "docs/adr/0048-private-boards-as-actions-artifacts.md"
+        }
+      ]
+    },
+    "asIsToBe": [
+      {
+        "topic": "Private リポジトリのボードの公開",
+        "actor": "PR の作成者とレビュアー",
+        "asIs": "公開できる先は GitHub Pages だけで、許可しない限り断られた。CLI の `--target actions-artifact` はファイルをディレクトリに用意するだけで、アップロードは利用者の CI に任されていた。",
+        "toBe": "`publish.target: actions-artifact` なら、ボードが Artifact になり、その URL が PR のコメントに載る。開けるのはリポジトリを読める人だけで、30 日で期限が切れる。読める人を限った公開先を用意するという目的そのもの。",
+        "evidence": [
+          {
+            "path": "src/core/publish/publish-board.ts",
+            "startLine": 80,
+            "endLine": 112
+          },
+          {
+            "path": "src/core/publish/board-workflow.ts",
+            "startLine": 20,
+            "endLine": 49
+          },
+          {
+            "path": "src/core/publish/board-artifact.ts",
+            "startLine": 60,
+            "endLine": 76
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "tests/acceptance/mcp/publish-board.test.ts",
+              "startLine": 405,
+              "endLine": 446
+            },
+            {
+              "path": "tests/acceptance/cli/publish.test.ts",
+              "startLine": 254,
+              "endLine": 296
+            }
+          ]
+        }
+      },
+      {
+        "topic": "公開先の決まり方",
+        "actor": "リポジトリの管理者",
+        "asIs": "Public でないリポジトリでは、`publish.allow_private_pages: true` があるときだけ GitHub Pages に公開した。",
+        "toBe": "`publish.target` に書いた先に公開する。`github-pages` と書くことが、Public でないリポジトリでの Pages の許可も兼ねる。未設定なら、Public は Pages、それ以外は何も書かずに選び方を説明する。公開先を暗黙に変えないという方針に沿う。",
+        "evidence": [
+          {
+            "path": "src/core/publish/visibility.ts",
+            "startLine": 18,
+            "endLine": 34
+          },
+          {
+            "path": "src/core/publish/publish-board.ts",
+            "startLine": 118,
+            "endLine": 133
+          },
+          {
+            "path": "src/core/analyze/config.ts",
+            "startLine": 44,
+            "endLine": 51
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "oracles/publish/publish-board.oracle.test.ts"
+            },
+            {
+              "path": "tests/acceptance/cli/publish.test.ts",
+              "startLine": 247,
+              "endLine": 312
+            }
+          ]
+        }
+      },
+      {
+        "topic": "CI で動くワークフローの設置",
+        "actor": "リポジトリの管理者",
+        "asIs": "Behavvy がリポジトリにワークフローを置く機能はなかった。",
+        "toBe": "最初の公開は、必要なワークフローの内容とランナーを示して止まる。いま置くべき内容と完全に一致する内容に同意したときだけ、`behavvy-boards` ブランチに置く。CI で動くものを同意なしに増やさないため。",
+        "evidence": [
+          {
+            "path": "src/core/publish/publish-board.ts",
+            "startLine": 139,
+            "endLine": 161
+          },
+          {
+            "path": "src/mcp/server.ts",
+            "startLine": 520,
+            "endLine": 568
+          },
+          {
+            "path": "src/cli/run-cli.ts",
+            "startLine": 454,
+            "endLine": 501
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "oracles/publish/publish-board.oracle.test.ts"
+            },
+            {
+              "path": "tests/acceptance/mcp/publish-board.test.ts",
+              "startLine": 467,
+              "endLine": 476
+            }
+          ]
+        }
+      },
+      {
+        "topic": "置かれたワークフローが期待と違うとき",
+        "actor": "ボードを公開する人",
+        "asIs": "Behavvy が管理するワークフローがなかったので、この状況はなかった。",
+        "toBe": "期待する内容と 1 文字でも違えば公開を止め、置くべき内容を返す。push が競合してやり直すときも、毎回確かめる。書き換えられたワークフローにボードを渡さないことで、読める人を限る目的を支える。",
+        "evidence": [
+          {
+            "path": "src/core/publish/publish-board.ts",
+            "startLine": 95,
+            "endLine": 110
+          },
+          {
+            "path": "src/core/publish/publish-refusals.ts",
+            "startLine": 40,
+            "endLine": 53
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "oracles/publish/publish-board.oracle.test.ts"
+            }
+          ]
+        }
+      },
+      {
+        "topic": "ランナーの指定",
+        "actor": "self-hosted ランナーを使うチーム",
+        "asIs": "ランナーを指定する設定はなかった。",
+        "toBe": "`publish.runner` にラベルまたはその一覧を書く。未設定なら `ubuntu-slim`。既定ブランチの設定だけを使うので、手元の設定の違いでワークフローは変わらない。空のラベルや `${{ }}` を含む値はエラーになる。self-hosted に初めから対応するため。",
+        "evidence": [
+          {
+            "path": "src/core/publish/publish-board.ts",
+            "startLine": 67,
+            "endLine": 78
+          },
+          {
+            "path": "src/core/analyze/config.ts",
+            "startLine": 7,
+            "endLine": 27
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "oracles/publish/publish-board.oracle.test.ts"
+            },
+            {
+              "path": "src/core/analyze/config.test.ts",
+              "startLine": 56,
+              "endLine": 83
+            }
+          ]
+        }
+      },
+      {
+        "topic": "同じボードをもう一度公開したとき",
+        "actor": "ボードを公開する人",
+        "asIs": "Artifact への公開がなかったので、この状況はなかった。",
+        "toBe": "ブランチの先頭が同じボードで、その run が続いているか Artifact が残っていれば、push せずにその run を使う。Artifact なしで終わった run や期限切れなら、もう一度 push する。待ち時間を超えた公開を続けられるようにするもので、実装中に ADR-0048 に加えた規則。",
+        "evidence": [
+          {
+            "path": "src/core/publish/board-artifact.ts",
+            "startLine": 39,
+            "endLine": 45
+          },
+          {
+            "path": "docs/adr/0048-private-boards-as-actions-artifacts.md"
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "tests/acceptance/mcp/publish-board.test.ts",
+              "startLine": 448,
+              "endLine": 465
+            },
+            {
+              "path": "oracles/publish/publish-board.oracle.test.ts"
+            }
+          ]
+        }
+      },
+      {
+        "topic": "Artifact がすぐにできないとき",
+        "actor": "ボードを公開する人",
+        "asIs": "Behavvy は run を待たなかった。",
+        "toBe": "2 秒おきに約 44 秒まで待ち、できなければ、run がない、ランナー待ち、実行中、Artifact なしで終了、のどれかを伝える。このとき PR のコメントは変えない。ランナーが止まっている場合に原因を追えるようにし、self-hosted 対応を支える。",
+        "evidence": [
+          {
+            "path": "src/core/publish/board-artifact.ts",
+            "startLine": 60,
+            "endLine": 76
+          },
+          {
+            "path": "src/core/publish/publish-refusals.ts",
+            "startLine": 68,
+            "endLine": 94
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "src/core/publish/board-artifact.test.ts",
+              "startLine": 64,
+              "endLine": 105
+            },
+            {
+              "path": "tests/acceptance/mcp/publish-board.test.ts",
+              "startLine": 504,
+              "endLine": 514
+            }
+          ]
+        }
+      },
+      {
+        "topic": "廃止した設定が残っているとき",
+        "actor": "リポジトリの管理者",
+        "asIs": "`publish.allow_private_pages` は有効な設定だった。",
+        "toBe": "設定エラーになり、`target: github-pages` と書くよう示す。公開先を `publish.target` だけで決めるための変更。",
+        "evidence": [
+          {
+            "path": "src/core/analyze/config.ts",
+            "startLine": 104,
+            "endLine": 114
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "src/core/analyze/config.test.ts",
+              "startLine": 97,
+              "endLine": 108
+            }
+          ]
+        }
+      },
+      {
+        "topic": "想定内の 404 のログ",
+        "actor": "CLI の利用者",
+        "asIs": "GitHub クライアントは、失敗したリクエストをすべてログに出した。",
+        "toBe": "設定ファイルがないという想定内の 404 はログに出ない。ほかの失敗もログには出さず、例外として呼び出し元に渡す。目的に直接は関わらず、公開の結果を読みやすくする。",
+        "evidence": [
+          {
+            "path": "src/core/scm/github.ts",
+            "startLine": 67,
+            "endLine": 78
+          }
+        ],
+        "verification": {
+          "status": "uncovered"
+        }
+      }
+    ],
+    "discrepancies": {
+      "unexplainedChanges": [
+        {
+          "description": "MCP の `publish_board` の応答で、`pagesCommit` が `commit` に変わり、`target` が増えた。PR の説明には書かれていない。",
+          "evidence": [
+            {
+              "path": "src/mcp/server.ts",
+              "startLine": 504,
+              "endLine": 512
+            }
+          ]
+        },
+        {
+          "description": "GitHub Pages への push でも、改行の変換とシンボリックリンクを無効にして git を動かすようになった。Artifact 用と共通の処理に移したためで、PR の説明には書かれていない。",
+          "evidence": [
+            {
+              "path": "src/core/publish/git-branch.ts",
+              "startLine": 14,
+              "endLine": 29
+            }
+          ]
+        }
+      ],
+      "unimplementedClaims": []
+    },
+    "readingGuide": {
+      "startingPoints": [
+        {
+          "path": "src/core/publish/publish-board.ts",
+          "reason": "公開先の決定、ワークフローの照合、設置の条件がすべてここにあり、どの場合に何も書かないかを追える。",
+          "evidence": [
+            {
+              "path": "src/core/publish/publish-board.ts",
+              "startLine": 80,
+              "endLine": 161
+            }
+          ]
+        },
+        {
+          "path": "src/core/publish/board-workflow.ts",
+          "reason": "利用者のリポジトリの CI で実際に動く内容と、その権限がわかる。",
+          "evidence": [
+            {
+              "path": "src/core/publish/board-workflow.ts",
+              "startLine": 20,
+              "endLine": 49
+            }
+          ]
+        },
+        {
+          "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+          "reason": "この動作にした理由と、実装中に加えた「同じボードの run を使う」規則を確かめられる。"
+        },
+        {
+          "path": "oracles/publish/publish-board.oracle.test.ts",
+          "reason": "承認された 4 つの法則が、どんな操作の列で確かめられているかがわかる。"
+        },
+        {
+          "path": "src/mcp/server.ts",
+          "reason": "エージェントに何を伝え、いつ利用者の同意を求めさせるかがわかる。",
+          "evidence": [
+            {
+              "path": "src/mcp/server.ts",
+              "startLine": 85,
+              "endLine": 113
+            },
+            {
+              "path": "src/mcp/server.ts",
+              "startLine": 520,
+              "endLine": 568
+            }
+          ]
+        }
+      ],
+      "fileSummaries": [
+        {
+          "path": "README.ja.md",
+          "summary": "Private リポジトリでの公開先の選び方、Artifact の期限、ランナーの指定を利用者に説明する。"
+        },
+        {
+          "path": "README.md",
+          "summary": "日本語版と同じ説明の英語版。"
+        },
+        {
+          "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+          "summary": "公開先を自動で選ぶ記述を直し、`target` だけで決めることと、同じボードの run を使う規則を記す。"
+        },
+        {
+          "path": "oracles/laws.lock.json",
+          "summary": "公開先、ワークフローの照合、設置の同意、ランナーの読み取り元についての 4 つの法則を登録する。"
+        },
+        {
+          "path": "oracles/publish/fake-remote.ts",
+          "summary": "公開の oracle が使う、git リモートの代役。"
+        },
+        {
+          "path": "oracles/publish/publish-board.oracle.test.ts",
+          "summary": "公開と設置の操作の列を生成し、4 つの法則を独立したモデルと比べる。"
+        },
+        {
+          "path": "src/cli/run-cli.ts",
+          "summary": "`publish --target actions-artifact --push` と `place-workflow` を加え、`publish` の `--out` をなくす。"
+        },
+        {
+          "path": "src/core/analyze/config.test.ts",
+          "summary": "`publish.target` と `publish.runner` の読み取り、無効なランナー、廃止した設定のエラーを確かめる。"
+        },
+        {
+          "path": "src/core/analyze/config.ts",
+          "summary": "`publish.target` と `publish.runner` を受け付け、`allow_private_pages` には書き換え方を示す。"
+        },
+        {
+          "path": "src/core/analyze/index.ts",
+          "summary": "公開先の型などを外に出す。"
+        },
+        {
+          "path": "src/core/index.ts",
+          "summary": "公開まわりの新しい型などを外に出す。"
+        },
+        {
+          "path": "src/core/ports/index.ts",
+          "summary": "ワークフローの run の型を外に出す。"
+        },
+        {
+          "path": "src/core/ports/scm.ts",
+          "summary": "既定ブランチのファイルとワークフローの run を読む操作を、GitHub との境界に加える。"
+        },
+        {
+          "path": "src/core/publish/board-artifact.test.ts",
+          "summary": "run を待つ動作と、Artifact がないときの説明を確かめる。"
+        },
+        {
+          "path": "src/core/publish/board-artifact.ts",
+          "summary": "ボードを書き、使える run があるか判断し、Artifact の URL を待つ。"
+        },
+        {
+          "path": "src/core/publish/board-workflow.ts",
+          "summary": "置くワークフローの内容を決める。権限は読み取りだけで、アクションはコミットに固定する。"
+        },
+        {
+          "path": "src/core/publish/git-branch.ts",
+          "summary": "一時的な worktree からブランチに push し、競合したらやり直す。Pages の処理から取り出した共通部分。"
+        },
+        {
+          "path": "src/core/publish/git-pages.test.ts",
+          "summary": "共通処理に移した後の、Pages への push とエラーの文言を確かめる。"
+        },
+        {
+          "path": "src/core/publish/git-pages.ts",
+          "summary": "Pages への push を、共通のブランチ処理を使う形にする。"
+        },
+        {
+          "path": "src/core/publish/index.ts",
+          "summary": "公開と設置の入口を外に出し、使わなくなったものを外す。"
+        },
+        {
+          "path": "src/core/publish/moved-head.ts",
+          "summary": "PR の head が動いたときの説明から「GitHub に何も書いていない」を外す。Artifact を待つ間に動いた場合は、push が済んでいるため。"
+        },
+        {
+          "path": "src/core/publish/publish-board.ts",
+          "summary": "公開先を決め、ワークフローを照合し、公開または設置を行う中心。"
+        },
+        {
+          "path": "src/core/publish/publish-refusals.ts",
+          "summary": "公開や設置を断る理由と、その説明文をまとめる。"
+        },
+        {
+          "path": "src/core/publish/push-repository.ts",
+          "summary": "git を動かす型の読み込み元を、共通処理に合わせる。"
+        },
+        {
+          "path": "src/core/publish/sticky-comment.test.ts",
+          "summary": "コメントに載る Artifact の案内文の変更に合わせる。"
+        },
+        {
+          "path": "src/core/publish/sticky-comment.ts",
+          "summary": "Artifact の案内を、展開の手順から「リポジトリを読める人だけが開ける」に変える。"
+        },
+        {
+          "path": "src/core/publish/targets.test.ts",
+          "summary": "ディレクトリに Artifact を用意する機能のテストを、機能とともになくす。"
+        },
+        {
+          "path": "src/core/publish/targets.ts",
+          "summary": "ディレクトリに Artifact を用意する機能をなくす。"
+        },
+        {
+          "path": "src/core/publish/visibility.ts",
+          "summary": "`target: github-pages` を Pages の許可とみなし、断るときは公開先の選び方を説明する。"
+        },
+        {
+          "path": "src/core/publish/workflow-file.test.ts",
+          "summary": "権限不足で push が断られたときの説明を確かめる。"
+        },
+        {
+          "path": "src/core/publish/workflow-file.ts",
+          "summary": "ワークフローを読み書きし、git の認証に `workflow` 権限がないときは対処を示す。"
+        },
+        {
+          "path": "src/core/scm/github-comments.ts",
+          "summary": "ログを抑えた共通の GitHub クライアントを使う。"
+        },
+        {
+          "path": "src/core/scm/github.ts",
+          "summary": "既定ブランチの設定と、run と Artifact の状態を GitHub から読む。失敗のログを抑える。"
+        },
+        {
+          "path": "src/mcp/server.ts",
+          "summary": "`publish_board` を新しい公開先に対応させ、`place_board_workflow` を加える。設定に由来する文は、信頼しないデータとして渡す。"
+        },
+        {
+          "path": "tests/acceptance/cli/publish.test.ts",
+          "summary": "CLI で、公開先の決まり方と、同意から公開までの流れを確かめる。"
+        },
+        {
+          "path": "tests/acceptance/mcp/mcp-stdio.test.ts",
+          "summary": "実際に起動した MCP サーバに関わる、公開まわりの変更を確かめる。"
+        },
+        {
+          "path": "tests/acceptance/mcp/publish-board.test.ts",
+          "summary": "MCP で、ワークフローの提示、設置、公開、コメントの流れと、途中で止まる場合を確かめる。"
+        },
+        {
+          "path": "tests/contract/github-scm-client.contract.test.ts",
+          "summary": "設定ファイルと run の読み取りを、GitHub の応答の形に照らして確かめる。"
+        },
+        {
+          "path": "tests/support/fakes/in-memory-scm-client.ts",
+          "summary": "テスト用の GitHub の代役に、設定ファイルと run の読み取りを加える。"
+        }
+      ]
+    },
+    "risks": [
+      {
+        "kind": "breaking-change",
+        "severity": "medium",
+        "title": "廃止した設定とオプションがエラーになる",
+        "detail": "`publish.allow_private_pages` を含む設定は読み込めなくなり、公開以外の操作も書き換えるまで止まりうる。CLI の `publish --target actions-artifact --out` を使う CI も動かなくなる。設定のエラーは書き換え方を示す。",
+        "evidence": [
+          {
+            "path": "src/core/analyze/config.ts",
+            "startLine": 104,
+            "endLine": 114
+          },
+          {
+            "path": "src/cli/run-cli.ts",
+            "startLine": 392,
+            "endLine": 501
+          }
+        ]
+      },
+      {
+        "kind": "security",
+        "severity": "medium",
+        "title": "利用者のリポジトリの CI にワークフローを置く",
+        "detail": "`behavvy-boards` に push できる人は、このワークフローを動かせる。ワークフローの権限は `contents: read` だけで、シェルのコマンドと秘密情報を含まず、アクションはコミットに固定されている。self-hosted ランナーでは、チームのマシンで動く。",
+        "evidence": [
+          {
+            "path": "src/core/publish/board-workflow.ts",
+            "startLine": 16,
+            "endLine": 49
+          }
+        ]
+      },
+      {
+        "kind": "other",
+        "severity": "medium",
+        "title": "実際の self-hosted ランナーでは未確認",
+        "detail": "GitHub が提供するランナーでは全体の流れを確かめたと、PR の説明にある。self-hosted のラベルはテストでしか確かめていない。",
+        "evidence": [
+          {
+            "path": "src/core/publish/board-workflow.ts",
+            "startLine": 20,
+            "endLine": 24
+          }
+        ]
+      },
+      {
+        "kind": "missing-test-for-behavior-change",
+        "severity": "low",
+        "title": "GitHub クライアントのログの抑制にテストがない",
+        "detail": "想定内の 404 をログに出さない動作は、CLI を動かして確かめただけで、自動テストがない。エラーのログはすべて抑えるので、例外を握りつぶす呼び出し元があると、失敗の手がかりが残らない。",
+        "evidence": [
+          {
+            "path": "src/core/scm/github.ts",
+            "startLine": 67,
+            "endLine": 78
+          }
+        ]
+      },
+      {
+        "kind": "other",
+        "severity": "low",
+        "title": "待ち時間を超えると、もう一度公開が必要",
+        "detail": "約 44 秒で Artifact ができなければ、コメントを書かずに終わる。ランナーの起動が遅いリポジトリでは、もう一度公開して同じ run を引き継ぐ必要がある。",
+        "evidence": [
+          {
+            "path": "src/core/publish/board-artifact.ts",
+            "startLine": 14,
+            "endLine": 16
+          }
+        ]
+      }
+    ],
+    "behaviorFlow": {
+      "kind": "flow",
+      "title": "ボードの公開先が決まり、Artifact の URL が返るまで",
+      "nodes": [
+        {
+          "id": "start",
+          "label": "公開を指示する",
+          "status": "unchanged"
+        },
+        {
+          "id": "target",
+          "label": "publish.target を見る",
+          "detail": "手元の設定。CLI では --target が優先する",
+          "status": "changed",
+          "evidence": [
+            {
+              "path": "src/core/publish/publish-board.ts",
+              "startLine": 125,
+              "endLine": 127
+            }
+          ]
+        },
+        {
+          "id": "visibility",
+          "label": "Pages に置いてよいか確かめる",
+          "detail": "target: github-pages か、Public リポジトリならよい",
+          "status": "changed",
+          "evidence": [
+            {
+              "path": "src/core/publish/visibility.ts",
+              "startLine": 18,
+              "endLine": 34
+            }
+          ]
+        },
+        {
+          "id": "pages",
+          "label": "GitHub Pages に公開",
+          "status": "unchanged"
+        },
+        {
+          "id": "explain",
+          "label": "何も書かず、選び方を説明",
+          "status": "changed",
+          "evidence": [
+            {
+              "path": "src/core/publish/visibility.ts",
+              "startLine": 18,
+              "endLine": 34
+            }
+          ]
+        },
+        {
+          "id": "runner",
+          "label": "既定ブランチから publish.runner を読む",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "src/core/publish/publish-board.ts",
+              "startLine": 68,
+              "endLine": 78
+            }
+          ]
+        },
+        {
+          "id": "workflow",
+          "label": "ワークフローが期待どおりか比べる",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "src/core/publish/publish-board.ts",
+              "startLine": 102,
+              "endLine": 108
+            }
+          ]
+        },
+        {
+          "id": "consent",
+          "label": "内容を見せ、同意を得て置く",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "src/core/publish/publish-board.ts",
+              "startLine": 139,
+              "endLine": 161
+            }
+          ]
+        },
+        {
+          "id": "push",
+          "label": "ボードを behavvy-boards に push",
+          "detail": "同じボードの run が使えるなら push しない",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "src/core/publish/board-artifact.ts",
+              "startLine": 39,
+              "endLine": 58
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "label": "run を待つ",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "src/core/publish/board-artifact.ts",
+              "startLine": 60,
+              "endLine": 76
+            }
+          ]
+        },
+        {
+          "id": "url",
+          "label": "Artifact の URL を返す",
+          "status": "added"
+        },
+        {
+          "id": "notready",
+          "label": "理由と run の URL を返す",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "src/core/publish/publish-refusals.ts",
+              "startLine": 68,
+              "endLine": 94
+            }
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "from": "start",
+          "to": "target"
+        },
+        {
+          "from": "target",
+          "to": "runner",
+          "label": "actions-artifact",
+          "status": "added"
+        },
+        {
+          "from": "target",
+          "to": "visibility",
+          "label": "github-pages か未設定"
+        },
+        {
+          "from": "visibility",
+          "to": "pages",
+          "label": "よい"
+        },
+        {
+          "from": "visibility",
+          "to": "explain",
+          "label": "よくない、または不明"
+        },
+        {
+          "from": "runner",
+          "to": "workflow",
+          "status": "added"
+        },
+        {
+          "from": "workflow",
+          "to": "consent",
+          "label": "ない、または違う",
+          "status": "added"
+        },
+        {
+          "from": "consent",
+          "to": "start",
+          "label": "もう一度公開",
+          "status": "added"
+        },
+        {
+          "from": "workflow",
+          "to": "push",
+          "label": "一致",
+          "status": "added"
+        },
+        {
+          "from": "push",
+          "to": "wait",
+          "status": "added"
+        },
+        {
+          "from": "wait",
+          "to": "url",
+          "label": "Artifact ができた",
+          "status": "added"
+        },
+        {
+          "from": "wait",
+          "to": "notready",
+          "label": "時間切れ、または Artifact なしで終了",
+          "status": "added"
+        }
+      ]
+    }
+  }
+}
