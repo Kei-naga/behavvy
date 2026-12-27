@@ -1,0 +1,486 @@
+{
+  "schemaVersion": 3,
+  "generatedAt": "2026-12-27T02:54:52.973Z",
+  "generation": {
+    "mode": "manual",
+    "generator": "claude-code",
+    "model": "Claude Code"
+  },
+  "degraded": false,
+  "facts": {
+    "schemaVersion": 3,
+    "change": {
+      "repo": "Kei-naga/behavvy",
+      "baseSha": "15577c590e537a50ed62a608dea3ebcbc9fe38a3",
+      "headSha": "7db4edf78fc02878a9276a741c8a24dac7672d45",
+      "pullRequest": {
+        "number": 206,
+        "title": "Decide where boards of private repositories go (ADR-0048)",
+        "body": "## Summary\n\nAdds ADR-0048, which decides where boards of private repositories are published. Today publishing refuses private repositories and offers no alternative.\n\n- Order: GitHub Pages (public, done), Actions artifacts (private, v0.1), Cloudflare Pages with Access (next), then cloud storage and the team server.\n- The destination is chosen from the repository's visibility.\n- Behavvy keeps a small workflow on a dedicated `behavvy-boards` branch. Placing it is a separate command, so it gets its own approval.\n- Self-hosted runners are supported from the start through `publish.runner`.\n\nImplementation is tracked in #204 (artifacts) and #205 (Cloudflare).\n\n## Behavior & Laws\n\n- Oracles / Laws: none; the laws are proposed with the implementation in #204\n- Acceptance tests: none\n- `oracle-gaps` result (source, seed, remaining gaps): N/A\n\n- [ ] This pull request changes `oracles/laws.lock.json` (law/behavior change — needs spec approval)\n- [x] This pull request does not change behavior (refactoring, docs, chore)\n\n## Design decisions\n\n- [ ] This pull request makes no design decision\n- [x] ADRs added or superseded: ADR-0048 added; it updates parts of ADR-0022, ADR-0023 and ADR-0028, and makes an exception to ADR-0042\n\n## Definition of Done\n\n- [ ] The behavior and laws are approved and covered by oracles and/or acceptance tests (N/A, docs only)\n- [x] `oracle-gaps` completed with 0 unresolved gaps on owned modules and passes `oracles-review` checks (or N/A)\n- [x] `npm run check` passes (including `lint:oracles` and `typecheck`)\n- [x] No `skip` / `only` / `test.fails` or disabled oracle lint rules remain\n- [x] Related documentation is updated\n\n## Notes for reviewers\n\n- An AI agent wrote this ADR. agy reviewed it in two rounds: two findings fixed, one dismissed as factually wrong.\n- Two points came out of that review and were not discussed beforehand: the workflow is placed by a command separate from `publish_board`, and `publish.runner` is read from the default branch instead of the local checkout.\n- Tried in a private repository with GitHub-hosted runners: the board opens in the browser from its artifact link. Self-hosted runners are not tested yet; #204 requires it.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+        "url": "https://github.com/Kei-naga/behavvy/pull/206",
+        "author": "Kei-naga"
+      }
+    },
+    "files": [
+      {
+        "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+        "status": "added",
+        "additions": 88,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 88
+          }
+        ]
+      }
+    ],
+    "verificationFiles": [
+      "oracles/analyze/analyze-pr.oracle.test.ts",
+      "oracles/analyze/ci-deploy.oracle.test.ts",
+      "oracles/analyze/code-risks.oracle.test.ts",
+      "oracles/analyze/coverage.oracle.test.ts",
+      "oracles/analyze/dependency-graph.oracle.test.ts",
+      "oracles/analyze/export-changes.oracle.test.ts",
+      "oracles/analyze/file-handling.oracle.test.ts",
+      "oracles/analyze/module-dependency.oracle.test.ts",
+      "oracles/analyze/risk-file-roles.oracle.test.ts",
+      "oracles/analyze/schema-definition.oracle.test.ts",
+      "oracles/analyze/verification-changes.oracle.test.ts",
+      "oracles/render/coverage.oracle.test.ts",
+      "oracles/render/exclusion.oracle.test.ts",
+      "oracles/render/export-changes.oracle.test.ts",
+      "oracles/validate/board-checks.oracle.test.ts",
+      "oracles/validate/validate-narrative.oracle.test.ts",
+      "src/cli/hooks/gh-pr-create.test.ts",
+      "src/cli/run-cli.test.ts",
+      "src/core/analyze/code-parser.test.ts",
+      "src/core/analyze/config.test.ts",
+      "src/core/analyze/constraint-signals.test.ts",
+      "src/core/analyze/file-roles.test.ts",
+      "src/core/analyze/glob.test.ts",
+      "src/core/analyze/languages.test.ts",
+      "src/core/analyze/risk-order.test.ts",
+      "src/core/analyze/verification-changes.test.ts",
+      "src/core/analyze/worktree.test.ts",
+      "src/core/ports/board-store.test.ts",
+      "src/core/ports/clock.test.ts",
+      "src/core/ports/scm.test.ts",
+      "src/core/publish/git-pages.test.ts",
+      "src/core/publish/sticky-comment.test.ts",
+      "src/core/publish/targets.test.ts",
+      "src/core/render/build-board.test.ts",
+      "src/core/render/render-flow-svg.test.ts",
+      "src/core/render/render-html.test.ts",
+      "src/core/render/sanitize.test.ts",
+      "src/core/render/signal-text.test.ts",
+      "src/core/scm/git-change.test.ts",
+      "src/core/scm/github.test.ts",
+      "src/core/validate/validate-narrative.test.ts",
+      "tests/acceptance/analyze/analyze-pr-deep.test.ts",
+      "tests/acceptance/analyze/analyze-pr.test.ts",
+      "tests/acceptance/analyze/base-settings.test.ts",
+      "tests/acceptance/cli/hook-pr-create.test.ts",
+      "tests/acceptance/cli/publish.test.ts",
+      "tests/acceptance/cli/run-cli.test.ts",
+      "tests/acceptance/collect/collect-pr.test.ts",
+      "tests/acceptance/harness/adr-lint-rules.test.ts",
+      "tests/acceptance/harness/adr-on-stop.test.ts",
+      "tests/acceptance/harness/agy-review-gate.test.ts",
+      "tests/acceptance/harness/antigravity-hooks.test.ts",
+      "tests/acceptance/harness/deterministic-execution.test.ts",
+      "tests/acceptance/harness/doc-references.test.ts",
+      "tests/acceptance/harness/oracle-gaps-report.test.ts",
+      "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+      "tests/acceptance/harness/oracle-laws.test.ts",
+      "tests/acceptance/harness/readme.test.ts",
+      "tests/acceptance/harness/safety-gate.test.ts",
+      "tests/acceptance/harness/session-start.test.ts",
+      "tests/acceptance/mcp/mcp-server.test.ts",
+      "tests/acceptance/mcp/mcp-stdio.test.ts",
+      "tests/acceptance/mcp/pinned-change.test.ts",
+      "tests/acceptance/mcp/publish-board.test.ts",
+      "tests/acceptance/render/render-board.snapshot.test.ts",
+      "tests/acceptance/render/render-board.test.ts",
+      "tests/contract/github-issue-comments.contract.test.ts",
+      "tests/contract/github-scm-client.contract.test.ts",
+      "tests/contract/schemas.contract.test.ts",
+      "tests/contract/validate-narrative.contract.test.ts",
+      "tests/support/builders/pr-builder.test.ts",
+      "tests/support/fakes/fixed-clock.test.ts",
+      "tests/support/world.test.ts"
+    ],
+    "risks": [],
+    "coverage": {
+      "unjudged": [],
+      "repository": {
+        "depth": "head-and-base",
+        "sourcesRead": 173,
+        "sourcesTotal": 173
+      }
+    },
+    "dependencyGraph": {
+      "modules": [
+        {
+          "id": "docs/adr",
+          "changed": true
+        }
+      ],
+      "edges": []
+    },
+    "stats": {
+      "totalFiles": 1,
+      "includedFiles": 1,
+      "excludedFiles": 0,
+      "totalAdditions": 88,
+      "totalDeletions": 0,
+      "truncated": false
+    }
+  },
+  "narrative": {
+    "schemaVersion": 2,
+    "summary": {
+      "headline": "Private リポジトリのボードを Actions Artifact に公開し、PR のリンクから直接開けるようにする方針を決める（この PR では実際の動作は変わらない）",
+      "why": "今の公開処理は Private リポジトリの Pages 公開を既定で拒否するだけで、代わりの公開先がない。v0.1 を Private リポジトリでも使えるようにするため、公開先とその順番を決めることが目的である。",
+      "approach": "外部サービスの用意が要らない Actions Artifact を最初の公開先に選ぶ。手元で作ったボードを専用ブランチ behavvy-boards に push し、そのブランチの小さなワークフローが Artifact に上げる。長く残したいチームには、次に Cloudflare Pages ＋ Access を用意する。",
+      "what": "ADR-0048 を 1 件追加する。公開先の順番、公開範囲による自動選択、Artifact への渡し方、ワークフローを置く前の確認、ランナーの設定を決め、採らなかった案と制約も記録している。コードの変更は含まない。",
+      "userImpact": {
+        "hasImpact": false,
+        "description": "この PR をマージしても、Private リポジトリの公開は今までどおり拒否される。利用者への影響は、#204 の実装が入ったときに生じる。"
+      },
+      "evidence": [
+        {
+          "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+          "startLine": 7,
+          "endLine": 60
+        }
+      ]
+    },
+    "asIsToBe": [
+      {
+        "topic": "Private リポジトリでの公開先（方針）",
+        "actor": "ボードを公開する人",
+        "asIs": "Pages への公開が既定で拒否され、代わりの公開先がない。",
+        "toBe": "Private と Internal は Actions Artifact、Public は Pages が自動で選ばれる。allow_private_pages: true なら今までどおり Pages に公開し、公開範囲を確かめられなければどこにも公開しない。v0.1 を Private でも使えるようにする目的に当たる。",
+        "evidence": [
+          {
+            "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+            "startLine": 38,
+            "endLine": 42
+          }
+        ],
+        "verification": {
+          "status": "uncovered"
+        }
+      },
+      {
+        "topic": "Private のボードの開き方（方針）",
+        "actor": "PR を見る人",
+        "asIs": "ADR-0022 の計画では、Artifact をダウンロードして open CLI で開く。",
+        "toBe": "リポジトリを読める人は、PR のコメントのリンクからブラウザで直接開ける。保持期間は 30 日で、切れたら公開し直す。Private でも見る人にボードが届くという目的に当たる。",
+        "evidence": [
+          {
+            "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+            "startLine": 11,
+            "endLine": 18
+          },
+          {
+            "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+            "startLine": 50,
+            "endLine": 54
+          }
+        ],
+        "verification": {
+          "status": "uncovered"
+        }
+      },
+      {
+        "topic": "ワークフローを置くときの確認（方針）",
+        "actor": "そのリポジトリで最初に公開する人",
+        "asIs": "Behavvy が利用者のリポジトリにワークフローを置く仕組みはない。",
+        "toBe": "ワークフローがないか内容が違うとき、公開は何も書き込まずに止まり、置く内容とランナーを示す。置く操作は publish_board とは別のツールとコマンドになり、許可の確認が別に出る。Private への公開を、利用者が知らないうちに CI を増やさずに実現するためのものである。",
+        "evidence": [
+          {
+            "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+            "startLine": 56,
+            "endLine": 60
+          }
+        ],
+        "verification": {
+          "status": "uncovered"
+        }
+      },
+      {
+        "topic": "ランナーの指定（方針）",
+        "actor": "セルフホストランナーを使うチーム",
+        "asIs": "公開に使うランナーの設定はない。",
+        "toBe": "既定は ubuntu-slim で、publish.runner にラベルか、その一覧を書いて変えられる。値は既定ブランチから読むため、変更はマージ後に効く。セルフホストを使う Private リポジトリでも使えるようにする目的に当たる。",
+        "evidence": [
+          {
+            "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+            "startLine": 62,
+            "endLine": 65
+          }
+        ],
+        "verification": {
+          "status": "uncovered"
+        }
+      }
+    ],
+    "discrepancies": {
+      "unexplainedChanges": [],
+      "unimplementedClaims": []
+    },
+    "readingGuide": {
+      "startingPoints": [
+        {
+          "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+          "reason": "変更はこの 1 ファイルだけである。「決定」で動作の方針を、「結果」で利用者に残る制約を確かめられる。",
+          "evidence": [
+            {
+              "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+              "startLine": 22,
+              "endLine": 65
+            },
+            {
+              "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+              "startLine": 77,
+              "endLine": 88
+            }
+          ]
+        }
+      ],
+      "fileSummaries": [
+        {
+          "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+          "summary": "Private のボードを Actions Artifact に公開する方針と、公開先の順番、ワークフローの確認、ランナーの扱い、制約を定める新しい ADR"
+        }
+      ]
+    },
+    "risks": [
+      {
+        "kind": "other",
+        "severity": "medium",
+        "title": "セルフホストランナーでの動作は未確認",
+        "detail": "最初から対応すると決めているが、試したのは GitHub のランナーだけである。ADR は、実装のときに実機で確かめるとしている。",
+        "evidence": [
+          {
+            "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+            "startLine": 64,
+            "endLine": 64
+          },
+          {
+            "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+            "startLine": 84,
+            "endLine": 84
+          }
+        ]
+      },
+      {
+        "kind": "security",
+        "severity": "medium",
+        "title": "期限が切れてもボードはブランチの履歴に残る",
+        "detail": "Artifact の保持は 30 日だが、専用ブランチの履歴は消えない。リポジトリを Public に変えると、過去のボードも誰でも見られるようになる。",
+        "evidence": [
+          {
+            "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+            "startLine": 86,
+            "endLine": 86
+          }
+        ]
+      },
+      {
+        "kind": "security",
+        "severity": "low",
+        "title": "開いた先の URL は約 10 分間ログインなしで開ける",
+        "detail": "PR に貼るのはログインが要る URL だが、開いた後のアドレスを共有すると、その間は権限のない人も見られる。",
+        "evidence": [
+          {
+            "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+            "startLine": 85,
+            "endLine": 85
+          }
+        ]
+      },
+      {
+        "kind": "other",
+        "severity": "low",
+        "title": "公開する人の認証とリポジトリの設定に条件がある",
+        "detail": "ワークフローを push できる認証が要る。Actions が無効か、必要なアクションが許可されていないリポジトリでは使えない。",
+        "evidence": [
+          {
+            "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+            "startLine": 79,
+            "endLine": 80
+          }
+        ]
+      }
+    ],
+    "behaviorFlow": {
+      "kind": "flow",
+      "title": "決めた公開の流れ（実装は #204）",
+      "nodes": [
+        {
+          "id": "publish",
+          "label": "ボードを公開する",
+          "status": "unchanged"
+        },
+        {
+          "id": "visibility",
+          "label": "公開範囲を確かめる",
+          "detail": "Public、Private・Internal、不明に分かれる",
+          "status": "changed",
+          "evidence": [
+            {
+              "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+              "startLine": 38,
+              "endLine": 42
+            }
+          ]
+        },
+        {
+          "id": "pages",
+          "label": "GitHub Pages に公開",
+          "status": "unchanged"
+        },
+        {
+          "id": "refuse",
+          "label": "どこにも公開しない",
+          "status": "unchanged"
+        },
+        {
+          "id": "workflow",
+          "label": "専用ブランチのワークフローを確かめる",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+              "startLine": 56,
+              "endLine": 60
+            }
+          ]
+        },
+        {
+          "id": "approve",
+          "label": "止まって内容を示し、別の操作で置く",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+              "startLine": 58,
+              "endLine": 59
+            }
+          ]
+        },
+        {
+          "id": "push",
+          "label": "behavvy-boards に push",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+              "startLine": 46,
+              "endLine": 46
+            }
+          ]
+        },
+        {
+          "id": "artifact",
+          "label": "Actions が Artifact に上げる",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+              "startLine": 47,
+              "endLine": 49
+            }
+          ]
+        },
+        {
+          "id": "comment",
+          "label": "head を確かめて PR にコメント",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+              "startLine": 50,
+              "endLine": 51
+            }
+          ]
+        },
+        {
+          "id": "timeout",
+          "label": "コメントを変えずに理由の候補を返す",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+              "startLine": 52,
+              "endLine": 52
+            }
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "from": "publish",
+          "to": "visibility"
+        },
+        {
+          "from": "visibility",
+          "to": "pages",
+          "label": "Public、または allow_private_pages",
+          "status": "unchanged"
+        },
+        {
+          "from": "visibility",
+          "to": "refuse",
+          "label": "不明",
+          "status": "unchanged"
+        },
+        {
+          "from": "visibility",
+          "to": "workflow",
+          "label": "Private・Internal",
+          "status": "added"
+        },
+        {
+          "from": "workflow",
+          "to": "approve",
+          "label": "ない、または違う",
+          "status": "added"
+        },
+        {
+          "from": "approve",
+          "to": "publish",
+          "label": "置いてから公開し直す",
+          "status": "added"
+        },
+        {
+          "from": "workflow",
+          "to": "push",
+          "label": "同じ",
+          "status": "added"
+        },
+        {
+          "from": "push",
+          "to": "artifact",
+          "status": "added"
+        },
+        {
+          "from": "artifact",
+          "to": "comment",
+          "label": "できた",
+          "status": "added"
+        },
+        {
+          "from": "artifact",
+          "to": "timeout",
+          "label": "時間内にできない",
+          "status": "added"
+        }
+      ]
+    }
+  }
+}
