@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T14:19:54.283Z",
+  "generation": {
+    "mode": "manual",
+    "generator": "mcp-client",
+    "model": "claude-opus-5-6"
+  },
+  "degraded": false,
+  "facts": {
+    "schemaVersion": 2,
+    "pr": {
+      "repo": "Kei-naga/behavvy",
+      "number": 212,
+      "title": "Skip oracle-gaps for releases and test helpers, and use every core",
+      "body": "## Summary\n\nFull `oracle-gaps` runs take 17 to 27 minutes again. Of the latest 100 runs, 34 PR runs took more than about 7 minutes, and at least 17 of them could not have found anything: 13 were started only by `tests/support/`, which no oracle imports, and 4 only by the version number of a release.\n\n- A change under `tests/` starts a full run only while an oracle imports from `tests/`.\n- A change to `package.json` or `package-lock.json` starts one unless only Behavvy's own version changed.\n- In CI the check runs as many mutants at a time as the runner has cores. The default left two cores free.\n\nRelated to #95.\n\n## Behavior & Laws\n\n- Oracles / Laws: none changed\n- Acceptance tests: `tests/acceptance/harness/oracle-gaps-scope.test.ts`\n- `oracle-gaps` result (source, seed, remaining gaps): `src/core/validate/validate-narrative.ts`, seed 42, 0 gaps with both 2 and 4 contexts. This pull request changes the workflow, so its own CI does the full run.\n\n- [ ] This pull request changes `oracles/laws.lock.json` (law/behavior change — needs spec approval)\n- [x] This pull request does not change behavior (refactoring, docs, chore)\n\n## Design decisions\n\n- [ ] This pull request makes no design decision\n- [x] ADRs added or superseded: ADR-0050, which narrows the PR scope of ADR-0031\n\n## Definition of Done\n\n- [x] The behavior and laws are approved and covered by oracles and/or acceptance tests\n- [x] `oracle-gaps` completed with 0 unresolved gaps on owned modules and passes `oracles-review` checks (or N/A): N/A, no oracle or owned module changed\n- [x] `npm run check` passes (including `lint:oracles` and `typecheck`)\n- [x] No `skip` / `only` / `test.fails` or disabled oracle lint rules remain\n- [x] Related documentation is updated\n\n## Notes for reviewers\n\n- Run against past commits, the new scope skips the three beta releases and still runs for the license and npm packaging changes.\n- With 4 contexts instead of 2, the check of `validate-narrative.ts` went from 169 s to 121 s on a 20-core machine. The gain on the CI runner is not measured yet; compare this pull request's `oracle-gaps` job with the 17 to 27 minutes above.\n- agy review: 1 round, 0 findings.\n- An AI agent wrote this change.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "url": "https://github.com/Kei-naga/behavvy/pull/212",
+      "author": "Kei-naga",
+      "baseSha": "3547e576288ddb3927c1a87194fb66d26d073df5",
+      "headSha": "08fcfaf12d6371042ec64699239054e55440b3f3"
+    },
+    "files": [
+      {
+        "path": ".github/workflows/oracle-gaps.yml",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 32,
+            "end": 39
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md",
+        "status": "added",
+        "additions": 28,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 28
+          }
+        ]
+      },
+      {
+        "path": "scripts/gaps-affected.mjs",
+        "status": "modified",
+        "additions": 29,
+        "deletions": 7,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 2,
+            "end": 52
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+        "status": "modified",
+        "additions": 44,
+        "deletions": 3,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 20,
+            "end": 35
+          },
+          {
+            "start": 45,
+            "end": 51
+          },
+          {
+            "start": 58,
+            "end": 67
+          },
+          {
+            "start": 75,
+            "end": 120
+          }
+        ]
+      }
+    ],
+    "verificationFiles": [
+      "oracles/analyze/analyze-pr.oracle.test.ts",
+      "oracles/analyze/ci-deploy.oracle.test.ts",
+      "oracles/analyze/code-risks.oracle.test.ts",
+      "oracles/analyze/coverage.oracle.test.ts",
+      "oracles/analyze/dependency-graph.oracle.test.ts",
+      "oracles/analyze/export-changes.oracle.test.ts",
+      "oracles/analyze/file-handling.oracle.test.ts",
+      "oracles/analyze/module-dependency.oracle.test.ts",
+      "oracles/analyze/risk-file-roles.oracle.test.ts",
+      "oracles/analyze/schema-definition.oracle.test.ts",
+      "oracles/analyze/verification-changes.oracle.test.ts",
+      "oracles/publish/publish-board.oracle.test.ts",
+      "oracles/render/coverage.oracle.test.ts",
+      "oracles/render/exclusion.oracle.test.ts",
+      "oracles/render/export-changes.oracle.test.ts",
+      "oracles/validate/board-checks.oracle.test.ts",
+      "oracles/validate/validate-narrative.oracle.test.ts",
+      "src/cli/hooks/gh-pr-create.test.ts",
+      "src/cli/run-cli.test.ts",
+      "src/core/analyze/code-parser.test.ts",
+      "src/core/analyze/config.test.ts",
+      "src/core/analyze/constraint-signals.test.ts",
+      "src/core/analyze/file-roles.test.ts",
+      "src/core/analyze/glob.test.ts",
+      "src/core/analyze/languages.test.ts",
+      "src/core/analyze/risk-order.test.ts",
+      "src/core/analyze/verification-changes.test.ts",
+      "src/core/analyze/worktree.test.ts",
+      "src/core/ports/board-store.test.ts",
+      "src/core/ports/clock.test.ts",
+      "src/core/ports/scm.test.ts",
+      "src/core/publish/board-artifact.test.ts",
+      "src/core/publish/git-pages.test.ts",
+      "src/core/publish/sticky-comment.test.ts",
+      "src/core/publish/targets.test.ts",
+      "src/core/publish/workflow-file.test.ts",
+      "src/core/render/build-board.test.ts",
+      "src/core/render/render-flow-svg.test.ts",
+      "src/core/render/render-html.test.ts",
+      "src/core/render/sanitize.test.ts",
+      "src/core/render/signal-text.test.ts",
+      "src/core/scm/git-change.test.ts",
+      "src/core/scm/github.test.ts",
+      "src/core/validate/validate-narrative.test.ts",
+      "tests/acceptance/analyze/analyze-pr-deep.test.ts",
+      "tests/acceptance/analyze/analyze-pr.test.ts",
+      "tests/acceptance/analyze/base-settings.test.ts",
+      "tests/acceptance/cli/hook-pr-create.test.ts",
+      "tests/acceptance/cli/publish.test.ts",
+      "tests/acceptance/cli/run-cli.test.ts",
+      "tests/acceptance/collect/collect-pr.test.ts",
+      "tests/acceptance/harness/adr-lint-rules.test.ts",
+      "tests/acceptance/harness/adr-on-stop.test.ts",
+      "tests/acceptance/harness/agy-review-gate.test.ts",
+      "tests/acceptance/harness/antigravity-hooks.test.ts",
+      "tests/acceptance/harness/deterministic-execution.test.ts",
+      "tests/acceptance/harness/doc-references.test.ts",
+      "tests/acceptance/harness/oracle-gaps-report.test.ts",
+      "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+      "tests/acceptance/harness/oracle-laws.test.ts",
+      "tests/acceptance/harness/readme.test.ts",
+      "tests/acceptance/harness/safety-gate.test.ts",
+      "tests/acceptance/harness/session-start.test.ts",
+      "tests/acceptance/mcp/mcp-server.test.ts",
+      "tests/acceptance/mcp/mcp-stdio.test.ts",
+      "tests/acceptance/mcp/pinned-change.test.ts",
+      "tests/acceptance/mcp/publish-board.test.ts",
+      "tests/acceptance/render/render-board.snapshot.test.ts",
+      "tests/acceptance/render/render-board.test.ts",
+      "tests/contract/github-issue-comments.contract.test.ts",
+      "tests/contract/github-scm-client.contract.test.ts",
+      "tests/contract/schemas.contract.test.ts",
+      "tests/contract/validate-narrative.contract.test.ts",
+      "tests/support/builders/pr-builder.test.ts",
+      "tests/support/fakes/fixed-clock.test.ts",
+      "tests/support/world.test.ts"
+    ],
+    "risks": [
+      {
+        "kind": "ci-deploy",
+        "severity": "high",
+        "title": "CI or deployment configuration changed (1 file)",
+        "evidence": [
+          {
+            "path": ".github/workflows/oracle-gaps.yml"
+          }
+        ],
+        "constraint": "ci-deploy",
+        "hardToReverse": false
+      }
+    ],
+    "dependencyGraph": {
+      "modules": [
+        {
+          "id": ".claude/hooks",
+          "changed": false
+        },
+        {
+          "id": ".github/workflows",
+          "changed": true
+        },
+        {
+          "id": "docs/adr",
+          "changed": true
+        },
+        {
+          "id": "scripts",
+          "changed": true
+        },
+        {
+          "id": "src/core/analyze",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/harness",
+          "changed": true
+        },
+        {
+          "id": "tests/support",
+          "changed": false
+        }
+      ],
+      "edges": [
+        {
+          "from": ".claude/hooks",
+          "to": "scripts"
+        },
+        {
+          "from": "tests/acceptance/harness",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "tests/acceptance/harness",
+          "to": "tests/support"
+        }
+      ]
+    },
+    "stats": {
+      "totalFiles": 4,
+      "includedFiles": 4,
+      "excludedFiles": 0,
+      "totalAdditions": 103,
+      "totalDeletions": 11,
+      "truncated": false
+    }
+  },
+  "narrative": {
+    "schemaVersion": 2,
+    "summary": {
+      "headline": "Pull requests that only bump Behavvy's version or edit test helpers no oracle uses no longer start a full oracle-gaps run, and full runs in CI use every core of the runner.",
+      "why": "A full oracle-gaps run in CI had grown to 17 to 27 minutes. At least 17 of the 34 long pull request runs among the latest 100 runs were started only by files that could not change the result: 13 by tests/support/ and 4 by a release's version number. The aim is to stop those runs and shorten the ones that remain.",
+      "approach": "The scope check decides from content instead of path alone: it reads whether oracles import from tests/, and compares the package manifests without Behavvy's own version. The workflow passes the core count to the gap check.",
+      "what": "scripts/gaps-affected.mjs narrows when a pull request is affected, the workflow passes --contexts, the scope tests cover the new cases, and ADR-0050 records the decision.",
+      "userImpact": {
+        "hasImpact": false,
+        "description": "Users of the Behavvy package see no change. Contributors wait less for CI on release and test-helper pull requests."
+      },
+      "evidence": [
+        {
+          "path": "scripts/gaps-affected.mjs"
+        },
+        {
+          "path": ".github/workflows/oracle-gaps.yml"
+        },
+        {
+          "path": "docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md"
+        }
+      ]
+    },
+    "asIsToBe": [
+      {
+        "topic": "Change under tests/",
+        "actor": "Contributor opening a pull request",
+        "asIs": "Any change in tests/support/ started a full run, although no oracle imports it.",
+        "toBe": "A change under tests/ starts a full run only while an oracle imports from tests/ by a relative path. Serves the aim of stopping runs that cannot find anything.",
+        "evidence": [
+          {
+            "path": "scripts/gaps-affected.mjs"
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "tests/acceptance/harness/oracle-gaps-scope.test.ts"
+            }
+          ]
+        }
+      },
+      {
+        "topic": "Release that changes only the version",
+        "actor": "Maintainer releasing the package",
+        "asIs": "Any change to package.json or package-lock.json started a full run.",
+        "toBe": "A change to only Behavvy's own version does not start one; any other change in those files, such as a dependency version, still does. Serves the aim of stopping runs that cannot find anything.",
+        "evidence": [
+          {
+            "path": "scripts/gaps-affected.mjs"
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "tests/acceptance/harness/oracle-gaps-scope.test.ts"
+            }
+          ]
+        }
+      },
+      {
+        "topic": "Package manifest that cannot be compared",
+        "actor": "Scope step in CI",
+        "asIs": "The files were matched by path and never parsed.",
+        "toBe": "If a changed manifest is not valid JSON or is missing on one side, the scope step fails instead of skipping the check. Serves the purpose by keeping the narrower scope from skipping silently.",
+        "evidence": [
+          {
+            "path": "scripts/gaps-affected.mjs"
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "tests/acceptance/harness/oracle-gaps-scope.test.ts"
+            }
+          ]
+        }
+      },
+      {
+        "topic": "Mutants judged at a time in CI",
+        "actor": "CI runner",
+        "asIs": "The check used its default, which leaves two cores free.",
+        "toBe": "The check uses as many contexts as the runner has cores, on pull requests, nightly and manual runs. Serves the aim of shortening the remaining runs; the gain in CI is not measured yet.",
+        "evidence": [
+          {
+            "path": ".github/workflows/oracle-gaps.yml"
+          }
+        ],
+        "verification": {
+          "status": "uncovered"
+        }
+      }
+    ],
+    "discrepancies": {
+      "unexplainedChanges": [],
+      "unimplementedClaims": []
+    },
+    "readingGuide": {
+      "startingPoints": [
+        {
+          "path": "scripts/gaps-affected.mjs",
+          "reason": "Holds the whole decision on whether a pull request starts a full run."
+        },
+        {
+          "path": "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+          "reason": "Lists which changes run, skip or fail the check."
+        },
+        {
+          "path": ".github/workflows/oracle-gaps.yml",
+          "reason": "Shows where the core count reaches every full run, including the nightly one."
+        }
+      ],
+      "fileSummaries": [
+        {
+          "path": ".github/workflows/oracle-gaps.yml",
+          "summary": "Runs the gap check with as many contexts as the runner has cores."
+        },
+        {
+          "path": "docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md",
+          "summary": "Records the narrower scope, the parallelism, the alternatives not taken and the known limit of the import search."
+        },
+        {
+          "path": "scripts/gaps-affected.mjs",
+          "summary": "Ignores changes to only Behavvy's version, and counts tests/ only while an oracle imports from it."
+        },
+        {
+          "path": "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+          "summary": "Covers test helpers, version-only releases, dependency changes and unreadable manifests."
+        }
+      ]
+    },
+    "risks": [
+      {
+        "kind": "other",
+        "severity": "low",
+        "title": "Imports from tests/ are found by their text",
+        "detail": "An oracle that reaches a test helper through a computed path, or through a file outside oracles/, does not bring tests/ back into scope. A gap from such a change would first show in the nightly run.",
+        "evidence": [
+          {
+            "path": "scripts/gaps-affected.mjs"
+          },
+          {
+            "path": "docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md"
+          }
+        ]
+      },
+      {
+        "kind": "performance",
+        "severity": "low",
+        "title": "The gain on the CI runner is not measured",
+        "detail": "Checking one source file went from 169 s to 121 s with 4 contexts instead of 2 on a 20-core machine. With 4 contexts on a 4-core runner each mutant has less spare CPU, so the gain can be smaller.",
+        "evidence": [
+          {
+            "path": ".github/workflows/oracle-gaps.yml"
+          }
+        ]
+      }
+    ],
+    "behaviorFlow": {
+      "kind": "flow",
+      "title": "Whether a pull request starts a full oracle-gaps run",
+      "nodes": [
+        {
+          "id": "pr",
+          "label": "Pull request changes files",
+          "status": "unchanged"
+        },
+        {
+          "id": "core",
+          "label": "Oracle, owned source or gap check setting changed?",
+          "status": "unchanged"
+        },
+        {
+          "id": "tests",
+          "label": "File under tests/, and an oracle imports from tests/?",
+          "status": "changed",
+          "evidence": [
+            {
+              "path": "scripts/gaps-affected.mjs"
+            }
+          ]
+        },
+        {
+          "id": "manifest",
+          "label": "Package manifest changed beyond Behavvy's own version?",
+          "status": "changed",
+          "evidence": [
+            {
+              "path": "scripts/gaps-affected.mjs"
+            }
+          ]
+        },
+        {
+          "id": "full",
+          "label": "Full run on every core",
+          "status": "changed",
+          "evidence": [
+            {
+              "path": ".github/workflows/oracle-gaps.yml"
+            }
+          ]
+        },
+        {
+          "id": "skip",
+          "label": "End after judging the scope",
+          "status": "unchanged"
+        },
+        {
+          "id": "fail",
+          "label": "Job fails",
+          "detail": "The manifests cannot be compared",
+          "status": "added",
+          "evidence": [
+            {
+              "path": "scripts/gaps-affected.mjs"
+            }
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "from": "pr",
+          "to": "core"
+        },
+        {
+          "from": "core",
+          "to": "full",
+          "label": "yes"
+        },
+        {
+          "from": "core",
+          "to": "tests",
+          "label": "no"
+        },
+        {
+          "from": "tests",
+          "to": "full",
+          "label": "yes"
+        },
+        {
+          "from": "tests",
+          "to": "manifest",
+          "label": "no"
+        },
+        {
+          "from": "manifest",
+          "to": "full",
+          "label": "yes"
+        },
+        {
+          "from": "manifest",
+          "to": "skip",
+          "label": "no"
+        },
+        {
+          "from": "manifest",
+          "to": "fail",
+          "label": "cannot compare",
+          "status": "added"
+        }
+      ]
+    }
+  }
+}
