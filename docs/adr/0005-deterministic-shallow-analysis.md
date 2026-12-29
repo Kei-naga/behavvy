@@ -1,40 +1,40 @@
-# ADR-0005: 決定的解析は言語非依存・浅く行う
+# ADR-0005: Deterministic analysis is language-agnostic and shallow
 
-- ステータス: Accepted
-- 日付: 2026-12-14
+- Status: Accepted
+- Date: 2026-12-14
 
-## 文脈
+## Context
 
-ボードの事実の部分は、どの言語のリポジトリでも、何度実行しても同じでなければならない。一方で、言語ごとに深い解析器を持つのは重い。
+The facts part of a board must be identical on every run, for repositories in any language. However, maintaining a deep analyzer for each language is heavy.
 
-## 決定
+## Decision
 
-- **構文の抽出**
-  - web-tree-sitter（WASM）と主要言語向けのクエリを使う。
-  - クエリがない言語では、正規表現にフォールバックする。
-  - 壊れた入力や空の入力でも、例外を投げない。
-- **依存グラフ**
-  - ディレクトリ（モジュール）単位で作る。
-  - 対象は、変更のあったモジュールと、その 1 ホップ先の隣接モジュールに限る。
-  - ボードの変更マップも、同じ単位で描く。
-- **決定的に扱うもの**
-  - manifest / lockfile の差分
-  - ノイズの分類（`.gitattributes` の `linguist-generated` / `linguist-vendored`、生成マーカー、lockfile・スナップショット・フィクスチャ・モックのパス）
-  - パス規則（マイグレーション・CI・IaC・設定・認証）
-- **リスク・副作用シグナル**
-  - できるだけ決定的に検出する。
-  - AI が推定したシグナルとは、種類とラベルで区別する。
-  - テストファイルとドキュメントは、本番コードを前提とするシグナルの対象から外す。
-- **利用者による設定**
-  - 利用者は `.pr-storyboard.yml` で規則を追加・上書きできる。
-  - 自動生成でも手動生成でも、同じ設定を読む。
-- **決定性**
-  - 解析結果は、入力ファイルの順序に依存しない。
-  - 並びは UTF-16 のコード単位順とし、ICU の違いに左右されない。
-- **変更規模の上限**
-  - 対象ファイルの変更行数が上限を超えたら、truncated として扱う（縮退版は ADR-0003）。
+- **Syntax extraction**
+  - Use web-tree-sitter (WASM) and queries for major languages.
+  - Fall back to regular expressions for languages without queries.
+  - Do not throw exceptions on malformed or empty input.
+- **Dependency graph**
+  - Build it per directory (module).
+  - Limit its scope to changed modules and their adjacent modules one hop away.
+  - Draw the board's change map at the same granularity.
+- **Items handled deterministically**
+  - manifest / lockfile diffs
+  - Noise classification (`linguist-generated` / `linguist-vendored` in `.gitattributes`, generation markers, and lockfile, snapshot, fixture, and mock paths)
+  - Path rules (migrations, CI, IaC, configuration, authentication)
+- **Risk and side-effect signals**
+  - Detect them deterministically whenever possible.
+  - Distinguish them from AI-inferred signals by type and label.
+  - Exclude test files and documentation from signals that assume production code.
+- **User configuration**
+  - Users can add and override rules in `.pr-storyboard.yml`.
+  - Both automatic and manual generation read the same configuration.
+- **Determinism**
+  - Analysis results do not depend on the order of input files.
+  - Sort in UTF-16 code unit order so results are not affected by ICU differences.
+- **Change size limit**
+  - When the number of changed lines in target files exceeds the limit, treat the change as truncated (see ADR-0003 for the degraded version).
 
-## 結果
+## Consequences
 
-- この ADR は方針だけを決める。検出するシグナルの種類と判定条件は、`oracles/analyze/` の各 Law の authority に、メンテナの決定（決定者・日付・規則）として記録する。`src/core/analyze/` の振る舞いは証拠であって、根拠ではない。
-- 精度の改善と対応言語の追加は、Issues で追う。
+- This ADR sets policy only. Record the types of signals to detect and the conditions for judging them in the authority of each law in `oracles/analyze/` as maintainer decisions (decision-maker, date, and rule). The behavior of `src/core/analyze/` is evidence, not authority.
+- Track accuracy improvements and additional language support in Issues.

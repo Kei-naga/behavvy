@@ -1,50 +1,50 @@
-# ADR-0016: 振る舞いと検証の対応は、決定的な事実と根拠付きの AI の推定を分けて示す
+# ADR-0016: Separate deterministic facts from evidence-backed AI inference when mapping behavior to verification
 
-- ステータス: Accepted
-- 日付: 2026-12-16
+- Status: Accepted
+- Date: 2026-12-16
 
-## 文脈
+## Context
 
-ボードは、変わった振る舞いごとに、それを守る自動検証があるかを示す（ADR-0002）。そのためには、振る舞いの変化と検証（テスト・オラクル・型・契約）をどう対応付けるかを決める必要がある（#43）。
+For each changed behavior, the board shows whether automated verification protects it (ADR-0002). To do that, we need to decide how to map behavior changes to verification (tests, oracles, types, and contracts) (#43).
 
-- 本プロダクトは LLM を呼ばない。AI の主張は根拠の実在を Core が確かめてから受け付ける（ADR-0003）。
-- 決定的解析は言語に依存せず、浅く行う（ADR-0005）。ファイル名での対応付け（`fileSubject`）はできても、振る舞いの単位までは届かない。
-- 導入の負担は小さく保つ（`docs/CONCEPT.md` §3.6）。
+- Behavvy does not call an LLM. Core accepts an AI claim only after confirming that its evidence exists (ADR-0003).
+- Deterministic analysis is language-agnostic and shallow (ADR-0005). It can map files by name (`fileSubject`), but it cannot reach the level of individual behaviors.
+- Keep adoption cost low (`docs/CONCEPT.md` §3.6).
 
-検討した選択肢は次の 4 つ。
+We considered four options:
 
-- A. AI の推定だけ: 振る舞いの単位で対応付けられるが、その検証が本当に振る舞いを守っているかは保証できない。
-- B. 決定的な手掛かりだけ: 再現でき、事実として示せるが、振る舞いの単位には届かない。
-- C. カバレッジ: 実行されたかは測れるが、CI の成果物が要り、導入が重い。実行されたことと、期待を確かめていることは別である。
-- D. A〜C の組み合わせ。
+- A. AI inference only: Maps at the behavior level, but cannot guarantee that the check actually protects the behavior.
+- B. Deterministic clues only: Reproducible and presentable as fact, but cannot reach the behavior level.
+- C. Coverage: Can measure whether code ran, but requires CI artifacts and makes adoption heavy. Running code is separate from checking expectations.
+- D. A combination of A through C.
 
-## 決定
+## Decision
 
-- **B と A を組み合わせ、事実と推定を見た目で分ける。C は今は採らない。**
-- **事実（決定的解析）として示すもの**
-  - PR で追加・変更・削除された検証のファイル。
-  - 検証と実装の対応のうち、決定的に求められるもの（`fileSubject` による対応など）。
-  - 検証の弱体化のシグナル（下の「弱まった」の定義）。
-- **推定（AI）として示すもの**
-  - 振る舞いの変化ごとに、それを守る検証を AI が挙げる。挙げるときは、検証のファイルを根拠として必須にする。
-  - Core は根拠の実在を確かめ、実在しない根拠を含む narrative は受け付けない（ADR-0003）。
-  - 根拠を挙げられない振る舞いの変化は「裏付けなし」とする。「裏付けあり」と言うには根拠が要り、その逆ではない。
-- **PR で変更されていない既存の検証も、裏付けの根拠として認める。**
-  - 認める条件は、head 時点で存在し、ファイルの役割の判定（`src/core/analyze/file-roles.ts`）で検証のファイルとされること。本番コードや文書は根拠にならない。型や契約のうち、この判定で検証とされないものは、今は既存の検証の根拠に含めない。
-  - Core が確かめるのは、この条件だけである。その検証が振る舞いを本当に守っているかは確かめない。
-  - PR で変更されていない検証のファイルには diff の hunk がないので、根拠はファイルのパスだけとし、行番号を付けさせない。ADR-0003 の行範囲の規則は、PR で変わったファイルにだけ適用する。
-  - ボードでは「既存の検証（PR で未変更・推定）」として、PR で変わった検証と区別して示す。
-  - 認めない案は採らない。既存の検証で守られている変化まで「裏付けなし」になり、人が判断すべき場所が埋もれるからである。
-- **「裏付けが弱まった」は、決定的に検出できる弱体化に限る。**
-  - 対象は、根拠の検証に起きた次の変化。検証ファイルの削除、無効化（`skip` / `only` / `test.fails` と各言語の相当機能）の追加、アサーションの削除、スナップショットの一括更新、抑制コメントの追加。
-  - 期待値の書き換えは「弱まった」とせず、「約束の変化」として別に示す。意図した仕様変更も同じ形で現れるので、弱体化かどうかは人が判断する。
-  - 「弱まった」は、AI が挙げた根拠の検証に facts の弱体化のシグナルが重なるとき、Core が決定的に付ける。narrative は「弱まった」を持たない。
-  - AI に弱体化を判定させる案は採らない。事実として出せるものを推定に混ぜないためである。
-- **カバレッジは、導入の負担を増やさない任意の拡張として、必要になったときに改めて決める。**
+- **Combine B and A, and visually separate fact from inference. Do not adopt C for now.**
+- **What is shown as fact (deterministic analysis)**
+  - Verification files added, changed, or deleted in the PR.
+  - Mappings between verification and implementation that can be found deterministically (such as mappings by `fileSubject`).
+  - Verification-weakening signals (see the definition of "weakened" below).
+- **What is shown as inference (AI)**
+  - For each behavior change, the AI lists the checks that protect it. Whenever it lists one, it must cite a verification file as evidence.
+  - Core confirms that the evidence exists and rejects any narrative that cites nonexistent evidence (ADR-0003).
+  - Treat any behavior change without cited evidence as "not backed". Claiming "backed" requires evidence; claiming "not backed" does not.
+- **Accept existing verification unchanged in the PR as backing evidence.**
+  - A file qualifies if it exists at head and file-role classification (`src/core/analyze/file-roles.ts`) treats it as a verification file. Production code and documentation do not count as evidence. Types and contracts that this classification does not treat as verification do not currently count as existing verification that can be cited as evidence.
+  - Core confirms only this condition. It does not confirm whether that check actually protects the behavior.
+  - Because an unchanged verification file has no diff hunks, evidence for it contains only the file path and must not include line numbers. ADR-0003's line-range rule applies only to files changed in the PR.
+  - On the board, label it "Existing test (unchanged in PR, inferred)" to distinguish it from checks changed in the PR.
+  - We did not choose to disallow them. Doing so would mark even changes protected by existing checks as "not backed", burying the places where a person needs to judge.
+- **"Backing weakened" is limited to weakening that can be detected deterministically.**
+  - It covers the following changes to a cited check: deleting a verification file, disabling (adding `skip` / `only` / `test.fails` or the equivalent in each language), removing assertions, bulk-updating snapshots, and adding suppression comments.
+  - Rewriting expected values is not marked "weakened"; it is shown separately as "a change of promise". Intended specification changes take the same form, so a person judges whether it is weakening.
+  - Core deterministically adds "weakened" when a weakening signal in facts overlaps with a check the AI cited as evidence. The narrative does not contain "weakened".
+  - We did not choose to have the AI judge weakening, so that what can be reported as fact is not mixed into inference.
+- **Decide on coverage later if needed, as an optional extension that does not increase adoption cost.**
 
-## 結果
+## Consequences
 
-- narrative のスキーマは、振る舞いの変化ごとに、AI の主張（根拠の検証を挙げた「あり」か、「なし」か）と根拠の検証を持つ必要がある（#45、schemaVersion 2）。「弱まった」は、board を組み立てるときに Core が facts から付ける。
-- narrative の検証は facts だけを見る（ADR-0003）。そのため facts のスキーマは、head 時点の検証ファイルの一覧を持つ必要がある。PR の変更ファイルだけでは足りない。
-- 弱体化のシグナルの検出は #46、ボードでの見せ方は #48 で行う。判定条件は `oracles/analyze/` の Law に記録する（ADR-0005）。
-- 価値検証（#12）では、この対応付けの正確さを測る。
+- The narrative schema must include, for each behavior change, the AI's claim ("backed" with backing checks cited, or "not backed") and the cited checks (#45, schemaVersion 2). Core adds "weakened" from facts when assembling the board.
+- Verifying the narrative reads only facts (ADR-0003). Therefore, the facts schema must include a list of verification files at head; files changed in the PR alone are not enough.
+- Detecting weakening signals is tracked in #46, and displaying them on the board is tracked in #48. Record the conditions for judging them in the laws under `oracles/analyze/` (ADR-0005).
+- Value validation (#12) will measure the accuracy of this mapping.

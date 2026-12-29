@@ -1,32 +1,32 @@
-# ADR-0036: npm には仮置きまでを自動で行い、公開は npm の二要素認証で承認する
+# ADR-0036: Stage on npm automatically and approve publishing with npm two-factor authentication
 
-- ステータス: Accepted
-- 日付: 2026-12-25
-- ADR-0035 を置き換える。タグから始めることと、確かめたパッケージをそのまま出すことは引き継ぐ
+- Status: Accepted
+- Date: 2026-12-25
+- Supersedes ADR-0035. It keeps starting from a tag and releasing the verified package as is
 
-## 文脈
+## Context
 
-ADR-0035 は、GitHub の environment で承認を待ってから `npm publish` する形にした。この形では、公開の権限が GitHub 側だけで完結する。GitHub のアカウントやワークフローが乗っ取られると、npm の二要素認証なしに公開できる。
+ADR-0035 waited for approval in a GitHub environment before running `npm publish`. In that setup, permission to publish stays entirely on GitHub. If a GitHub account or workflow is compromised, someone can publish without npm two-factor authentication.
 
-npm は、trusted publisher に仮置き（`npm stage publish`）だけを許可し、メンテナーが npm で承認する構成を、最も安全なものとして勧めている。新しい trusted publisher は、初めから仮置きしか許可しない。
+npm recommends, as the safest setup, allowing a trusted publisher only to stage (`npm stage publish`) and having a maintainer approve on npm. A new trusted publisher allows only staging from the start.
 
-ADR-0035 が staged publishing を採らなかったのは、ワークフローが公開を知らないまま GitHub Release を作ることになるからだった。GitHub Release を別のワークフローに分ければ、これは避けられる。まだ利用者がいないので、今なら手順を変えても影響がない。
+ADR-0035 did not use staged publishing because the workflow would create the GitHub Release without knowing whether publishing had finished. Splitting the GitHub Release into a separate workflow avoids this. There are no users yet, so changing the process now has no impact.
 
-## 決定
+## Decision
 
-- **バージョンのタグ（`v*`）を push したときに、GitHub Actions が npm に仮置きする。** 手元からは出さない。タグと `package.json` のバージョンが違えば止める。
-- **確かめたパッケージを、そのまま仮置きする。** チェックの後に作ったパッケージを空のプロジェクトに入れ、`npx` で MCP サーバが起動することを確かめる。仮置きするのはそのファイルで、作り直さない。
-- **公開は、メンテナーが npm で二要素認証を使って承認する。** trusted publisher には `npm publish` を許可しない。
-- **npm の認証には trusted publishing を使う。** トークンを保存しない。仮置きの権限は、依存パッケージを入れない専用のジョブだけに渡す。
-- **GitHub の environment `npm` は、`v*` タグに絞るために残す。** 承認者は設定しない。承認は npm で行うので、二重になるからである。
-- **GitHub Release は、npm で承認した後に、手動で動かす別のワークフローで作る。** その版が npm にあることを確かめ、なければ止める。
-- **試験版（`-` を含むバージョン）は、npm の `next` タグで出す。** `latest` は正式版だけにする。
-- **採らなかった案**
-  - `npm publish` を許可して ADR-0035 のまま使う案。手順は少ないが、GitHub 側だけで公開できてしまう。
-  - 同じワークフローの中で、npm に公開されるまで待って GitHub Release を作る案。承認がいつになるか分からず、待つ間ずっとランナーを使う。
+- **Stage on npm in GitHub Actions when a version tag (`v*`) is pushed.** Do not release locally. Stop if the tag and the version in `package.json` do not match.
+- **Stage the verified package as is.** Build the package after the checks, install it into an empty project, and confirm that the MCP server starts with `npx`. Stage that same file; do not rebuild it.
+- **A maintainer approves publishing on npm with two-factor authentication.** Do not allow the trusted publisher to run `npm publish`.
+- **Use trusted publishing to authenticate with npm.** Do not store a token. Grant staging permission only to a dedicated job that does not install dependencies.
+- **Keep the GitHub environment `npm` to restrict runs to `v*` tags.** Do not configure approvers. Approval happens on npm, so GitHub approvers would duplicate it.
+- **Create the GitHub Release in a separate workflow that you run manually after approving on npm.** Confirm that the version is on npm, and stop if it is not.
+- **Publish prerelease versions (versions containing `-`) under the npm `next` tag.** Use `latest` only for stable releases.
+- **Alternatives not taken**
+  - Allowing `npm publish` and keeping ADR-0035 as is. That takes fewer steps, but it still allows publishing solely from GitHub.
+  - Waiting in the same workflow for the package to be published to npm and then creating the GitHub Release. You do not know when approval will happen, and waiting uses a runner the whole time.
 
-## 結果
+## Consequences
 
-- リリースごとに、メンテナーの操作が、npm での承認と GitHub Release のワークフローの起動の 2 つになる。
-- trusted publisher の許可は、メンテナーが npm の画面で設定する。`npm publish` を許可すると、この決定の守りはなくなる。
-- インストールしての起動の確認は、依存パッケージをダウンロードするので `npm run check` には入れない（ADR-0010）。PR では気づかず、仮置きの前に止まることがある。ブランチで `release` を手動で動かすと、仮置きせずに確かめられる。
+- For each release, a maintainer performs two actions: approving on npm and running the GitHub Release workflow.
+- A maintainer configures the trusted publisher permissions in the npm UI. Allowing `npm publish` removes the protection this decision provides.
+- Because the install-and-start check downloads dependencies, we leave it out of `npm run check` (ADR-0010). A problem can go unnoticed on a PR and stop the workflow before staging. You can run `release` manually on a branch to verify installation and startup without staging.

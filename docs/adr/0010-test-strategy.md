@@ -1,38 +1,38 @@
-# ADR-0010: テスト戦略
+# ADR-0010: Test strategy
 
-- ステータス: Accepted
-- 日付: 2026-12-14
+- Status: Accepted
+- Date: 2026-12-14
 
-## 文脈
+## Context
 
-AI が書くコードの量が増えるほど、人が読んで確かめる方法は効かなくなる。そこで、振る舞いの約束を機械的に、速く、決定的に検証する必要がある（ADR-0002）。
+As AI writes more code, having a person read and check it stops working. We therefore need to verify behavior promises mechanically, quickly, and deterministically (ADR-0002).
 
-## 決定
+## Decision
 
-- **検証の性質に合わせて層を分ける。**
-  - TanStack Oracles: コアの不変条件・状態遷移・検証ロジック（analyze・validate・publish・server の状態と認可）を、Law・独立モデル・生成履歴・calibration で検証する。
-  - 素の Vitest: それ以外の層を検証する。対象は、入口から出口までの受け入れ、部品の単体、境界の契約（スキーマ・MCP の入出力・記録済みの GitHub 応答）、ボード HTML のスナップショット。
-  - Gherkin は使わない。
-- **道具をそろえる。**
-  - テストランナーは Vitest に統一する。
-  - オラクル専用の lint には `@tanstack/eslint-plugin-oracles` を使う。それ以外の lint と整形は Biome で行う。
-- **通常のチェックは、外部サービス（GitHub・AI・ネットワーク）につながない。**
-  - 速く、決定的に終わるようにする。
-  - 時刻・ID・ジェネレータのシードを固定する。
-  - 結果が入力の順序に依存しないようにする。
-- **外部とはポートでつなぐ。**
-  - Core は、外部をポート越しに使う。テストではフェイクに差し替える。
-  - アダプタは、記録済みの応答に対する契約テストで確かめる。
-  - 本物につなぐ E2E は、定期実行と手動に限る。
-- **AI の自由な出力は、テストの合否に使わない。**
-  - テストでは、記録済みの narrative、わざと壊した narrative、ジェネレータで作った決定的データを使う。
-  - 生成品質は、評価用の PR セットで、点数として別に測る。
-- **入口をそろえる。**
-  - 共通の入口は `npm run check` とし、CI の必須チェックにする。
-  - `oracle-gaps` は時間がかかるため、`npm run check` からは分ける。オラクルか所有コードを変えたとき、そして CI と定期実行で回し、未解消ギャップが 0 であることを求める。
-- **フィクスチャ**は、公開リポジトリ由来のデータか自作のデータに限る。
+- **Separate layers by the kind of verification.**
+  - TanStack Oracles: Verify core invariants, state transitions, and verification logic (analyze, validate, publish, and server state and authorization) with laws, independent models, generated histories, and calibration.
+  - Plain Vitest: Verify the other layers. This covers entry-to-exit acceptance, component unit tests, boundary contracts (schemas, MCP inputs and outputs, and recorded GitHub responses), and board HTML snapshots.
+  - Do not use Gherkin.
+- **Standardize the tools.**
+  - Use Vitest as the single test runner.
+  - Use `@tanstack/eslint-plugin-oracles` for oracle-specific linting. Use Biome for all other linting and formatting.
+- **Routine checks do not connect to external services (GitHub, AI, or the network).**
+  - Keep them fast and deterministic.
+  - Use fixed timestamps, IDs, and generator seeds.
+  - Make results independent of input order.
+- **Connect to external systems through ports.**
+  - Core accesses external systems through ports. Tests swap in fakes.
+  - Verify adapters with contract tests against recorded responses.
+  - Limit E2E tests against real services to scheduled and manual runs.
+- **Do not use free-form AI output to decide whether a test passes or fails.**
+  - In tests, use recorded narratives, intentionally broken narratives, and deterministic data produced by generators.
+  - Measure generation quality separately as a score on a set of evaluation PRs.
+- **Standardize the entry point.**
+  - Make `npm run check` the shared entry point and a required CI check.
+  - Keep `oracle-gaps` separate from `npm run check` because it takes time. Run it when you change oracles or owned code, in CI, and on a schedule, and require 0 unresolved gaps.
+- **Fixtures** are limited to data from public repositories or data we create ourselves.
 
-## 結果
+## Consequences
 
-- 振る舞いの約束の正本は `oracles/` と `tests/` である。
-- コマンドの正本は `package.json`、CI の正本は `.github/workflows/` である。
+- `oracles/` and `tests/` are the source of truth for behavior promises.
+- `package.json` is the source of truth for commands, and `.github/workflows/` is the source of truth for CI.

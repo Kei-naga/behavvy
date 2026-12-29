@@ -1,33 +1,33 @@
-# ADR-0039: sticky コメントに埋め込む文字列は、どれも同じ規則で無害化し、ユニットテストで守る
+# ADR-0039: Make all text embedded in the sticky comment inert under the same rules and protect it with unit tests
 
-- ステータス: Accepted
-- 日付: 2026-12-26
-- ADR-0003 の「AI の出力を信用しない」を、sticky コメント（ADR-0002）に当てはめる
+- Status: Accepted
+- Date: 2026-12-26
+- Applies ADR-0003's "does not trust AI output" to the sticky comment (ADR-0002)
 
-## 文脈
+## Context
 
-sticky コメントには、AI が書いた要旨や、PR のファイルパスを含むシグナルのタイトルが入る。どこまで厳格に無害化し、どう守るかが決まっていなかった（#113）。
+The sticky comment contains the AI-written summary and signal titles that include PR file paths. We had not decided how strictly to make that text inert or how to protect it (#113).
 
-GitHub の Markdown API（`POST /markdown`）で描画して確かめると、バックスラッシュでのエスケープだけでは止まらない書き方があった。GitHub は、Markdown を描画した後の文字列からもリンクを作るからである。
+When we rendered text with the GitHub Markdown API (`POST /markdown`) to check, we found syntax that backslash escaping alone does not stop. This happens because GitHub also creates links from text after rendering Markdown.
 
-- `GH-111`・コミット SHA・`GHSA-…`・`CVE-…` はリンクになる。`GH-111` は `#111` と同じ参照である。
-- `$x$` は数式になり、項目の先頭の `[ ]` はチェックボックスになる。
+- `GH-111`, commit SHAs, `GHSA-…`, and `CVE-…` become links. `GH-111` is the same reference as `#111`.
+- `$x$` becomes a math expression, and `[ ]` at the start of a list item becomes a checkbox.
 
-## 決定
+## Decision
 
-- **埋め込んだ文字列は、文字としてだけ表示する。** リンク・画像・メンション・参照・数式・チェックボックス・装飾のどれにもしない。コメントは利用者の名前や bot の名前で投稿されるので、他人が書いた文字列に、リンクや通知を作らせない。
-- **出どころで扱いを分けない。** AI の文章も、決定的解析が作ったタイトルも、同じ関数（`escapeMarkdownText`）を通す。タイトルにも PR のファイルパスが入る。
-- **記号のエスケープで止まらないものは、ゼロ幅スペースで切る。** 切るのは、GitHub が反応する書き方の中だけにし、普通の文章やファイルパスには入れない。
-- **守りはユニットテストの表とする。** 単発の純粋関数であり、ADR-0021 の基準でユニットテストに当たる。
-- **書き方を足すときは、GitHub の Markdown API で描画して確かめ、その例を表に足す。** 通常のチェックからは API を呼ばない（ADR-0010）。
-- **採らなかった案**
-  - GFM の描画器をモデルにしたオラクルを置く案。今回見つかった穴は、どれも GitHub 独自の後処理によるもので、一般の描画器では見つからない。依存だけが増える。
-  - 要旨やタイトルを載せず、件数とリンクだけにする案。コメントだけで要点をつかめなくなり、ADR-0002 に反する。
-  - 文字列をコードスパンに入れる案。長い要旨が読みにくくなる。
+- **Display embedded text only as plain text.** Never let it become a link, image, mention, reference, math expression, checkbox, or formatting. Because the comment is posted under a user's or a bot's name, do not let text written by someone else create links or notifications.
+- **Treat text the same regardless of its source.** Pass both AI-written text and titles produced by deterministic analysis through the same function (`escapeMarkdownText`). Titles also include PR file paths.
+- **Use a zero-width space to break syntax that symbol escaping does not stop.** Insert it only inside syntax that GitHub reacts to, not in ordinary text or file paths.
+- **Protect it with a table-driven unit test.** It is a standalone pure function, so it falls under unit tests by the criteria in ADR-0021.
+- **When adding a syntax pattern, render it with the GitHub Markdown API to verify it and add the example to the table.** Routine checks do not call the API (ADR-0010).
+- **Alternatives not taken**
+  - Adding an oracle modeled on a GFM renderer. Every gap found this time comes from GitHub's own post-processing, so a general renderer would not find it. It would only add a dependency.
+  - Omitting the summary and titles and posting only counts and a link. Readers would no longer be able to grasp the key points from the comment alone, which goes against ADR-0002.
+  - Wrapping the text in code spans. Long summaries would become hard to read.
 
-## 結果
+## Consequences
 
-- 切った SHA や参照をコメントからコピーすると、ゼロ幅スペースが混ざる。対象コミットの SHA は別の行に載せているので、そこからコピーできる。
-- 16 進数の文字が 7 文字以上続くと、コミット SHA でなくても切る。長い数字や、そうした並びを含むファイル名も、コピーすると元の文字列と一致しない。実在するコミットかどうかは、描画する側でしか分からないからである。
-- GitHub が新しい書き方に反応するようになっても、自動では気づけない。
-- リポジトリの管理者が設定した独自の自動リンク（例: `TICKET-123`）は止めない。リンク先は管理者が決めたものに限られる。
+- Copying a split SHA or reference from the comment includes zero-width spaces. The target commit SHA appears on a separate line, so you can copy it from there.
+- We break any run of 7 or more hexadecimal characters, even if it is not a commit SHA. Long numbers and file names containing such runs will also not match the original string when copied. Only the renderer can tell whether a string is a real commit.
+- If GitHub starts reacting to new syntax, we will not notice automatically.
+- We do not stop custom autolinks configured by repository administrators (for example, `TICKET-123`). Their targets are limited to what the administrators chose.

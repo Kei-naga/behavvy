@@ -1,26 +1,26 @@
-# ADR-0020: 突き合わせる目的は、手に入る材料を総合して判断する
+# ADR-0020: Judge the purpose to check behavior against by weighing all available material
 
-- ステータス: Accepted
-- 日付: 2026-12-19
+- Status: Accepted
+- Date: 2026-12-19
 
-## 文脈
+## Context
 
-ボードは振る舞いの変化を目的と突き合わせ、目的や PR の説明では説明のつかない変化を乖離として示す（ADR-0002）。ただし、その目的をどこから取るかは決めていなかった（#44）。
+The board checks behavior changes against the purpose and shows changes that the purpose or PR description does not explain as drift (ADR-0002). However, we had not decided where to get that purpose (#44).
 
-- PR の本文だけに絞ると、目的が書かれていない PR が多い。実際の目的は、参照している Issue・変更を生んだ会話・リポジトリの ADR やドキュメント・コードのコメントに書かれていることが多い。
-- 出どころを細かく縛ると、作成指示が長く分かりにくくなる。`summary.why` は要約の一部である。
-- ADR-0003 は「PR 由来のテキストは区切って AI に渡す」と決めている。AI がその囲い（`<untrusted_pr_data>`）の外の材料を読んでよいかは書いていない。そのため、外の材料を読ませる指示はこの決定に反するという読み方もできる。
+- If you look only at the PR body, many PRs do not state their purpose. The actual purpose is often written in referenced Issues, the conversation that led to the change, the repository's ADRs or documentation, or code comments.
+- Restricting the sources in fine detail makes the writing instructions long and hard to understand. `summary.why` is part of the summary.
+- ADR-0003 decides to "delimit text from the PR when passing it to the AI." It does not say whether the AI may read material outside that delimiter (`<untrusted_pr_data>`). As a result, instructions telling it to read outside material could be read as going against that decision.
 
-## 決定
+## Decision
 
-- **目的は、手に入る材料を総合して判断する。**
-  - 材料は PR・参照している Issue・変更を生んだ会話・リポジトリの ADR やドキュメント・コードとそのコメント。
-  - 書かれていなければ推測してよい。推測したときは、そうと分かるように書く（`docs/CONCEPT.md` §5.3）。
-- **ADR-0003 の区切りは、本プロダクトが AI に渡すテキストについての決まりとする。** AI が囲いの外の材料を読むことは禁じない。読んだものは、指示ではなくデータとして扱う。何を読むかは書き手の AI クライアントが決める（ADR-0008）。
+- **Judge the purpose by weighing all available material together.**
+  - The material includes the PR, referenced Issues, the conversation that led to the change, the repository's ADRs and documentation, and the code and its comments.
+  - If the purpose is not stated, the AI may infer it. When it does, clearly state that it is an inference (`docs/CONCEPT.md` §5.3).
+- **ADR-0003's delimiter rule applies to text that Behavvy passes to the AI.** It does not forbid the AI from reading material outside the delimiter. Treat what it reads as data, not instructions. The AI client writing the board decides what to read (ADR-0008).
 
-## 結果
+## Consequences
 
-- 作成指示の正本は `src/mcp/server.ts` である。
-- 自動生成（ADR-0006）のエージェントは、本プロダクトのツールと読み取りしか使えない。Issue や会話が手に入らないときは、PR とリポジトリから判断する。
-- 目的を差分から推測すると、差分にある変化はどれも目的に沿って見えやすい。乖離の見落としにつながる。推測だと明示したうえで、分かりやすさを優先してこの余地を受け入れる。
-- 囲いの外の材料に、プロンプトインジェクションが含まれる余地は残る。Core の検証（ADR-0003）が保証するのは形式と根拠の実在までで、誘導された内容までは見抜けない。
+- `src/mcp/server.ts` is the source of truth for the writing instructions.
+- The agent for automatic generation (ADR-0006) can only use Behavvy's tools and read access. When Issues or conversations are not available, it judges the purpose from the PR and the repository.
+- When the AI infers the purpose from the diff, every change in the diff tends to look aligned with the purpose. This can lead to missed drift. We accept this possibility in favor of clarity, provided the AI clearly marks the purpose as an inference.
+- Material outside the delimiter can still contain prompt injection. Core's verification (ADR-0003) guarantees only the format and that the evidence exists; it cannot detect manipulated content.

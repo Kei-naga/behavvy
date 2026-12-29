@@ -1,32 +1,32 @@
-# ADR-0002: ボードは振る舞いを目的と突き合わせ、検証の裏付けを示す
+# ADR-0002: The board checks behavior against purpose and shows verification backing
 
-- ステータス: Accepted
-- 日付: 2026-12-14
+- Status: Accepted
+- Date: 2026-12-14
 
-## 文脈
+## Context
 
-差分を要約して読みやすくしても、品質は担保されない。欠陥は、要約で削られた細部に潜むからだ。コードの正しさは機械的な検証で担保するほうが確実である。人が判断すべきなのは、振る舞いが目的に沿っているか、検証が意図を表しているかである（`docs/CONCEPT.md` §2・§5）。
+Summarizing a diff to make it easier to read does not guarantee quality. Defects hide in the details that the summary cut. It is more reliable to guarantee the correctness of code through mechanical verification. What a person should judge is whether the behavior matches the purpose and whether the verification expresses the intent (`docs/CONCEPT.md` §2, §5).
 
-## 決定
+## Decision
 
-- **ボードの中心は、目的と振る舞いの変化（As-Is → To-Be）の対応とする。**
-  - 目的や PR の説明では説明のつかない振る舞いの変化は、乖離として示す。
-  - 説明にあるのに実装されていない変更も、乖離として示す。
-- **振る舞い中心・コードは根拠（Behavior-First, Code-as-Evidence）。** 外部から観測できる振る舞い・入出力・状態遷移・利用者や呼び出し元の体験の変化を主語にする。ファイルと行範囲は、根拠とドリルダウン先として結び付ける。
-- **検証の裏付けを示す。**
-  - 変わった振る舞いごとに、それを守る自動検証（型・テスト・オラクル・契約テスト）があるかを示す。
-  - 検証そのものの変化（追加・削除・期待値の変更・無効化）を示す。
-  - 裏付けのない振る舞いの変化を、人の判断が要る場所として示す。
-- **仕様・制約の変化を、コードの変化と分けて示す。** 対象は公開 API・データ構造・設定・権限・依存・CI／デプロイ・アーキテクチャの境界。戻しにくい変更（マイグレーション・公開契約）は強調する。
-- **事実と推定を分ける。** 決定的解析による事実と AI の推定を、見た目で区別する。主張には必ず根拠を付ける。
-- **1 枚のボードは、単一の自己完結 HTML とする。**
-  - オフラインで開け、外部依存を持たない。
-  - 概要だけで判断材料を掴め、目的別のビューで掘り下げられる。
-  - JS が無効なときや印刷時も、全セクションが読める。
-- **ボードがしないこと**: 差分を要約して、コードを確認したことの代わりにすること。承認・マージの判断。
-- **PR へのコメントは 1 つだけとし、上書きで更新する。** 載せるのは、要旨・注意すべきシグナル・ボードへのリンクだけとする。
+- **Center the board on how behavior changes (As-Is → To-Be) map to the purpose.**
+  - Show, as drift, behavior changes that neither the purpose nor the PR description explains.
+  - Also show, as drift, changes that the description mentions but that are not implemented.
+- **Behavior first, code as evidence (Behavior-First, Code-as-Evidence).** Make changes to externally observable behavior, inputs and outputs, state transitions, and the experience of users and callers the subject. Link files and line ranges as evidence and drill-down destinations.
+- **Show verification backing.**
+  - For each changed behavior, show whether automated verification (types, tests, oracles, or contract tests) protects it.
+  - Show changes to verification itself (additions, removals, expected-value changes, and disabling).
+  - Show, as places where a person needs to judge, behavior changes that are not backed.
+- **Show specification and constraint changes separately from code changes.** This covers public APIs, data structures, configuration, permissions, dependencies, CI/deployment, and architecture boundaries. Highlight changes that are hard to reverse (migrations and public contracts).
+- **Separate fact from inference.** Visually distinguish facts produced by deterministic analysis from AI inferences. Always attach evidence to every claim.
+- **Make each board a single, self-contained HTML file.**
+  - It opens offline and has no external dependencies.
+  - You can grasp the material for judgment from the overview alone and drill down in purpose-specific views.
+  - Every section remains readable when JS is disabled or when printed.
+- **What the board will not do**: Treat a diff summary as a substitute for checking the code. Make approval or merge decisions.
+- **Post only one comment per PR, and update it by overwriting.** Include only the summary, signals worth attention, and a link to the board.
 
-## 結果
+## Consequences
 
-- narrative・facts・board のスキーマと描画は、検証の裏付けと仕様・制約の変化を表せる必要がある。実装の残作業は Issues で追う。
-- 「主要ファイル」は、読む順番の指示ではなく、振る舞いの根拠として最初にたどるファイルとして扱う。
+- The narrative, facts, and board schemas and rendering must be able to represent verification backing and specification and constraint changes. Track the remaining implementation work in Issues.
+- Treat "Key changed files" not as an instruction on reading order, but as the files to follow first as evidence for behavior.

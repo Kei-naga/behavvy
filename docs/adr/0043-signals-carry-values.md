@@ -1,29 +1,29 @@
-# ADR-0043: リスクは種類ごとの値で持ち、文章は表示するときに作る
+# ADR-0043: Store signals as values per kind and build text when displaying
 
-- ステータス: Accepted
-- 日付: 2026-12-26
-- ADR-0040 で上げた `schemaVersion: 3`（未リリース）に、この変更も含める
+- Status: Accepted
+- Date: 2026-12-26
+- Includes this change in `schemaVersion: 3` (unreleased), the version introduced in ADR-0040
 
-## 文脈
+## Context
 
-`facts.risks` は英語の `title` と `detail` を持ち、日本語のボードは、その英文を正規表現で置き換えて作っていた。
+`facts.risks` held an English `title` and `detail`. We built Japanese boards by replacing that English text with regular expressions.
 
-- 英文を少し変えると置き換えが外れ、英語のまま出る。PR コメントは、日本語でも英文のままだった。
-- 言語を足すたびに、英文に合わせた正規表現の組が増える。
-- `board.json` を読む側は、件数やパッケージ名を文章から取り出すしかない。
+- Even a small change to the English text breaks the replacement, so the text stays in English. PR comments stayed in English even in Japanese.
+- Each new language adds another set of regular expressions tailored to the English text.
+- Readers of `board.json` have to extract counts and package names from the text.
 
-## 決定
+## Decision
 
-- **リスクは、種類ごとに決まった型の値（ファイル、件数、パッケージ名など）で持ち、文章を持たない。** どのときに出るかと重大度は変えない。
-- **文章は、ボードと PR コメントを作るときに、種類と値から言語ごとに作る。** 言語ごとの表は全種類を必須にし、種類を足して文章を書き忘れると型検査で失敗する。
-- **種類と対象が同じリスクは 1 件にまとめる。** 対象はファイルのパスとし、同じファイルに複数ありうるものは、抽象の名前や設定の区別も含める。モジュール間の依存は両端を対象とする。並び順も、この種類と対象で決める。
-- **MCP の応答で AI に渡すのも値だけにする。** AI は自分の言葉で書くので、英文を添えると同じ事実が二重になる。
-- **採らなかった案**
-  - 解析のときに、全部の言語の文章を作って持つ案。言語を足すたびに `board.json` の形が変わり、値も取り出せない。
-  - `title` を残し、値を別に足す案。文章と値が食い違ったときに、どちらが正しいか決められない。
+- **Store signals as values with a fixed type for each kind (such as files, counts, and package names), and store no text.** Do not change when they are raised or their severity.
+- **Build the text for each language from the kind and values when making a board or PR comment.** Require every kind in each language's table, so adding a kind without writing its text fails type checking.
+- **Merge signals with the same kind and target into one entry.** Use the file path as the target. For kinds that can appear multiple times in the same file, also include the abstraction name or which setting it is. For dependencies between modules, use both ends as the target. Determine the sort order from this same kind and target.
+- **Pass only the values to the AI in MCP responses as well.** The AI writes in its own words, so adding English text would duplicate the same fact.
+- **Alternatives not taken**
+  - Building and storing text in every language during analysis. Adding a language would change the shape of `board.json`, and you could not extract values either.
+  - Keeping `title` and adding values separately. When the text and the values disagree, there is no way to tell which one is right.
 
-## 結果
+## Consequences
 
-- `board.json` のリスクから `title` と `detail` がなくなる。以前の版で保存したボードは読めない。
-- 1 つのファイルで同じ種類の秘密の疑いを複数見つけても、これまでどおり 1 件になる。
-- リスクは種類ごとに固まって並ぶ。これまでは英文の順だった。
+- Signals in `board.json` no longer have `title` and `detail`. Boards saved in earlier versions cannot be read.
+- Finding multiple suspected secrets of the same kind in one file still produces one entry, as before.
+- Signals are grouped by kind. Previously, they were ordered by their English text.

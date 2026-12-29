@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -36,7 +36,7 @@ const ALLOWED: AllowedBrokenReference[] = [
 ];
 
 const adr = (number: string, status = "Accepted", date = "2026-12-14") =>
-  `# ADR-${number}: Title\n\n- ステータス: ${status}\n- 日付: ${date}\n\n## 文脈\n`;
+  `# ADR-${number}: Title\n\n- Status: ${status}\n- Date: ${date}\n\n## Context\n`;
 
 const VALID_FIXTURE: Record<string, string> = {
   "AGENTS.md":
@@ -232,7 +232,7 @@ describe("Documentation references", () => {
     [
       "an ADR status other than Accepted or Superseded",
       { "docs/adr/0002-second.md": adr("0002", "Draft") },
-      'docs/adr/0002-second.md: status is not "- ステータス: Accepted" or "Superseded by ADR-NNNN"',
+      'docs/adr/0002-second.md: status is not "- Status: Accepted" or "Superseded by ADR-NNNN"',
     ],
     [
       "an ADR superseded by a missing ADR",
@@ -247,7 +247,7 @@ describe("Documentation references", () => {
     [
       "an ADR date that is not a calendar date",
       { "docs/adr/0002-second.md": adr("0002", "Accepted", "2026-02-30") },
-      'docs/adr/0002-second.md: date is not "- 日付: YYYY-MM-DD"',
+      'docs/adr/0002-second.md: date is not "- Date: YYYY-MM-DD"',
     ],
   ])("rejects %s", (_name, changes, problem) => {
     expect(findBrokenDocReferences(fixture(changes))).toContain(problem);
@@ -264,5 +264,26 @@ describe("Documentation references", () => {
     expect(findBrokenDocReferences(fixture(), stale)).toEqual([
       "AGENTS.md: allowed broken reference docs/CONCEPT.md is not broken",
     ]);
+  });
+});
+
+describe("Document language (ADR-0049)", () => {
+  const documents = readdirSync(REPO_ROOT)
+    .concat(
+      readdirSync(path.join(REPO_ROOT, "docs"), { recursive: true, encoding: "utf8" }).map(
+        (file) => `docs/${file.replaceAll("\\", "/")}`,
+      ),
+    )
+    .filter((file) => file.endsWith(".md") && !file.startsWith("docs/ja/"));
+
+  it.each(documents)("%s is in English", (file) => {
+    // The language switch at the top names the translation in its own language.
+    const text = readFileSync(path.join(REPO_ROOT, file), "utf8").replace(
+      /^\*\*English\*\* \| \[日本語\]\(\S+\)$/m,
+      "",
+    );
+    expect(
+      text.match(/^.*[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}].*$/gmu),
+    ).toBeNull();
   });
 });

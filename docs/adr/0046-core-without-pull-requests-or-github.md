@@ -1,28 +1,28 @@
-# ADR-0046: コアは PR と GitHub に依存しない
+# ADR-0046: Keep the core independent of PRs and GitHub
 
-- ステータス: Accepted
-- 日付: 2026-12-26
-- ADR-0004 の Core を、コアと連携に分ける。ADR-0040 の「対象は変更」を、設計全体の原則に広げる
+- Status: Accepted
+- Date: 2026-12-26
+- Splits Core from ADR-0004 into the core and integrations. Extends "a board's subject is a change" from ADR-0040 into a principle for the whole design
 
-## 文脈
+## Context
 
-ADR-0040 で、ボードの対象を PR ではなく、2 つのコミットの間の変更にした。しかし、PR を前提にしないことを設計の原則としては書いていなかった。そのため、保存先の分岐や公開先の置き場所のように、PR 番号を単位にした設計が残り、新しい設計でも繰り返しそうになった。
+ADR-0040 made a board's subject a change between two commits, not a PR. However, it did not state as a design principle that we do not assume a PR. As a result, designs organized around the PR number remained, such as branching the storage location and where files go within a publish target, and we nearly repeated them in new designs.
 
-PR を前提にすると、PR を出す前の変更（#169）や、GitHub 以外で管理する変更は、いつも例外として扱うことになる。
+If we assume a PR, we always have to treat changes made before opening a PR (#169) and changes managed outside GitHub as exceptions.
 
-## 決定
+## Decision
 
-- **コアは、PR も GitHub も知らなくても動くようにする。** コアは、変更のデータとスキーマ・解析・narrative の検証・描画・ボードの保存とする。
-- **コアが扱う単位は、「リポジトリ・base SHA・head SHA」で決まる変更とする。** PR 番号を、識別子・保存先・処理の分岐に使わない。
-- **PR と GitHub に固有のことは、連携に置く。** PR からの収集、GitHub API、GitHub Pages、PR のコメント、PR の head の確認がこれに当たる。
-- **依存の向きは、連携からコアへの一方向にする。** コアから連携を import しない。
-- **PR の情報は、変更に付くことのある任意の情報としてだけコアを通す（ADR-0040）。** タイトルや本文を AI に渡し、ボードに表示するためである。なくても、コアの処理はすべて動く。
-- **採らなかった案**
-  - PR を前提に作り、PR のない変更を後から足す案。保存先や URL の形は、公開した後に変えると利用者のリンクやデータを壊す。
-  - 連携を今すぐ別のパッケージに分ける案。配布を分ける必要がまだない（ADR-0004）。守りたいのは依存の向きで、同じパッケージの中でも守れる。
+- **Make the core work without knowing about PRs or GitHub.** The core covers change data and schemas, analysis, narrative verification, rendering, and saving boards.
+- **The unit the core operates on is a change identified by repository, base SHA, and head SHA.** Do not use the PR number as an identifier, as a storage location, or to branch processing.
+- **Put everything specific to PRs and GitHub in integrations.** This includes collecting from PRs, the GitHub API, GitHub Pages, PR comments, and checking a PR's head.
+- **Keep dependencies one-way, from integrations to the core.** The core must not import integrations.
+- **Pass PR information through the core only as optional information that a change may have (ADR-0040).** This is so we can pass the title and body to the AI and display them on the board. All core processing works without it.
+- **Alternatives not taken**
+  - Building with the assumption of a PR and adding changes without a PR later. Changing storage locations or URL shapes after publishing breaks users' links and data.
+  - Splitting integrations into a separate package right now. We do not need to distribute them separately yet (ADR-0004). What we want to keep is the direction of dependencies, and we can keep that inside the same package.
 
-## 結果
+## Consequences
 
-- v0.1 で使える入口と公開先は、これまでどおり GitHub の PR だけである（ADR-0028）。これは用意した連携の範囲であり、コアの制約ではない。
-- 新しい入口や公開先は、連携を足すだけで済み、コアを変えずに作れる。
-- 今のコードには、この決定に合わない箇所が残っている。保存先の分岐は ADR-0047 で決めた形に直し、そのほかは Issue で扱う。
+- The entry points and publish targets available in v0.1 remain GitHub PRs only (ADR-0028). This is the scope of the integrations we provide, not a constraint of the core.
+- A new entry point or publish target only needs a new integration; we can build it without changing the core.
+- Parts of the current code still do not match this decision. We will change the storage-location branching to the form decided in ADR-0047, and handle the rest in Issues.

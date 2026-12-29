@@ -1,0 +1,22 @@
+name: Feature request
+description: Something Behavvy should do, or do differently
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: English and Japanese are both fine.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you want to solve?
+      description: What were you trying to find out about a pull request, and what got in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like Behavvy to do?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?

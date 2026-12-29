@@ -1,35 +1,35 @@
-# ADR-0026: 言語の対応を3段階に分け、判定していないことを隠さない
+# ADR-0026: Split language support into 3 tiers and do not hide what is not judged
 
-- ステータス: Accepted
-- 日付: 2026-12-22
-- ADR-0005 の「主要言語は構文解析、ほかはフォールバック」という方針を補う
+- Status: Accepted
+- Date: 2026-12-22
+- Supplements the ADR-0005 policy of syntax parsing for major languages and falling back for the rest
 
-## 文脈
+## Context
 
-#12 の価値検証で、いろいろな言語の実 PR を解析した。
+During value validation in #12, we analyzed real PRs in various languages.
 
-- 「問題なし」と「その言語では判定していない」が同じ表示になっていた。HTTP エンドポイントを 25 件削除した C# の PR でも、決定的カードは 0 件で、ボードは問題がないように見えた。
-- 言語ごとに何を判定できるかの定義がなかった。拡張子、テスト名、テストを無効化する書き方、依存ファイルなどの知識は、`src/core/analyze/` の複数のファイルに別々のリストとして散らばっている。1 つの言語に対応したつもりでも、一部のリストだけが埋まった状態になりやすい。
+- "No problems" and "not judged for this language" were displayed the same way. Even on a C# PR that deleted 25 HTTP endpoints, there were 0 deterministic cards, and the board looked like it had no problems.
+- There was no definition of what can be judged for each language. Knowledge such as file extensions, test names, ways to disable tests, and dependency files is scattered as separate lists across multiple files in `src/core/analyze/`. Even when we think we have supported a language, it is easy to leave only some of the lists filled in.
 
-## 決定
+## Decision
 
-- **言語の対応を、約束する範囲で 3 段階に分ける。**
+- **Split language support into 3 tiers by promised scope.**
 
-  | 段階 | 約束すること |
+  | Tier | What is promised |
   | --- | --- |
-  | A 対応 | 構文解析、テストの認識、テストの無効化、アサーションの削除、新しい依存の 5 項目をすべて判定する |
-  | B 一部対応 | テストは認識する。ほかは判定できる項目だけを出し、残りは「未判定」と示す |
-  | C パスのみ | パスで決まる検出だけを出し、ほかは「未判定」と示す |
+  | A Supported | Judge all 5 items: syntax parsing, test recognition, disabled tests, removed assertions, and new dependencies |
+  | B Partial | Recognize tests. For the other items, output only those that can be judged and mark the rest as "Not judged" |
+  | C Path only | Output only path-based detections, and mark the rest as "Not judged" |
 
-- **判定していない項目は、`Facts` とボードで「検出なし」と区別する。** 対応する言語を増やすより先に行う。
-- **言語の知識は、言語ごとの 1 つの定義に集める。** 段階と「未判定」の表示は、この定義から導く。
-- **段階を上げるのは、残す検出を決めた後に、1 言語ずつ行う**（ADR-0018）。どの言語をいつ上げるかは GitHub Issues で決める。
-- **採らなかった案**
-  - 先に検出できる言語を増やす案。対応していない言語は必ず残るので、「問題なし」と見分けられない問題が消えない。
-  - 対応していない言語の PR ではボードを作らない案。パスで決まる検出と AI の説明は、言語によらず役に立つ。
+- **Distinguish items that are not judged from "no detections" in `Facts` and on the board.** Do this before adding more supported languages.
+- **Collect language knowledge into a single definition per language.** Derive the tier and the "Not judged" display from this definition.
+- **Raise a language's tier one language at a time, after deciding which detections to keep** (ADR-0018). Decide which languages to raise and when in GitHub Issues.
+- **Alternatives not taken**
+  - Adding more languages we can detect first. Unsupported languages will always remain, so the problem of not being able to tell them apart from "no problems" does not go away.
+  - Not creating boards for PRs in unsupported languages. Path-based detections and AI explanations are useful regardless of language.
 
-## 結果
+## Consequences
 
-- 対応範囲が狭い言語では、ボードに「未判定」が並ぶ。見た目の安心感は減るが、読む人が自分で確かめるべき場所が分かる。
-- `Facts` のスキーマとボードの表示を変えることになる。Law の変更は、着手するときに承認を得る。
-- 実装はまだない。残作業は #127 で追う。
+- For languages with narrow support, the board lists "Not judged" items. It looks less reassuring, but readers can see where they should check for themselves.
+- This will change the `Facts` schema and the board display. We will get approval for law changes when that work starts.
+- There is no implementation yet. Track remaining work in #127.

@@ -2,7 +2,7 @@
 
 Thank you for your interest in Behavvy. This guide explains how we work and how to propose changes.
 
-> **Project status:** Behavvy is in early development; planned work and open questions live in GitHub Issues. The design documents are written in Japanese; code, comments, oracles/tests and commit messages are in English. Feel free to open issues and pull requests in English or Japanese.
+> **Project status:** Behavvy is in beta; planned work and open questions live in GitHub Issues. Documents, code, comments, oracles/tests and commit messages are in English, and many existing issues are in Japanese. Feel free to open issues and pull requests in either language.
 
 ## What Behavvy is
 
@@ -59,6 +59,7 @@ The default checks never call GitHub or any AI service. They use fakes, recorded
   - `spec/...` specification or law changes
   - `docs/...` documentation
   - `chore/...` everything else
+- When you change `README.md` or `docs/CONCEPT.md`, update the Japanese translation in [`docs/ja/`](docs/ja/) too. If you do not write Japanese, say so in the pull request and a maintainer will do it.
 - Keep a pull request focused on one feature or one group of laws. Split large changes into smaller PRs.
 - Fill in the pull request template, including `oracle-gaps` results (owned sources, seed, remaining gaps) when touching oracles or owned code.
 - Reviewers read `oracles/` (law blocks and independent models) and `tests/acceptance/` diffs first to confirm the behavior before reading the implementation.

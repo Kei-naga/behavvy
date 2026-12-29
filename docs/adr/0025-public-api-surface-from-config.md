@@ -1,51 +1,51 @@
-# ADR-0025: 公開 API の重大度は、設定で宣言した公開面だけで決める
+# ADR-0025: Decide public API severity only from the public surface declared in configuration
 
-- ステータス: Accepted
-- 日付: 2026-12-20
-- ADR-0005 の「リスク・副作用シグナル」のうち、公開 API の変更の扱いを補う
+- Status: Accepted
+- Date: 2026-12-20
+- Supplements how public API changes are handled under "Risk and side-effect signals" in ADR-0005
 
-## 文脈
+## Context
 
-これまでの public-api シグナルは、export のシグネチャの文字列が変われば「破壊的変更」（high・戻しにくい）としていた（#112）。
+Previously, the public-api signal marked any change in an export's signature string as a "Breaking change" (high, hard to reverse) (#112).
 
-- 互換な変更まで high になっていた。interface へのオプションのプロパティの追加、interface の中のコメントの追加、メンバーの並べ替え、オプションの引数の追加、`export *` を 1 行足しただけの変更などである。`export *` は、どの行も同じ名前 `*` で比べていた。
-- 一方で、class からメソッドを消す、Go の export された const を消す、Python のモジュール変数を消す、といった本当に壊れる変更は、何も出していなかった。シグネチャの文字列に何が入るかが、言語と宣言の種類ごとに違うためである。
-- そもそも外部の利用者を壊しうるのは、公開しているパッケージの入口だけである。リポジトリの中の呼び出し側が壊れる分は、その PR の型チェックや CI が見つける。`private` なアプリには、外部との契約がない。
+- Even compatible changes were rated high. Examples include adding an optional property to an interface, adding a comment inside an interface, reordering members, adding an optional parameter, and simply adding a single `export *` line. Every `export *` line was compared under the same name, `*`.
+- At the same time, genuinely breaking changes such as removing a method from a class, removing an exported Go const, or removing a Python module variable produced no signal at all. What goes into the signature string differs by language and declaration kind.
+- In the first place, only the entry points of a published package can break external users. That PR's type checking and CI catch breakage to callers inside the repository. A `private` app has no external contract.
 
-互換かどうかを正しく判定するには、言語ごとの型システムが要る。これをこちらで持つと、言語の数だけ保守コストが増え、例外も終わらない。
+Judging compatibility accurately requires a type system for each language. Maintaining that ourselves increases maintenance cost with every language and leads to an endless list of exceptions.
 
-検討した段階は次のとおり。
+We considered the following levels:
 
-| 段階 | 問い | 言語ごとのコスト |
+| Level | Question | Cost per language |
 | --- | --- | --- |
-| 1. 公開面 | どのファイルが外部との契約か | 設定で宣言すればゼロ |
-| 2. 可視性 | どの名前が export されているか | 言語仕様なので小さく、安定している |
-| 3. シグネチャの文字列比較 | 何か変わったか | 整形・コメントの扱いが言語と種類ごとに違う |
-| 4. 互換性の判定 | 壊れるか | 型システムそのもので、際限がない |
+| 1. Public surface | Which files form the external contract? | Zero if declared in configuration |
+| 2. Visibility | Which names are exported? | Small and stable, since it is part of the language specification |
+| 3. Signature string comparison | Did something change? | Formatting and comment handling differ by language and kind |
+| 4. Compatibility judgment | Does it break? | It is the type system itself, with no limit |
 
-## 決定
+## Decision
 
-- **決定的解析で言語ごとに持つのは、段階 2 までにする。**
-  - export された名前の追加・削除・変更（種類またはシグネチャの変化）を、ファイルごとに比べる。
-  - `export * from X` は、再 export 元 `X` ごとに別の export として比べる。
-  - シグネチャの比較（段階 3）は「変わった」という目印にだけ使い、重大度の根拠にしない。
-  - 互換性の判定（段階 4）は持たない。
-- **重大度は、利用者が宣言した公開面（段階 1）だけで決める。**
-  - `.pr-storyboard.yml` の `risk.public_api_paths`（glob の配列）で公開面を宣言する。既定は未設定で、こちらから公開面を推測しない。
-  - 公開面のファイルの export が変われば、変わり方を問わず `public-api`（high・戻しにくい・仕様・制約の変化）とする。追加も含む。一度公開した API は外しにくいからである。タイトルは「破壊的変更」とは言わず、「公開 API の変更」とする。
-  - 名前の変わったファイルは、新しいパスか元のパスのどちらかが公開面に当たれば公開面のファイルとする。利用者はモジュールをパスで import するので、公開面のファイルは名前が変わっただけでも `public-api`（high）とし、詳細の先頭に元のパスを書く。公開面の外での名前の変更だけでは何も出さない。
-  - 公開面の外の export の変更は、新しい種類 `export-change`（low）とする。仕様・制約の変化には数えない。
-  - `risk.public_api_paths` が未設定のあいだは、`export-change` の詳細に「公開面が未設定のため公開 API として扱っていない」と添える。公開面を持たないリポジトリは、`public_api_paths: []` と明示すればこの注記が消える。
-- **互換かどうかの説明は、ボードを書く AI と、利用者の CI に任せる。**
-  - AI は差分を読んで、互換かどうかをボードの文章で説明する。
-  - 厳密な判定が要るライブラリは、各エコシステムの専用ツール（api-extractor、Go の apidiff、cargo-semver-checks、griffe など）を自分の CI で回している。こちらでそのツールを実行するのではなく、CI の結果を取り込む口を別に設ける（別 issue）。
-- **採らなかった案**
-  - オプションのプロパティや引数の追加を、言語ごとに解析して見分ける案。TS 専用のコードが増え、並べ替え・コメント・型を広げる変更などの例外が終わらない。class メソッドの見逃しも残る。
-  - 削除と種類の変更だけを high にする案。関数を別ファイルに移して再 export する、`const` の関数を `function` に書き換える、Python の `def` を別モジュールに移して取り込む、といった壊れない変更が high のまま残る。どれも言語ごとの例外を足さないと消せない。
-  - package.json の `exports`・`main` などから公開面を推測する案。エコシステムごとの推測ルールを持つことになり、JS 以外では効かない。
-  - 専用ツールをこちらのパイプラインで実行する案。言語ごとのツールチェーンが要り、base と head のビルドは PR のコードを実行することになる（ADR-0003・ADR-0006）。
+- **Limit per-language deterministic analysis to level 2.**
+  - Compare added, removed, and modified (kind or signature change) exported names per file.
+  - Compare `export * from X` as a separate export for each re-export source `X`.
+  - Use signature comparison (level 3) only as a marker that something "changed", and do not use it as grounds for severity.
+  - Do not perform compatibility judgment (level 4).
+- **Decide severity only from the public surface declared by the user (level 1).**
+  - Users declare the public surface with `risk.public_api_paths` (an array of globs) in `.pr-storyboard.yml`. It is unset by default, and we do not infer the public surface.
+  - Any export change in a public surface file is `public-api` (high, hard to reverse, specification and constraint changes), regardless of how it changed. This includes additions, because once an API is published it is hard to remove. Use the title "Public API change", not "Breaking change".
+  - Treat a renamed file as a public surface file if either its new path or its old path matches the public surface. Because users import modules by path, renaming a public surface file alone triggers `public-api` (high), with the old path written at the start of the details. Renaming a file outside the public surface triggers nothing on its own.
+  - Classify export changes outside the public surface as a new kind, `export-change` (low). Do not count them as specification and constraint changes.
+  - While `risk.public_api_paths` is unset, append "Not treated as public API because no public surface is configured." to the details of `export-change`. Repositories without a public surface can clear this note by explicitly setting `public_api_paths: []`.
+- **Leave explaining compatibility to the AI that writes the board and to the user's CI.**
+  - The AI reads the diff and explains in the board text whether the change is compatible.
+  - Libraries that need strict judgment run ecosystem-specific tools (such as api-extractor, Go's apidiff, cargo-semver-checks, and griffe) in their own CI. Instead of running those tools ourselves, we will provide a separate way to ingest CI results (separate issue).
+- **Alternatives not taken**
+  - Parsing each language to distinguish additions of optional properties or parameters. This grows TS-specific code and leads to endless exceptions for reordering, comments, type widening, and similar changes. Missed class methods would also remain.
+  - Rating only removals and kind changes as high. Non-breaking changes would stay high, such as moving a function to another file and re-exporting it, rewriting a `const` function as `function`, or moving a Python `def` to another module and importing it. Eliminating any of those false positives requires adding per-language exceptions.
+  - Inferring the public surface from `exports`, `main`, and similar fields in package.json. We would have to maintain per-ecosystem inference rules, and this does not work outside JS.
+  - Running ecosystem-specific tools inside our pipeline. This requires a toolchain for each language, and building base and head would execute code from the PR (ADR-0003, ADR-0006).
 
-## 結果
+## Consequences
 
-- 公開面を宣言していないリポジトリでは、export の変更で high や「戻しにくい」が出なくなる。公開しているライブラリは、`risk.public_api_paths` を設定するまで、公開 API を壊しても high にならない。
-- 判定の正本は `src/core/analyze/public-api.ts`、約束は `oracles/analyze/code-risks.oracle.test.ts` と `oracles/analyze/risk-file-roles.oracle.test.ts` の Law である。
+- In repositories that do not declare a public surface, export changes no longer trigger high or "hard to reverse". Published libraries do not get high even for breaking the public API until they configure `risk.public_api_paths`.
+- The source of truth for the judgment is `src/core/analyze/public-api.ts`, and the contract is the laws in `oracles/analyze/code-risks.oracle.test.ts` and `oracles/analyze/risk-file-roles.oracle.test.ts`.

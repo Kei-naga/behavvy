@@ -31,10 +31,10 @@
  * uncovered, weakened when the AI claims covered and a weakening signal's evidence holds a test
  * it names, and covered otherwise; the signals listed with it are exactly the overlapping
  * weakening signals in facts order, and the counts of uncovered and weakened behaviors are the
- * counts of those statuses (ADR-0016: "「裏付けが弱まった」は、決定的に検出できる弱体化に限る").
- * For every named test, the board marks it changed by the PR iff its path is in facts.files
- * (ADR-0016: existing tests are shown as "既存の検証（PR で未変更・推定）"). For every list of fact
- * signals, each signal lands in exactly one group: specification and constraint when it names a
+ * counts of those statuses (ADR-0016: "'Backing weakened' is limited to weakening that can be
+ * detected deterministically"). For every named test, the board marks it changed by the PR iff its
+ * path is in facts.files (ADR-0016: existing tests are shown as "Existing test (unchanged in PR,
+ * inferred)"). For every list of fact signals, each signal lands in exactly one group: specification and constraint when it names a
  * constraint area, verification change when its kind is test-deletion, test-disabled,
  * assertion-removed, expectation-changed, snapshot-bulk-update or check-suppressed, and risk
  * otherwise; the constraint group puts the hard-to-reverse signals first, and every group keeps

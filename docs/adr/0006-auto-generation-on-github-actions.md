@@ -1,35 +1,35 @@
-# ADR-0006: 自動生成は GitHub Actions 上で公式エージェント Action を使う
+# ADR-0006: Use an official agent Action on GitHub Actions for automatic generation
 
-- ステータス: Accepted
-- 日付: 2026-12-14
+- Status: Accepted
+- Date: 2026-12-14
 
-## 文脈
+## Context
 
-ボードは、PR を作ったときや push したときに、誰も操作せずに届く必要がある（`docs/CONCEPT.md` §3.5）。一方で、生成用のサーバを運用したり、利用者の AI の認証情報を預かったりはしたくない（同 §5.5・§5.6）。
+Boards need to arrive without anyone taking action when a PR is created or pushed to (`docs/CONCEPT.md` §3.5). At the same time, we do not want to operate a generation server or hold users' AI credentials (§5.5, §5.6).
 
-## 決定
+## Decision
 
-- **生成の流れ**
-  - PR の作成と push をきっかけに、GitHub Actions の中で生成する。
-  - 専用の生成サーバは持たない。
-  - AI の実行は、公式のエージェント Action（まず Claude Code Action）に任せる。本プロダクトは MCP サーバとプロンプトを渡すだけにする。
-- **AI に許すツール**
-  - 本プロダクトの MCP ツールと、読み取り（Read / Grep / Glob）だけを許す。
-  - Bash と書き込みは許さない。
-  - 公開は、決定的な publish ステップが行う（ADR-0003）。
-- **MCP の設定の渡し方**
-  - MCP の設定は Action 側から渡す。
-  - PR が書き換えられる `.mcp.json` や `CLAUDE.md` には依存しない。
-- **fork からの PR**
-  - fork からの PR では実行しない（secrets が使えないため）。
-  - `pull_request_target` で、信頼できないコードを checkout しない。
-  - fork からの PR は、手動生成で対応する。
-- **実行の節約**
-  - draft はスキップする。
-  - 連続して push されたら、古い実行をキャンセルする。
-  - ドキュメントだけの変更はスキップできるようにする。
+- **Generation flow**
+  - Generate the board inside GitHub Actions, triggered by PR creation and pushes.
+  - Do not maintain a dedicated generation server.
+  - Delegate running the AI to an official agent Action (starting with Claude Code Action). Behavvy only passes the MCP server and the prompt.
+- **Tools allowed for the AI**
+  - Allow only Behavvy's MCP tools and read access (Read / Grep / Glob).
+  - Do not allow Bash or write access.
+  - A deterministic publish step performs publishing (ADR-0003).
+- **How to pass MCP configuration**
+  - Pass MCP configuration from the Action.
+  - Do not depend on `.mcp.json` or `CLAUDE.md`, which a PR can modify.
+- **PRs from forks**
+  - Do not run on PRs from forks (because secrets are unavailable).
+  - Do not check out untrusted code with `pull_request_target`.
+  - Handle PRs from forks with manual generation.
+- **Saving runs**
+  - Skip draft PRs.
+  - Cancel older runs on consecutive pushes.
+  - Allow skipping documentation-only changes.
 
-## 結果
+## Consequences
 
-- 生成にかかる時間と費用は、利用者の Actions と AI の契約に乗る。費用を抑えるには、縮退版と実行の節約で対応する。
-- 公式 Action の入力名などの細部は、実装時に公式ドキュメントで確認する。正本はワークフローと Action の定義である。
+- The time and cost of generation fall on the user's Actions and AI plans. We keep costs down with degraded versions and by saving runs.
+- We will check details such as the official Action's input names against the official documentation during implementation. The workflow and Action definitions are the source of truth.

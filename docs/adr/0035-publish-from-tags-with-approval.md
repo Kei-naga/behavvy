@@ -1,27 +1,27 @@
-# ADR-0035: npm への公開はタグから始め、人の承認を挟む
+# ADR-0035: Publish to npm from tags with a person's approval
 
-- ステータス: Superseded by ADR-0036
-- 日付: 2026-12-25
-- ADR-0028 が決めた npm パッケージを、どう公開するかを決める
+- Status: Superseded by ADR-0036
+- Date: 2026-12-25
+- Decides how to publish the npm package chosen in ADR-0028
 
-## 文脈
+## Context
 
-npm に公開した版は、同じ番号で出し直せない。利用者は `.mcp.json` に版を固定して書く（ADR-0028）ので、壊れた版や意図しない版を出すと、その番号がそのまま残る。
+Once you publish a version to npm, you cannot republish it under the same number. Users pin the version in `.mcp.json` (ADR-0028), so if you publish a broken or unintended version, that number stays taken.
 
-このリポジトリではエージェントが日常的に git を操作する。タグを push できることと、公開してよいことを分けておく必要がある。
+In this repository, agents work with git daily. We need to separate the ability to push a tag from the permission to publish.
 
-## 決定
+## Decision
 
-- **公開は、バージョンのタグ（`v*`）を push したときに GitHub Actions で行う。** 手元からは公開しない。タグと `package.json` のバージョンが違えば止める。
-- **確かめたパッケージを、そのまま公開する。** チェックの後に作ったパッケージを空のプロジェクトに入れ、`npx` で MCP サーバが起動することを確かめる。公開するのはそのファイルで、作り直さない。
-- **公開の直前で、メンテナーの承認を待つ。** GitHub の environment `npm` で止める。
-- **npm の認証には trusted publishing を使う。** 公開用のトークンを保存しない。公開の権限は、依存パッケージを入れない専用のジョブだけに渡す。
-- **試験版（`-` を含むバージョン）は、npm の `next` タグで出す。** `latest` は正式版だけにする。
-- **採らなかった案**
-  - タグだけで最後まで自動で公開する案。タグを push できれば、人の確認なしに公開できてしまう。
-  - npm の staged publishing で、npm 側の二要素認証で承認する案。承認は強くなるが、ワークフローは公開が済んだことを知らないまま GitHub Release を作ることになる。
+- **Publish in GitHub Actions when a version tag (`v*`) is pushed.** Do not publish locally. Stop if the tag and the version in `package.json` do not match.
+- **Publish the verified package as is.** Build the package after the checks, install it into an empty project, and confirm that the MCP server starts with `npx`. Publish that same file; do not rebuild it.
+- **Wait for a maintainer's approval right before publishing.** Pause at the GitHub environment `npm`.
+- **Use trusted publishing to authenticate with npm.** Do not store a publishing token. Grant publish permission only to a dedicated job that does not install dependencies.
+- **Publish prerelease versions (versions containing `-`) under the npm `next` tag.** Use `latest` only for stable releases.
+- **Alternatives not taken**
+  - Publishing automatically all the way through from a tag alone. Anyone who can push a tag could publish without a person's confirmation.
+  - Using npm's staged publishing to approve with npm two-factor authentication. Approval would be stronger, but the workflow would create the GitHub Release without knowing whether publishing has finished.
 
-## 結果
+## Consequences
 
-- npm の trusted publisher と GitHub の environment は、メンテナーが画面で設定する。environment に承認者を設定しないと、承認なしで公開される。
-- インストールしての起動の確認は、依存パッケージをダウンロードするので `npm run check` には入れない（ADR-0010）。PR では気づかず、公開の前に止まることがある。ブランチでワークフローを手動で動かすと、公開せずに確かめられる。
+- A maintainer configures the npm trusted publisher and the GitHub environment in the UI. If no approver is configured on the environment, publishing runs without approval.
+- Because the install-and-start check downloads dependencies, we leave it out of `npm run check` (ADR-0010). A problem can go unnoticed on a PR and stop the workflow before publishing. You can run the workflow manually on a branch to verify it without publishing.

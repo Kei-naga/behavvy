@@ -1,29 +1,29 @@
-# ADR-0030: Public と確かめられないリポジトリのボードは、設定で許可しない限り GitHub Pages に公開しない
+# ADR-0030: Do not publish boards to GitHub Pages unless the repository is confirmed public or allowed in configuration
 
-- ステータス: Accepted
-- 日付: 2026-12-23
-- ADR-0028 の「Private リポジトリからの GitHub Pages への公開は、既定で拒否する」について、判定と許可の方法を決める。ADR-0022 が利用者の判断に任せた点は、これで置き換える
+- Status: Accepted
+- Date: 2026-12-23
+- Decides how to judge and allow publishing for "Reject publishing from a private repository to GitHub Pages by default" in ADR-0028. This supersedes the point that ADR-0022 left to the user's judgment.
 
-## 文脈
+## Context
 
-GitHub Pages のサイトは、リポジトリが Private でも誰でも見られる場合がある。ボードと並べて置く `board.json` には、ファイル名と変更の説明が入る。一度 push したボードは、消してもブランチの履歴に残る。
+A GitHub Pages site can still be viewable by anyone even when the repository is private. The `board.json` placed alongside the board contains file names and descriptions of the changes. Once you push a board, it stays in the branch's history even if you delete it.
 
-ボードを公開するのは、多くの場合エージェントである。許可をツールの引数で受け取ると、エージェントが自分の判断で許可できてしまう。
+In most cases, an agent publishes the board. If a tool accepts permission as an argument, the agent can allow publishing on its own.
 
-## 決定
+## Decision
 
-- **公開してよいのは、GitHub の API でリポジトリが Public だと確かめられたときだけにする。** Private と Internal は拒否する。API に届かない、権限がないなどで確かめられないときも拒否する。
-- **許可は、リポジトリの設定ファイルに書く。** `.behavvy.yml` に `publish.allow_private_pages: true` と書いたときだけ、公開範囲を確かめずに公開する。変更は差分に残り、PR でレビューできる。
-- **確かめるのは、何かを書き込む前とする。** 拒否したときは、Pages にもコメントにも書き込まず、理由と許可の方法を返す。
-- **MCP の `publish_board` と CLI の `publish --target github-pages --push` は、同じ判定を使う。**
-- **採らなかった案**
-  - `publish_board` の引数や CLI のオプションで許可する案。エージェントが自分で付けられ、許可した記録も残らない。
-  - 確かめられないときは警告だけ出して公開する案。公開は取り消せないので、誤って止めるほうを選ぶ。
-  - Pages のサイト自体の公開範囲を調べる案。サイトは最初の push の後に有効にすることがあり、公開範囲も後から変えられるので、push の時点の答えには頼れない。
+- **Allow publishing only when the GitHub API confirms that the repository is public.** Reject private and internal repositories. Also reject when visibility cannot be confirmed, such as when the API is unreachable or permissions are missing.
+- **Grant permission in the repository's configuration file.** Publish without checking visibility only when `.behavvy.yml` sets `publish.allow_private_pages: true`. Changes stay in the diff and can be reviewed in a PR.
+- **Check before writing anything.** On rejection, write nothing to Pages or to a comment, and return the reason and how to allow publishing.
+- **The MCP server's `publish_board` and the CLI's `publish --target github-pages --push` use the same judgment.**
+- **Alternatives not taken**
+  - Allowing it through a `publish_board` argument or a CLI option. The agent could pass it on its own, and no record of the permission would remain.
+  - Publishing with only a warning when visibility cannot be confirmed. Because publishing cannot be undone, we choose to err on the side of stopping.
+  - Checking the visibility of the Pages site itself. A site can be enabled after the first push and its visibility can be changed later, so we cannot rely on the answer at push time.
 
-## 結果
+## Consequences
 
-- Public リポジトリの利用者は、設定を足さなくてよい。ただし CLI の `--push` にも、GitHub のトークン（環境変数か `gh`）が要るようになる。
-- 設定ファイルはエージェントも編集できる。防ぐのは気づかないままの公開であり、意図して書き換えることまでは防がない。MCP サーバは起動時に設定を読むので、書き換えても再起動するまで効かない。
-- 手元のディレクトリに並べるだけの `--site-dir` では確かめない。その後に公開するかどうかは、呼び出した側が判断する。
-- Public のときに公開したボードは、リポジトリを後から Private にしても残る。
+- Users of public repositories do not need to add any configuration. However, the CLI's `--push` will also require a GitHub token (from an environment variable or `gh`).
+- An agent can also edit the configuration file. This prevents publishing without noticing, not intentional edits to the file. Because the MCP server reads the configuration at startup, edits do not take effect until it restarts.
+- `--site-dir`, which only places files in a local directory, does not check visibility. The caller decides whether to publish them afterward.
+- A board published while the repository is public remains even if the repository later becomes private.

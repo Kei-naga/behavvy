@@ -1,6 +1,6 @@
 # Behavvy
 
-**English** | [日本語](README.ja.md)
+**English** | [日本語](docs/ja/README.md)
 
 Behavvy shows you at a glance how a pull request changes the way your software behaves.
 

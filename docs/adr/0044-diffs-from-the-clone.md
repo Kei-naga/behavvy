@@ -1,34 +1,34 @@
-# ADR-0044: 差分は手元の clone の git から取り、base は分岐点にする
+# ADR-0044: Read diffs from git in the local clone and use the merge base as the base
 
-- ステータス: Accepted
-- 日付: 2026-12-26
-- ADR-0040 の base SHA の意味、ADR-0041 の base が動いたときの扱い、ADR-0042 の設定の取得元を更新する
+- Status: Accepted
+- Date: 2026-12-26
+- Updates the meaning of base SHA in ADR-0040, how ADR-0041 handles the base moving, and where ADR-0042 reads settings from
 
-## 文脈
+## Context
 
-PR の差分は GitHub の API から、変更前後のファイルの内容は手元の git から取っていた。困ることが 2 つあった。
+Behavvy read PR diffs from the GitHub API and the file contents before and after the change from local git. This caused two problems.
 
-- GitHub は大きなファイルの差分を省き、ファイルは 3,000 件、コミットは 250 件までしか返さない。省かれたファイルでは、テストの無効化やシークレットを検出できず、検出できなかったことも示せなかった（#158）。
-- GitHub の差分は分岐点との比較なのに、変更前の内容は base ブランチの先端から読んでいた。分岐後に base ブランチへ足された export を、PR が削除したと誤って報告した。
+- GitHub omits diffs for large files and returns at most 3,000 files and 250 commits. For omitted files, Behavvy could not detect disabled tests or secrets, and could not show that it was unable to do so (#158).
+- Although GitHub's diff compares against the merge base, Behavvy read the contents before the change from the tip of the base branch. It falsely reported that the PR had deleted exports added to the base branch after branching.
 
-## 決定
+## Decision
 
-- **差分・ファイル一覧・コミット・base の設定は、手元の clone の git から取る。** GitHub の API から取るのは、PR のタイトル・本文・作成者・URL と、head・base のコミットだけにする。
-- **変更の base SHA は、base ブランチと head の分岐点（merge-base）にする。** 差分・変更前の内容・設定・変更の識別子・ボードが、同じコミットを指す。
-- **コミットが手元になければ、`origin` から取得する。** ブランチ・タグ・作業ツリーは変えない。
-- **次のときは、GitHub の差分で代用せず、直し方を示して止める。**
-  - 対象のリポジトリの clone で実行していない。
-  - コミットを取得できない。
-  - 浅い clone で、分岐点が見つからない。
-- **差分の形は、利用者の git の設定に左右されないよう、オプションで固定する。** 外部の差分ツールと textconv は実行しない。
-- **採らなかった案**
-  - GitHub の差分を使い続け、省かれたファイルを「未判定」と示す案。中身が手元にあるのに調べないことになり、GitHub の上限が変わるたびに直す必要もある。
-  - clone がなければ GitHub の差分で代用する案。同じ PR でも、実行する場所によって結果が変わる。
-  - base SHA を base ブランチの先端のままにし、比較のときだけ分岐点を使う案。1 つの変更に base が 2 つでき、上の誤報と同じ取り違えが起きやすい。
+- **Read diffs, the file list, commits, and base settings from git in the local clone.** Read only the PR's title, body, author, URL, and head and base commits from the GitHub API.
+- **Set the change's base SHA to the merge base of the base branch and head.** The diff, the contents before the change, the settings, the change identifier, and the board all point to the same commit.
+- **If a commit is not available locally, fetch it from `origin`.** Do not change branches, tags, or the working tree.
+- **In the following cases, stop and show how to fix the problem instead of falling back to GitHub's diff.**
+  - Behavvy is not running in a clone of the target repository.
+  - A commit cannot be fetched.
+  - The clone is shallow and the merge base cannot be found.
+- **Pin the diff format with options so it does not depend on the user's git configuration.** Do not run external diff tools or textconv.
+- **Alternatives not taken**
+  - Keeping GitHub's diff and showing omitted files as "Not judged". That would skip checking files whose contents are available locally, and would need changes whenever GitHub changes its limits.
+  - Falling back to GitHub's diff when there is no clone. Even for the same PR, the result would change depending on where you run it.
+  - Keeping base SHA as the tip of the base branch and using the merge base only when comparing. That would give a single change two bases and make the same mix-up as the false report above likely.
 
-## 結果
+## Consequences
 
-- clone していないリポジトリの PR のボードは作れない。
-- Private リポジトリでは、`gh` のログインとは別に、git で `origin` から取得できる必要がある。
-- base ブランチが進んだだけでは、変更の識別子は変わらない。
-- base ブランチで後から変えた `.behavvy.yml` は、PR がその変更を取り込むまで効かない。
+- You cannot make a board for a PR in a repository you have not cloned.
+- For private repositories, git must be able to fetch from `origin`, separately from your `gh` login.
+- The change identifier does not change just because the base branch moves forward.
+- Changes made later to `.behavvy.yml` on the base branch do not take effect until the PR brings them in.

@@ -9,8 +9,8 @@ type Reference = { index: number; target: string; resolved: string };
 
 const ADR_DIR = "docs/adr";
 const ADR_FILE = /^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
-const ADR_STATUS = /^- ステータス: (Accepted|Superseded by ADR-(\d{4}))$/m;
-const ADR_DATE = /^- 日付: (\d{4}-\d{2}-\d{2})$/m;
+const ADR_STATUS = /^- Status: (Accepted|Superseded by ADR-(\d{4}))$/m;
+const ADR_DATE = /^- Date: (\d{4}-\d{2}-\d{2})$/m;
 const ROOT_DOC = /^[A-Z][A-Z0-9_-]*\.md$/;
 const URL_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
@@ -38,9 +38,7 @@ export function findBrokenDocReferences(
   const adrNumbers = checkAdrFormat(root, problems);
   const rootEntries = new Set(readdirSync(root));
   const markdown = [
-    ...["AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "README.md", "README.ja.md"].filter((f) =>
-      rootEntries.has(f),
-    ),
+    ...["AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "README.md"].filter((f) => rootEntries.has(f)),
     ...listFiles(root, "docs").filter((f) => f.endsWith(".md")),
   ];
   const oracles = listFiles(root, "oracles").filter((f) => f.endsWith(".ts"));
@@ -124,13 +122,13 @@ function checkAdrFormat(root: string, problems: string[]): Set<number> {
     }
     const status = ADR_STATUS.exec(text);
     if (status === null) {
-      problems.push(`${file}: status is not "- ステータス: Accepted" or "Superseded by ADR-NNNN"`);
+      problems.push(`${file}: status is not "- Status: Accepted" or "Superseded by ADR-NNNN"`);
     } else if (status[2] !== undefined) {
       statuses.set(file, status[2]);
     }
     const date = ADR_DATE.exec(text)?.[1];
     if (date === undefined || !isCalendarDate(date)) {
-      problems.push(`${file}: date is not "- 日付: YYYY-MM-DD"`);
+      problems.push(`${file}: date is not "- Date: YYYY-MM-DD"`);
     }
   }
   for (const [file, successor] of statuses) {

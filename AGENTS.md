@@ -93,5 +93,5 @@ optimization project.
 - Never use `skip`, `only` or `test.fails` in any test, and never disable a lint rule
 - Never commit secrets or private code
 - Code says how, tests and oracles say what, commit messages say why, comments say why not
-- Write `docs/` in Japanese; code, comments, tests, commit messages and the agent guides in English
+- Write everything in English: documents, code, comments, tests and commit messages. Only `docs/ja/` is in Japanese; when you change `README.md` or `docs/CONCEPT.md`, update its translation there (ADR-0049)
 - Name branches `feat/`, `fix/`, `spec/`, `docs/` or `chore/`

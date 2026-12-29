@@ -1,36 +1,36 @@
-# ADR-0008: 手動生成は MCP サーバで、利用者の AI クライアントに書かせる
+# ADR-0008: Use an MCP server for manual generation and have the user's AI client write the board
 
-- ステータス: Accepted
-- 日付: 2026-12-14
+- Status: Accepted
+- Date: 2026-12-14
 
-## 文脈
+## Context
 
-ボードの作り方は、自動生成が基本である。ただし、自動生成を入れていないリポジトリの PR や、手元の作業中のブランチにもボードを作りたい（`docs/CONCEPT.md` §7）。また、特定の AI に依存したくない（同 §5.7）。
+Automatic generation is the default way to make a board. However, we also want to be able to make boards for PRs in repositories without automatic generation, and for local working branches (`docs/CONCEPT.md` §7). We also do not want to depend on any specific AI (§5.7).
 
-## 決定
+## Decision
 
-- **MCP サーバ**
-  - 本プロダクトは MCP サーバとして、Core をツールとして提供する。
-  - 手元では stdio で起動する。
-  - 自動生成（ADR-0006）でも、同じサーバを使う。
-- **ツールの役割**
-  - 事実を取得する。
-  - スキーマと書き方の指示を返す。
-  - 検証して描画する。検証の違反はエラーとして返し、AI に書き直させる。
-  - 公開する（任意）。公開は外部に書き込む唯一のツールで、利用者が承認したときだけ動く。
-- **ボードの表示**
-  - MCP Apps 対応のクライアントでは、会話の中に UI として表示する。
-  - 非対応のクライアントには、ローカルの HTML のパスか、ビューアの URL を返す。
-- **リポジトリの扱い**
-  - PR の head を読むときは、使い捨ての読み取り専用 worktree に展開する。
-  - 利用者の作業ツリーには触れない。
-- **GitHub の認証**
-  - `gh` の認証か、`GITHUB_TOKEN` を使う。
-- **Claude Code プラグイン**
-  - MCP サーバとスラッシュコマンドを同梱する、薄い包みにとどめる。
+- **MCP server**
+  - As an MCP server, Behavvy provides Core as tools.
+  - Locally, it starts over stdio.
+  - Automatic generation (ADR-0006) also uses the same server.
+- **Tool roles**
+  - Fetch facts.
+  - Return the schema and writing instructions.
+  - Verify and render. Return verification violations as errors and have the AI rewrite its output.
+  - Publish (optional). This is the only tool that writes externally, and it runs only when the user approves it.
+- **Displaying the board**
+  - In clients that support MCP Apps, display the board as a UI inside the conversation.
+  - In clients that do not support MCP Apps, return the path to a local HTML file or a viewer URL.
+- **Handling the repository**
+  - When reading a PR's head, check it out into a disposable, read-only worktree.
+  - Do not touch the user's working tree.
+- **GitHub authentication**
+  - Use `gh` authentication or `GITHUB_TOKEN`.
+- **Claude Code plugin**
+  - Keep it as a thin wrapper that bundles the MCP server and slash commands.
 
-## 結果
+## Consequences
 
-- ボードの出来は、利用者の AI のモデルと、手順の守り方に左右される。
-- 品質の下限は Core の検証が保証する（ADR-0003）。
-- ツールの正確な名前と引数の正本は `src/mcp/` である。
+- The quality of the board depends on the user's AI model and how closely it follows the steps.
+- Core's verification guarantees the floor on board quality (ADR-0003).
+- `src/mcp/` is the source of truth for the exact tool names and arguments.

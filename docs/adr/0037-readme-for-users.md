@@ -1,31 +1,31 @@
-# ADR-0037: 利用者向けの README を置き、写した内容をテストで確かめる
+# ADR-0037: Add a README for users and check copied content with tests
 
-- ステータス: Accepted
-- 日付: 2026-12-25
-- ADR-0001 が挙げた「リポジトリに置く文書」に、`README.md` と `README.ja.md` を加える
+- Status: Accepted
+- Date: 2026-12-25
+- Adds `README.md` and `README.ja.md` to the "documents in the repository" listed in ADR-0001
 
-## 文脈
+## Context
 
-ADR-0001 は、置いてよい文書を限定している。そこに README はない。npm で配布する（ADR-0028）と、利用者が最初に読むのは README になる。
+ADR-0001 limits which documents may live in the repository. It does not list a README. Once we distribute the package on npm (ADR-0028), the README is the first thing users read.
 
-導入の手順と設定項目は、利用者がコードを読まずに分かる必要がある。しかし書けばコードの写しになり、ADR-0001 が避けようとした腐り方をする。
+Users need to understand setup steps and configuration options without reading the code. However, writing them down creates a copy of the code, which goes stale in the way ADR-0001 tries to avoid.
 
-## 決定
+## Decision
 
-- **README は英語を正とし、日本語版を添える**（#82 で決めた）。
-- **README に書くのは、利用者が使うかを決め、使い始めるのに要ることだけにする。** 開発者向けの情報（設計判断、貢献の手引き、個々の Issue）は、リンクも置かない。
-- **今後の予定は、大きな項目だけを README に書く。** 計画をリポジトリに書かないという ADR-0001 の例外とする。利用者が、使うかを決める材料になるからである。時期は書かず、個々の作業は Issues で追う。
-- **写しになる部分は、テストで正本と突き合わせる。**
-  - 設定の例は、実際の設定として読めて、スキーマの全項目を含むこと。
-  - 対応言語の表は、`src/core/analyze/languages.ts` の定義から決まる区分と同じであること。
-  - 固定して書いたバージョンは、`package.json` と同じであること。
-  - リポジトリ内へのリンクが切れていないこと。
-- **採らなかった案**
-  - 設定項目の説明をスキーマへのリンクで済ませる案。写しはなくなるが、利用者に TypeScript を読ませることになる。
-  - 設定項目の説明をスキーマから生成する案。項目は 10 に満たず、生成の仕組みのほうが重い。
+- **Make the English README the source of truth and include a Japanese version** (decided in #82).
+- **Include in the README only what users need to decide whether to use it and get started.** Do not even link to developer information (design decisions, the contributor guide, or individual Issues).
+- **List only major items for future plans in the README.** This is an exception to ADR-0001's rule against writing plans in the repository, because they help users decide whether to use it. Do not include timelines, and track individual work in Issues.
+- **Check copied parts against the source of truth with tests.**
+  - The example configuration can be parsed as a real configuration and includes every field in the schema.
+  - The supported languages table matches the categories determined by the definitions in `src/core/analyze/languages.ts`.
+  - The pinned version matches `package.json`.
+  - Links to files in the repository are not broken.
+- **Alternatives not taken**
+  - Explaining configuration options by linking to the schema. That eliminates the copy, but forces users to read TypeScript.
+  - Generating descriptions of the configuration options from the schema. There are fewer than 10 options, so the generation mechanism would be heavier than the descriptions themselves.
 
-## 結果
+## Consequences
 
-- バージョンを上げる PR では、README のバージョンも書き換える。忘れるとテストが落ちる。
-- 予定の項目を実現したり取りやめたりしたら、README からも消す。これはテストでは見つからない。
-- 説明文の意味と、英語版と日本語版の文章のずれは、テストでは見つからない。
+- In a PR that bumps the version, update the version in the README as well. If you forget, the tests fail.
+- When a planned item is implemented or dropped, remove it from the README too. Tests do not catch this.
+- Tests do not catch whether the descriptions mean the right thing, or drift between the English and Japanese text.

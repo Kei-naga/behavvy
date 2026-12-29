@@ -1,34 +1,34 @@
-# ADR-0024: 手元での公開は MCP の `publish_board` で行う
+# ADR-0024: Publish locally with the MCP `publish_board` tool
 
-- ステータス: Accepted
-- 日付: 2026-12-20
-- ADR-0023 の「公開も手元で行う」と「きっかけは Claude Code の PostToolUse フックが作る」のうち、公開の手段とフックの指示を置き換える
+- Status: Accepted
+- Date: 2026-12-20
+- Replaces the publishing method and the hook instructions in ADR-0023's "Publishing also happens locally" and "A Claude Code PostToolUse hook triggers it"
 
-## 文脈
+## Context
 
-ADR-0023 では、手元での公開を CLI（`pr-storyboard publish --target github-pages --push` と `pr-storyboard comment`）で行い、フックがエージェントにその CLI を叩くよう指示していた。
+In ADR-0023, local publishing used the CLI (`pr-storyboard publish --target github-pages --push` and `pr-storyboard comment`), and the hook told the agent to run that CLI.
 
-しかし ADR-0008 は、手元での公開を「MCP のツールで、利用者が承認したときだけ動く」としている。CLI を叩く指示には次の問題もあった。
+However, ADR-0008 states that local publishing uses an MCP tool that "runs only when the user approves it". Telling the agent to run the CLI also had the following problems:
 
-- `render_board` が返した `boardPath` を、エージェントが CLI に受け渡す必要がある。
-- `dist/` にビルド済みであることを前提にしている。
-- フックが「`storyboard` prompt に従う」と指示していたが、MCP の prompt は利用者がスラッシュコマンドで呼ぶもので、エージェントは自分で読み込めない。
+- The agent has to pass the `boardPath` returned by `render_board` to the CLI.
+- It assumes the project is already built in `dist/`.
+- The hook told the agent to "follow the `storyboard` prompt", but a user invokes an MCP prompt with a slash command, and the agent cannot load it on its own.
 
-## 決定
+## Decision
 
-- **MCP サーバに `publish_board(pr, repo?, language?)` を足す。**
-  - PR の今の head の SHA で保存済みのボードを探し、`verifyPublishableBoard` で検証し、HTML を描き直して `pushToGitHubPages` で Pages に置き、`upsertStickyComment` で sticky コメントを作成・上書きして、URL を返す。中身は `src/core/publish/` を CLI と共有する。
-  - 保存済みのボードがなければ何も書き込まず、`render_board` を先に呼ぶよう返す。
-  - 保存済みのボードが別の PR・別の SHA のものなら、何も書き込まない（ADR-0003。手元の `board.json` も信頼しない）。
-  - 公開に使う clone の `origin` の push 先（`pushurl` があればそのすべて、なければ `url`）が PR のリポジトリだけでなければ、何も書き込まない。フォークや別のリポジトリの Pages にボードを置かないためである。
-  - 外部に書き込むツールなので、`readOnlyHint: false`・`openWorldHint: true` を宣言する。利用者の承認は、クライアントのツール実行の権限確認で取る。
-  - 既定では公開のたびに承認を求める。常時承認にするかは利用者が自分の設定（Claude Code なら `permissions.allow` に `mcp__pr-storyboard__publish_board`）で選ぶ。リポジトリにコミットする設定では許可しない。
-  - 公開の手段（git の clone とコメントの書き込み先）を渡されたサーバだけが、このツールを出す。CLI の `mcp` は常に渡す。GitHub の認証は、最初に公開するときに解決する。
-- **フックは「`pr-storyboard` の MCP ツールでボードを作って公開する」とだけ指示する。** `get_pr_facts`・`get_board_schema`・`render_board`・`publish_board` を順に呼ばせる。`boardPath` の受け渡し、`dist/` の前提、prompt への言及はなくす。
-- CLI の `publish` / `comment` は、CI から配る場面（ADR-0022 の Private 向け）のために残す。
+- **Add `publish_board(pr, repo?, language?)` to the MCP server.**
+  - It looks up the saved board for the PR's current head SHA, verifies it with `verifyPublishableBoard`, re-renders the HTML, places it on Pages with `pushToGitHubPages`, creates or overwrites the sticky comment with `upsertStickyComment`, and returns the URL. It shares its implementation in `src/core/publish/` with the CLI.
+  - If there is no saved board, it writes nothing and tells the caller to call `render_board` first.
+  - If the saved board belongs to a different PR or a different SHA, it writes nothing (ADR-0003: do not trust a local `board.json` either).
+  - If the push targets of `origin` in the clone used for publishing (all `pushurl` entries if any are set, otherwise `url`) do not point solely to the PR's repository, it writes nothing. This prevents placing the board on Pages for a fork or a different repository.
+  - Because this tool writes externally, it declares `readOnlyHint: false` and `openWorldHint: true`. It gets the user's approval through the client's permission check for running the tool.
+  - By default, it asks for approval every time it publishes. Users can choose to always approve it in their own settings (in Claude Code, by adding `mcp__pr-storyboard__publish_board` to `permissions.allow`). Do not allow it in settings committed to the repository.
+  - Only a server given a way to publish (a git clone and a target for posting comments) exposes this tool. The CLI's `mcp` command always provides one. The server resolves GitHub authentication the first time it publishes.
+- **The hook only tells the agent to "make and publish the board with the `pr-storyboard` MCP tools".** It has the agent call `get_pr_facts`, `get_board_schema`, `render_board`, and `publish_board` in order. It removes passing `boardPath`, the assumption that `dist/` is already built, and any reference to the prompt.
+- Keep the CLI's `publish` / `comment` commands for delivery from CI (for private repositories in ADR-0022).
 
-## 結果
+## Consequences
 
-- 公開の手順は MCP サーバの中にまとまり、エージェントはパスやビルド成果物を気にしなくてよい。
-- 公開の権限確認は、CLI の実行（Bash）ではなく MCP ツールの実行として利用者に出る。
-- 手順の正本は、`.claude/hooks/storyboard-on-pr-create.mjs`・`src/mcp/server.ts`・`src/core/publish/` である。
+- The publishing steps live inside the MCP server, so the agent does not have to deal with paths or build artifacts.
+- The permission check for publishing appears to the user as running an MCP tool instead of running the CLI (Bash).
+- `.claude/hooks/storyboard-on-pr-create.mjs`, `src/mcp/server.ts`, and `src/core/publish/` are the source of truth for the steps.

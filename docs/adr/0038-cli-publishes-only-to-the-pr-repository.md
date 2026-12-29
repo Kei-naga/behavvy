@@ -1,21 +1,21 @@
-# ADR-0038: CLI の `publish --push` も、PR のリポジトリにだけ push する
+# ADR-0038: The CLI's `publish --push` also pushes only to the PR's repository
 
-- ステータス: Accepted
-- 日付: 2026-12-26
-- ADR-0024 の `publish_board` の push 先の確認を、CLI にも広げる
+- Status: Accepted
+- Date: 2026-12-26
+- Extends the push target check for `publish_board` in ADR-0024 to the CLI
 
-## 文脈
+## Context
 
-`publish_board` は、`origin` の push 先が PR のリポジトリだけでなければ何も書き込まない（ADR-0024）。CLI の `publish --target github-pages --push` にはこの確認がなく、別のリポジトリの clone で動かすと、その `gh-pages` にボードを push していた。公開範囲の確認（ADR-0030）は PR のリポジトリに対して行うので、これを止められない。
+`publish_board` writes nothing if the push targets of `origin` do not point solely to the PR's repository (ADR-0024). The CLI's `publish --target github-pages --push` lacked this check, so running it in a clone of another repository pushed the board to that repository's `gh-pages`. The visibility check (ADR-0030) runs against the PR's repository, so it cannot stop this.
 
-## 決定
+## Decision
 
-- **CLI の `--push` は、`--remote` で選んだ remote（既定は `origin`）の push 先が PR のリポジトリだけでなければ、何も書き込まずに終了コード 1 で止まる。** 判定は MCP と共有する。
-- **別のリポジトリへの `--push` は認めない。** `publish.allow_private_pages` を設定していても同じとする。
-- **採らなかった案**
-  - オプションや設定で、別のリポジトリへの push を許可する案。必要とする利用者がまだいない。公開範囲の確認も、置き先のリポジトリに対して行うように変える必要がある。
+- **The CLI's `--push` writes nothing and exits with code 1 if the push targets of the remote chosen with `--remote` (default: `origin`) do not point solely to the PR's repository.** It uses the same check as MCP.
+- **Do not allow `--push` to another repository.** This applies even if `publish.allow_private_pages` is set.
+- **Alternatives not taken**
+  - Allowing pushes to another repository through an option or configuration. No user needs this yet. The visibility check would also have to change to run against the destination repository.
 
-## 結果
+## Consequences
 
-- 別のリポジトリにボードを置きたいときは、`--site-dir` で手元のチェックアウトに並べ、利用者が自分で push する。
-- remote の URL は、GitHub の通常の HTTPS か SSH の形で書かれている必要がある。トークンを埋め込んだ URL や、SSH のホストの別名は、PR のリポジトリを指していても拒否する。
+- When a user wants to put a board in another repository, they place it in a local checkout with `--site-dir` and push it themselves.
+- The remote URL must use GitHub's standard HTTPS or SSH form. URLs with embedded tokens and SSH host aliases are rejected even if they point to the PR's repository.

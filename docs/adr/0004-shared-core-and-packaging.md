@@ -1,43 +1,43 @@
-# ADR-0004: 決定的処理を Core に集約し、各入口で共有する
+# ADR-0004: Centralize deterministic processing in Core and share it across entry points
 
-- ステータス: Accepted
-- 日付: 2026-12-14
+- Status: Accepted
+- Date: 2026-12-14
 
-## 文脈
+## Context
 
-ボードを作る入口は 3 つある。
+There are 3 entry points for creating a board:
 
-- 自動生成（GitHub Actions）
-- 手動生成（MCP）
-- チームサーバ
+- Automatic generation (GitHub Actions)
+- Manual generation (MCP)
+- Team server
 
-入口ごとに解析・検証・描画を実装すると、結果がずれる。
+If each entry point implements analysis, verification, and rendering separately, the results drift.
 
-## 決定
+## Decision
 
-- **決定的処理・スキーマ・描画を Core（ライブラリ＋CLI）に集約する。** MCP サーバ・GitHub Action・チームサーバは Core を共有する。
-- **パイプライン**:
-  1. collect: PR を取得する
-  2. analyze: 決定的解析で facts を作る
-  3. narrative: 外部の AI が書く
-  4. validate: narrative を検証する
-  5. render: board を作る
-  6. publish: 公開する
-- **単一パッケージで始める。**
-  - `core` / `cli` / `mcp` / `server` のモジュール境界は保つ。
-  - 配布を分ける必要が出た段階で、モノレポに切り出す。
-- **スキーマの正本は Zod とする**（facts / narrative / board）。
-  - 実行時検証・型・JSON Schema を Zod から生成する。
-  - 保存データには `schemaVersion` を持たせる。
-- **SCM は当面 GitHub だけとする。** 外部サービスはポート（インタフェース）越しに使い、アダプタを差し替えられるようにする。
-- **技術スタック**: TypeScript / Node.js、npm、Biome。チームサーバは Hono で作り、UI フレームワークは使わない。
-- **配布形態**: OSS として、次の 4 つで配布する。
-  - npm パッケージ
+- **Centralize deterministic processing, schemas, and rendering in Core (a library and CLI).** The MCP server, GitHub Action, and team server share Core.
+- **Pipeline**:
+  1. collect: fetch the PR
+  2. analyze: create facts with deterministic analysis
+  3. narrative: an external AI writes it
+  4. validate: verify the narrative
+  5. render: create the board
+  6. publish: publish the board
+- **Start with a single package.**
+  - Keep module boundaries between `core`, `cli`, `mcp`, and `server`.
+  - Split it into a monorepo when separate distribution becomes necessary.
+- **Use Zod as the source of truth for schemas** (facts, narrative, and board).
+  - Generate runtime checks, types, and JSON Schema from Zod.
+  - Include `schemaVersion` in stored data.
+- **Support only GitHub as the SCM for now.** Access external services through ports (interfaces) so you can swap adapters.
+- **Tech stack**: TypeScript / Node.js, npm, and Biome. Build the team server with Hono without a UI framework.
+- **Distribution**: Distribute as OSS in the following 4 forms:
+  - npm package
   - GitHub Action
-  - チームサーバの Docker イメージ
-  - Claude Code プラグイン
+  - Docker image for the team server
+  - Claude Code plugin
 
-## 結果
+## Consequences
 
-- 入口が違っても、同じ PR・同じ SHA なら同じ facts と検証結果になる。
-- 依存パッケージとバージョンの正本は `package.json`、モジュール構成の正本は `src/` である。
+- The same PR and SHA produce the same facts and verification results regardless of the entry point.
+- `package.json` is the source of truth for dependencies and versions, and `src/` is the source of truth for module structure.

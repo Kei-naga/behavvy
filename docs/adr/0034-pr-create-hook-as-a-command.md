@@ -1,28 +1,28 @@
-# ADR-0034: PR 作成時のフックを `behavvy hook pr-create` にする
+# ADR-0034: Make the PR creation hook `behavvy hook pr-create`
 
-- ステータス: Accepted
-- 日付: 2026-12-25
-- ADR-0023 と ADR-0024 が「手順の正本」とした `.claude/hooks/storyboard-on-pr-create.mjs` と `scripts/storyboard-mcp.mjs` の場所を置き換える。フックが促す内容と、何も出さない条件は変えない
+- Status: Accepted
+- Date: 2026-12-25
+- Replaces the locations of `.claude/hooks/storyboard-on-pr-create.mjs` and `scripts/storyboard-mcp.mjs`, which ADR-0023 and ADR-0024 designated as "the source of truth for the steps". Does not change what the hook prompts or the conditions under which it outputs nothing
 
-## 文脈
+## Context
 
-ADR-0028 は、フックの中身をパッケージのコマンドとして配り、このリポジトリも同じコマンドを使うと決めた。コマンドに移すにあたり、次の点を決める必要があった（#138）。
+ADR-0028 decided to distribute the hook logic as a command in the package and to use the same command in this repository. Moving it to a command required deciding the following points (#138).
 
-- フックはシェルのコマンドごとに呼ばれる。Windows で測ると、`npx` での起動は、何もしない場合でも約 1 秒かかる。
-- 今のフックは、コマンドの文字列のどこかに `gh pr create` があれば反応する。Issue の本文に書いただけでもボードを促した。
-- MCP サーバは起動したディレクトリにボードを保存する。エージェントが途中で worktree に移ると、フックが見る場所とずれ、あるボードを「ない」と判定した。
+- The hook is called on every shell command. Measured on Windows, starting it with `npx` takes about 1 second even when it does nothing.
+- The current hook triggers whenever `gh pr create` appears anywhere in the command string. It prompted for a board even when `gh pr create` was only written in an issue body.
+- The MCP server saves the board in the directory where it started. When an agent moved into a worktree along the way, that location differed from where the hook looked, so the hook judged an existing board as "missing".
 
-## 決定
+## Decision
 
-- **起動は、Claude Code のフックの `if` で `gh pr create` のときに絞る。** `if` にはツールを 1 つしか書けないので、Bash 用と PowerShell 用の 2 つを書く。
-- **コマンドの側でも、`gh pr create` を実行したかを判定する。** `if` は、読み取れないコマンドや `$()` を含むコマンドでは絞らずに起動するからである。引用符・コメント・ヒアドキュメントの中の文字は数えない。シェルの構文解析はしない。間違えても、促しが 1 回増えるか減るだけだからである。
-- **ボードは、セッションの作業ディレクトリ、セッションを始めたディレクトリ、同じリポジトリのすべての worktree から探す。** ボードは PR の番号と head の SHA で特定するので、別の PR のものと取り違えない。
-- **クライアントごとの入出力と、PR を調べて指示を作る処理を分ける。** 前者は `src/cli/hooks/claude-code.ts`、後者は `src/cli/hooks/pr-create.ts` に置く。
-- **このリポジトリでは、フックも起動のたびに作業中のチェックアウトからビルドする。** `scripts/behavvy.mjs` が、ビルドしてから渡された引数で CLI を実行し、MCP サーバの起動にも使う。
-- **採らなかった案**
-  - ビルド済みの `dist/` を直接呼ぶ案。速いが、`dist/` がないか古いと、フックが失敗するか古い動作をする。
+- **Restrict hook startup to `gh pr create` using Claude Code's hook `if`.** Because `if` can name only one tool, we write two entries: one for Bash and one for PowerShell.
+- **Also judge in the hook command itself whether `gh pr create` ran.** `if` does not filter commands it cannot read or commands that contain `$()`, so it still starts the hook for them. The command does not count text inside quotes, comments, or heredocs. It does not parse shell syntax, because even a mistake only causes one extra prompt or one fewer prompt.
+- **Search for the board in the session's working directory, the directory where the session started, and every worktree of the same repository.** Because a board is identified by its PR number and head SHA, the hook does not confuse it with one from another PR.
+- **Separate per-client input and output from the logic that inspects the PR and builds the instructions.** We place the former in `src/cli/hooks/claude-code.ts` and the latter in `src/cli/hooks/pr-create.ts`.
+- **In this repository, the hook also builds from the working checkout on every startup.** `scripts/behavvy.mjs` builds the project and then runs the CLI with the arguments passed to it, and we also use it to start the MCP server.
+- **Alternatives not taken**
+  - Calling the built `dist/` directly. It is faster, but if `dist/` is missing or out of date, the hook fails or runs with outdated behavior.
 
-## 結果
+## Consequences
 
-- `if` に対応していない古い Claude Code では、シェルのコマンドごとに起動する。結果は同じだが遅い。
-- `mcp --out` でボードの保存先を変えると、フックはそのボードを見つけられず、もう一度促す。
+- On older versions of Claude Code that do not support `if`, the hook starts on every shell command. The result is the same, but it is slower.
+- If you change where the board is saved with `mcp --out`, the hook cannot find that board and prompts again.

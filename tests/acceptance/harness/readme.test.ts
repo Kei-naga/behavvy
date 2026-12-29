@@ -42,7 +42,7 @@ const languageNames = (fullySupported: boolean): string[] =>
     .map((language) => language.name)
     .sort();
 
-describe.each(["README.md", "README.ja.md"])("%s", (file) => {
+describe.each(["README.md", "docs/ja/README.md"])("%s", (file) => {
   const readme = readFileSync(file, "utf8");
 
   it("shows one valid configuration that names every setting", () => {
@@ -69,7 +69,7 @@ describe.each(["README.md", "README.ja.md"])("%s", (file) => {
 });
 
 it("gives the same settings to copy in both languages", () => {
-  const [en, ja] = ["README.md", "README.ja.md"].map((file) => {
+  const [en, ja] = ["README.md", "docs/ja/README.md"].map((file) => {
     const readme = readFileSync(file, "utf8");
     return {
       json: codeBlocks(readme, "json").map((block): unknown => JSON.parse(block)),

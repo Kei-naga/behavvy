@@ -1,50 +1,50 @@
-# ADR-0028: 最初のリリースは、手元で動く MCP サーバを npm で配る
+# ADR-0028: Distribute a local MCP server on npm for the first release
 
-- ステータス: Accepted
-- 日付: 2026-12-22
-- ADR-0004 の「配布形態」と ADR-0008 の「Claude Code プラグイン」のうち、最初のリリースで何を配るかを決める
+- Status: Accepted
+- Date: 2026-12-22
+- Decides what to ship in the first release from "Distribution" in ADR-0004 and "Claude Code plugin" in ADR-0008
 
-## 文脈
+## Context
 
-このリポジトリでは、PR を作ったエージェントが MCP サーバでボードを書き、GitHub Pages に公開し、PR のコメントからリンクするところまでが動いている（ADR-0023・ADR-0024）。ただし、サーバはチェックアウトからビルドし、きっかけのフックはこのリポジトリの `.claude/` に置いているので、ほかのリポジトリでは使えない。
+In this repository, the flow already works: the agent that created the PR writes the board with the MCP server, publishes it to GitHub Pages, and links to it from a PR comment (ADR-0023, ADR-0024). However, it cannot be used in other repositories because the server is built from the checkout and the trigger hook lives in this repository's `.claude/`.
 
-ADR-0004 は、npm パッケージ・GitHub Action・チームサーバの Docker イメージ・Claude Code プラグインの 4 つで配布すると決めた。最初にどれを出すか、エージェントの入口を何にするか、利用者にどこまで設定してもらうかは決めていなかった。
+ADR-0004 decided to distribute the product in 4 forms: an npm package, a GitHub Action, a Docker image for the team server, and a Claude Code plugin. It had not decided which one to release first, what the agent's entry point should be, or how much setup to ask of users.
 
-利用者はエンジニアである。何が動くかをリポジトリの中で読めて、レビューでき、消せば止まることを重んじる。
+Users are engineers. They value being able to read in the repository what runs, review it, and stop it by deleting it.
 
-## 決定
+## Decision
 
-- **最初のリリースには、このリポジトリで日々使えているものを入れる。**
-  - 公開リポジトリで、Claude Code からボードを作り、GitHub Pages と PR のコメントに公開するところまでとする。
-  - PR を作ったときに自動で作り始めるきっかけ（ADR-0023 のフック）も含める。
-  - CI での自動生成（ADR-0006）とチームサーバ（ADR-0007）は含めない。まだ運用しておらず、価値の検証も終わっていないからである（ADR-0018）。
-  - 動作を約束するクライアントは Claude Code だけとする。ほかの MCP クライアントは妨げないが、未検証と明記する。
-  - Claude Code だけなのは最初のリリースで約束する範囲であり、製品の前提ではない。特定の AI に依存しない原則（`docs/CONCEPT.md` §5.7）は変えず、対応するクライアントは後から広げる。そのため、Core と MCP サーバには Claude Code だけで動く処理を入れない。クライアントごとに違うのは、フックの入出力だけにする。
-- **エージェントの入口は MCP だけにする。** CLI は、人・CI・フックが使う入口と、MCP サーバの起動に使う。
-- **配るものは npm パッケージ 1 つにし、`npx` で起動する。** 利用者は `.mcp.json` にバージョンを固定して書く。チームが同じ版を使い、更新を PR でレビューできる。
-- **自動化は任意とし、フックの設定は利用者が自分のリポジトリに書く。**
-  - フックの中身はパッケージのコマンドとして配り、利用者が書くのはそれを呼ぶ設定だけにする。中身の更新はパッケージの更新で届く。
-  - このリポジトリのフックも同じコマンドに切り替え、配るものをそのまま使う。
-- **設定は、使う範囲に応じて足していく。**
+- **Include in the first release what we use daily in this repository.**
+  - Cover creating a board from Claude Code and publishing it to GitHub Pages and a PR comment in a public repository.
+  - Also include the trigger that automatically starts creating a board when a PR is created (the hook from ADR-0023).
+  - Do not include automatic generation in CI (ADR-0006) or the team server (ADR-0007). We are not running them yet, and value validation is not finished (ADR-0018).
+  - Claude Code is the only client we commit to supporting. We do not block other MCP clients, but we state clearly that they are untested.
+  - Limiting this to Claude Code is the scope of our commitment for the first release, not an assumption of the product. We keep the principle of staying independent of any specific AI (`docs/CONCEPT.md` §5.7) and will expand the supported clients later. For that reason, do not put code that works only with Claude Code into Core or the MCP server. The only thing that differs per client is the hook's input and output.
+- **Make MCP the only entry point for agents.** Use the CLI as the entry point for people, CI, and hooks, and for starting the MCP server.
+- **Distribute a single npm package and run it with `npx`.** Users pin the version in `.mcp.json`. This lets teams use the same version and review updates in PRs.
+- **Make automation optional, and have users write the hook configuration in their own repository.**
+  - Distribute the hook logic as a command in the package, so users write only the configuration that calls it. Updates to the logic arrive through package updates.
+  - Switch this repository's hook to the same command so it uses what we distribute as is.
+- **Users add configuration as they use more of the product.**
 
-  | 使い方 | 必要な設定 |
+  | Usage | Required setup |
   | --- | --- |
-  | 手元で見る | MCP サーバの登録 |
-  | PR に公開する | 上に加えて、GitHub Pages の有効化 |
-  | PR の作成時に自動で作る | 上に加えて、フックの設定 |
+  | View locally | Register the MCP server |
+  | Publish to a PR | All of the above, plus enable GitHub Pages |
+  | Create automatically when a PR is created | All of the above, plus configure the hook |
 
-  `.pr-storyboard.yml` は、既定を変えたいときだけ置く任意のファイルのままとする。
-- **Private リポジトリからの GitHub Pages への公開は、既定で拒否する。** Private リポジトリの Pages も、誰でも見られる場合がある。HTML と並べて置く `board.json` には、ファイル名と変更の説明が入る。ADR-0022 が利用者の判断に任せた点は、利用者が明示して許可する形に改める。
-- **ボードの正本の置き場所は変えない。** 手元の `.storyboard/` と、公開先のブランチにある `board.json` とし、最初のリリースでは一覧や検索のための保存先を持たない。
-- **採らなかった案**
-  - Docker で配る案。サーバは、手元のリポジトリ・`gh` の認証・git の push の認証を使い、作った HTML のパスを返す。コンテナではそのすべてに受け渡しの設定が要り、隔離の利点も薄れる。Docker イメージは、常駐して共有するチームサーバのために残す。
-  - CLI と skill で配る案。MCP サーバの登録が要らず、長い差分も読ませやすい。しかし、書き方の指示の管理と動作の確認が 2 系統になる。CI での自動生成はエージェントにシェルを許さない（ADR-0006）ので、MCP はどのみち要る。要望が出たら見直す。
-  - Claude Code プラグインで配る案。MCP サーバとフックをまとめて入れられるが、使わないリポジトリでも PR のたびに動く。設定ファイルの有無で切り替えると、独自の作法を覚えてもらうことになる。導入を短くしたい要望が出たら見直す。
-  - MCP サーバだけを配り、フックのスクリプトは利用者に書いてもらう案。中身の更新が届かない。
+  `.pr-storyboard.yml` remains an optional file that you add only when you want to change the defaults.
+- **Reject publishing from a private repository to GitHub Pages by default.** Pages for a private repository can still be viewable by anyone. The `board.json` placed alongside the HTML contains file names and descriptions of the changes. We revise the point that ADR-0022 left to the user's judgment so that the user must explicitly allow it.
+- **Keep where the source of truth for boards lives unchanged.** Store them in `.storyboard/` locally and as `board.json` on the branch they are published to, with no storage for listing or search in the first release.
+- **Alternatives not taken**
+  - Distributing with Docker. The server uses the local repository, `gh` authentication, and git push credentials, and returns the path to the generated HTML file. In a container, all of those require pass-through setup, which also weakens the benefit of isolation. We keep the Docker image for the long-running, shared team server.
+  - Distributing as a CLI and a skill. That avoids registering an MCP server and makes it easier to feed long diffs to the agent. However, it splits managing the writing instructions and verifying behavior across 2 paths. Automatic generation in CI does not allow the agent to use a shell (ADR-0006), so MCP is needed either way. We will revisit this if there is demand.
+  - Distributing as a Claude Code plugin. It can install the MCP server and the hook together, but it runs on every PR even in repositories that do not use it. Toggling it based on whether a configuration file exists would force users to learn a custom convention. We will revisit this if there is demand for shorter setup.
+  - Distributing only the MCP server and having users write the hook script. Updates to the logic would not reach users.
 
-## 結果
+## Consequences
 
-- 利用者は、AI の API キー・CI の設定・サーバを用意せずに始められる。Node.js と GitHub の認証は要る。
-- 自動で作られるのは、フックを設定したリポジトリで、エージェントが `gh pr create` で作った PR だけである。人が作った PR には付かず、その後の push でも作り直さない（ADR-0023）。`docs/CONCEPT.md` §3.5 は、最初のリリースでは一部しか満たさない。
-- パッケージ名とコマンド名は利用者の設定に書かれるので、公開した後の改名は互換性を壊す。
-- `npx` での起動、フックのコマンド、Private リポジトリの拒否はまだ実装していない。残作業は GitHub Issues で追う。
+- Users can get started without an AI API key, CI setup, or a server. They do need Node.js and GitHub authentication.
+- Boards are created automatically only in repositories that configure the hook, and only for PRs that an agent creates with `gh pr create`. They are not attached to PRs created by a person, and they are not regenerated on later pushes (ADR-0023). The first release meets `docs/CONCEPT.md` §3.5 only in part.
+- Because the package name and command name go into users' configuration, renaming them after publishing breaks compatibility.
+- Running with `npx`, the hook command, and rejecting private repositories are not implemented yet. We track the remaining work in GitHub Issues.
