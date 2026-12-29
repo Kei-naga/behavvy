@@ -1,34 +1,34 @@
-# ADR-0042: 解析の設定は、変更の base にあるものを使う
+# ADR-0042: Use analysis settings from the base of the change
 
-- ステータス: Accepted
-- 日付: 2026-12-26
-- ADR-0005 の `.gitattributes` の読み方を更新する
+- Status: Accepted
+- Date: 2026-12-26
+- Updates how ADR-0005 reads `.gitattributes`.
 
-## 文脈
+## Context
 
-解析は、手元の作業ディレクトリにある `.behavvy.yml` と `.gitattributes` を使っていた。困ることが 3 つあった。
+Analysis used `.behavvy.yml` and `.gitattributes` from the local working directory. This caused three problems.
 
-- 手元が PR のブランチなら、PR が自分で足した除外設定が、その PR のボードに効く。隠したい変更を、同じ PR の中で隠せた。
-- 別のリポジトリの PR を調べると、無関係な設定が当たる。
-- 同じ PR でも、手元の状態によって結果が変わる。
+- If the local checkout was on the PR branch, exclusion settings added by the PR itself took effect on that PR's board. An author could hide changes they wanted to conceal within the same PR.
+- Inspecting a PR in another repository applied unrelated settings.
+- Even for the same PR, results changed depending on the local state.
 
-設定に誤りがあるときのエラーは、検証ライブラリの JSON をそのまま出していて、どのファイルのどこを直せばよいか読み取れなかった。
+Errors for invalid settings printed the validation library's raw JSON, so you could not tell which file or where to fix.
 
-## 決定
+## Decision
 
-- **解析の設定（`noise`・`risk`・`limits` と `.gitattributes`）は、変更の base のコミットから読む。** すでにレビューを通った設定だけが効く。
-- **変更を取得するときに一緒に読み、取得したデータに本文を入れて運ぶ。** MCP でも CLI でも同じ設定になり、解析はネットワークにつながない。
-- **手元のファイルから読むのは `language` と `publish` だけにする。** 言語は読む人の好みで、公開の許可は手元で公開する人が決める（ADR-0030）。
-- **`--config` と `--gitattributes` を付けたときは、そのファイルを base の設定より優先する。**
-- **base の設定が不正なら、既定値で続けずに止める。** 既定値で続けると、`auth_paths` などで出るはずのリスクが黙って消える。設定を直す PR のボードは、`--config` を付ければ作れる。設定を取得できなかったとき（ファイルがない場合を除く）も止める。
-- **設定を変える PR では、そのことをリスクとして出す。** 対象は、ルートの `.behavvy.yml` と、`linguist-` の行を変えたルートの `.gitattributes` にする。
-- **設定のエラーは「ファイル名: キー: 期待する値」の 1 行で伝える。** MCP では設定の中身を含む部分を `<untrusted_pr_data>` に入れる。
-- **採らなかった案**
-  - head の設定を使い、変更があれば警告する案。警告を見落とすと、隠された変更に気づけない。
-  - 設定を読む操作を `ScmClient` に足す案。CLI の `analyze` は保存済みのデータだけで動くので、結局データに入れる必要がある。
+- **Read analysis settings (`noise`, `risk`, `limits`, and `.gitattributes`) from the base commit of the change.** Only settings that have already passed review take effect.
+- **Read them when fetching the change, and carry their contents in the fetched data.** Both MCP and the CLI use the same settings, and analysis does not connect to the network.
+- **Read only `language` and `publish` from local files.** Language is the reader's preference, and the person publishing locally decides permission to publish (ADR-0030).
+- **When you pass `--config` or `--gitattributes`, that file takes precedence over the base settings.**
+- **If the base settings are invalid, stop instead of continuing with defaults.** Continuing with defaults silently drops risks that `auth_paths` and other settings should raise. You can make a board for a PR that fixes the settings by passing `--config`. Also stop if fetching the settings fails (except when the file does not exist).
+- **When a PR changes the settings, report that as a risk.** This covers the root `.behavvy.yml`, and the root `.gitattributes` when the PR changes `linguist-` lines.
+- **Report configuration errors on one line as "file name: key: expected value".** In MCP, put the part that contains the contents of the settings inside `<untrusted_pr_data>`.
+- **Alternatives not taken**
+  - Using the settings from head and warning if they changed. If you overlook the warning, you will not notice hidden changes.
+  - Adding a settings-read operation to `ScmClient`. The CLI's `analyze` runs only on saved data, so the settings still need to go into the data.
 
-## 結果
+## Consequences
 
-- `.behavvy.yml` を初めて足す PR では、その設定はまだ効かない。マージ後の PR から効く。
-- 以前の版で保存した `pr.json` には設定が入っていないので、`analyze` は既定値で動く。
-- 取得のたびに、GitHub への要求が 2 件増える。
+- On a PR that adds `.behavvy.yml` for the first time, its settings do not take effect yet. They take effect starting with PRs after it is merged.
+- Because `pr.json` files saved by earlier versions do not contain settings, `analyze` runs with defaults.
+- Each fetch makes 2 additional requests to GitHub.

@@ -1,38 +1,38 @@
-# ADR-0045: 対象外とテストのファイルは、利用者の glob のリストで決める
+# ADR-0045: Let users decide excluded and test files with glob lists
 
-- ステータス: Accepted
-- 日付: 2026-12-26
-- ADR-0042 の「解析の設定」のうち、`noise` を `ignore` と `tests` に置き換える
+- Status: Accepted
+- Date: 2026-12-26
+- Replaces `noise` with `ignore` and `tests` in ADR-0042's "analysis settings".
 
-## 文脈
+## Context
 
-どのファイルを分析から外すか、何をテストとみなすかは、ほとんどツールがパスから決めていた。利用者にできるのは、`noise.extra` で外すファイルを足すことだけだった。困ることが 4 つあった。
+The tool decided most excluded files and test files from their paths. Users could only add files to exclude using `noise.extra`. This caused four problems.
 
-- 手書きのコードが `generated/`・`vendor/`・`dist/` にあると、必ず外れ、戻せない。
-- `qa/` をテストにすることも、本番コードの `e2e/` をテストから外すこともできない（#40）。
-- `noise.extra` で外したファイルからも、認証や依存などのシグナルが出る。
-- 外したつもりのファイルも、変更していなければ読み、リポジトリ全体を読むときの上限の枠を使う。
+- Hand-written code in `generated/`, `vendor/`, or `dist/` was always excluded, with no way to bring it back.
+- You could neither treat `qa/` as tests nor exclude production code in `e2e/` from tests (#40).
+- Files excluded with `noise.extra` still raised signals for authentication, dependencies, and so on.
+- When unchanged, the tool still read files you meant to exclude, taking up part of the limit for reading the whole repository.
 
-## 決定
+## Decision
 
-- **`.behavvy.yml` に、`ignore`（分析しない）と `tests`（テストとして扱う）の 2 つの glob のリストを置く。** 組み込みの規則の後ろに利用者のリストが続き、最後に当たった行で決まる。`!` で始まる行は、それより前の規則を取り消す。
-- **ディレクトリ名からの推測を組み込みから外す。** `**/generated/**`・`**/vendor/**`・`**/dist/**`（対象外）と `**/e2e/**`（テスト）の 4 つで、手書きの本番コードを置くリポジトリもある。README に、同じ扱いになる YAML を載せる。
-- **ほかの組み込みの規則は残す。** ロックファイルや言語のテスト名のように、名前だけで役割が決まるものである。`!` で取り消せる。
-- **`ignore` のファイルは本当に無視する。** シグナルを出さず、変更していなければ読まない。`risk.auth_paths` に当たっても同じ。組み込みの規則と `.gitattributes` で外したファイルは、読む順番などから外すだけで、シグナルは出す。利用者が選んだものではないので、黙って見落とさないようにする。
-- **`ignore` のファイルでも、シークレットと Behavvy の設定変更のシグナルは出す。** 見落としたときの害が大きい。
-- **移動したファイルは、移動元と移動先の両方が `ignore` に当たるときだけ無視する。** 片方だけで無視すると、認証のコードを `examples/` へ移した PR で、本番から消えたことが分からない。
-- **外したファイルは、当たった規則とその出どころ（組み込み・`.gitattributes`・`.behavvy.yml`）とともにボードに残す。** 何を書けば変えられるかが分かる。
-- **`noise.extra` は廃止し、互換の処理は作らない。** v0.1.0 の前である。
-- **採らなかった案**
-  - glob ごとに `code`・`test`・`docs`・`generated`・`ignore` を選ぶ対応表。覚える扱いが 5 つに増えるが、求められているのは「見なくてよい」と「テストである」の 2 つだけ。
-  - 組み込みの規則をすべて残し、`!` で取り消してもらう案。推測が外れたリポジトリほど、`!` を多く書くことになる。
-  - 組み込みの規則をすべて YAML に移す案。ロックファイルや言語のテスト名まで、どのリポジトリにも書かせることになり、設定なしで使えなくなる。
-  - 初めて使うときに設定を自動で生成する案。生成した設定は組み込みの規則を直しても古いまま残る。README から写せば足りる。
-  - `.gitattributes` の `-linguist-generated` で組み込みの規則を取り消す案。同じことをする方法が 2 つになる。
+- **Put two glob lists in `.behavvy.yml`: `ignore` (do not analyze) and `tests` (treat as tests).** The user's list comes after the built-in rules, and the last line that matches decides. A line that starts with `!` cancels earlier rules.
+- **Remove guesses based on directory names from the built-in rules.** These are four patterns: `**/generated/**`, `**/vendor/**`, and `**/dist/**` (excluded), and `**/e2e/**` (tests). Some repositories keep hand-written production code there. The README includes YAML that produces the same handling.
+- **Keep the other built-in rules.** These cover files whose role is clear from the name alone, such as lockfiles and language-specific test names. You can cancel them with `!`.
+- **Truly ignore files matched by `ignore`.** Do not raise signals for them, and do not read them when unchanged. This applies even if they match `risk.auth_paths`. Files excluded by built-in rules or `.gitattributes` are only left out of things like reading order, and still raise signals. Because the user did not choose those exclusions, this avoids silently missing those files.
+- **Even for files in `ignore`, still raise signals for secrets and changes to Behavvy settings.** Missing them causes serious harm.
+- **Ignore a moved file only when both its source and destination match `ignore`.** If matching just one side were enough, a PR that moved authentication code into `examples/` would hide that it disappeared from production.
+- **Keep excluded files on the board along with the matching rule and its source (built-in, `.gitattributes`, or `.behavvy.yml`).** This shows what to write to change it.
+- **Remove `noise.extra` with no compatibility handling.** This is before v0.1.0.
+- **Alternatives not taken**
+  - A map choosing `code`, `test`, `docs`, `generated`, or `ignore` for each glob. That brings the treatments to learn to five when users only need two: "skip this" and "this is a test".
+  - Keeping all built-in rules and having users cancel them with `!`. Repositories where the guesses are wrong would have to write more `!` lines.
+  - Moving all built-in rules into YAML. Every repository would have to list even lockfiles and language-specific test names, so Behavvy could no longer work without configuration.
+  - Automatically generating a config file on first use. Generated configuration stays outdated even when built-in rules are fixed. Copying from the README is enough.
+  - Canceling built-in rules with `-linguist-generated` in `.gitattributes`. That creates two ways to do the same thing.
 
-## 結果
+## Consequences
 
-- 設定のないリポジトリでも、上の 4 つのディレクトリの扱いが変わる。`vendor/` や `dist/` をコミットするリポジトリでは、変更が大きいと `limits.max_changed_lines` を超え、AI の文章が出ないことがある。`ignore` に足してマージすれば直る。
-- `tests` に入れても、文書とデータファイルはテストのコードにならない。
-- `tests` に入れたコードは、補助のファイルも検証の根拠として引用できるようになる。`!qa/helpers/**` のように外せる。
-- 引用符のない `- !src/**` は、YAML がタグと読んで空の文字列にする。設定のエラーで、引用符で囲むよう伝える。
+- Even repositories without configuration will see the handling of the four directories above change. In repositories that commit `vendor/` or `dist/`, a large change may exceed `limits.max_changed_lines` and omit the AI text. Adding them to `ignore` and merging fixes this.
+- Even if included in `tests`, documentation and data files do not become test code.
+- Within the code included in `tests`, helper files can also be cited as verification evidence. You can exclude them with lines such as `!qa/helpers/**`.
+- Without quotes, YAML parses `- !src/**` as a tag and turns it into an empty string. The configuration error tells you to wrap it in quotes.

@@ -1,36 +1,36 @@
-# ADR-0029: プロダクトの名称を Behavvy にする
+# ADR-0029: Name the product Behavvy
 
-- ステータス: Accepted
-- 日付: 2026-12-23
-- ADR-0028 の決定のうち、設定ファイル名 `.pr-storyboard.yml` と、手元のボードの置き場所 `.storyboard/` の名前を置き換える。置き場所の役割はそのまま残す
+- Status: Accepted
+- Date: 2026-12-23
+- Replaces the configuration file name `.pr-storyboard.yml` and the local board location `.storyboard/` from the decision in ADR-0028. The location keeps the same role.
 
-## 文脈
+## Context
 
-PR-Storyboard という名前は、このツールが確かめるもの（振る舞い）を表しておらず、対象を PR に限って見せる。パッケージ名・コマンド名・設定ファイル名は利用者のリポジトリに書かれるので、公開した後の改名は互換性を壊す（ADR-0028）。最初のリリースの前に決める必要があった（#57）。
+The name PR-Storyboard does not describe what this tool checks (behavior), and it makes the scope look limited to PRs. Because the package name, command name, and configuration file name go into users' repositories, renaming them after publishing breaks compatibility (ADR-0028). We needed to decide before the first release (#57).
 
-## 決定
+## Decision
 
-- **名称は Behavvy とする。** behavior と savvy（よく分かっている）を合わせた造語で、「振る舞いに詳しい」を意味する。
-- **利用者の目に触れる名前と、設定に書く名前をすべてそろえる。**
+- **Name the product Behavvy.** It is a coined word combining "behavior" and "savvy" (well-informed), meaning "knowledgeable about behavior".
+- **Align all user-facing names and configuration names.**
 
-  | 対象 | 名前 |
+  | Target | Name |
   | --- | --- |
-  | npm パッケージ・コマンド・MCP サーバ | `behavvy` |
-  | 設定ファイル | `.behavvy.yml` |
-  | 手元のボードの置き場所 | `.behavvy/` |
-  | MCP の prompt | `board` |
+  | npm package, command, and MCP server | `behavvy` |
+  | Configuration file | `.behavvy.yml` |
+  | Local board location | `.behavvy/` |
+  | MCP prompt | `board` |
 
-- **古い名前との互換は持たない。** まだ公開しておらず、利用者はこのリポジトリだけである。
-- **コードの中の `Storyboard` という識別子と、Accepted の ADR の本文は変えない。** どちらも利用者には見えない。
-- **採らなかった案**
-  - Upshot・Sowhat・Nowwhat。口語として分かりやすいが、npm で使われている。
-  - Netnet。短く口語的だが、ネットワークの道具に見える。
-  - Asisto。As-Is / To-Be に気づかれにくく、同じ名前の製品が多い。
-  - PR-Storyboard のまま公開する案。上の文脈のとおり、後から変えるほど代償が大きい。
+- **Keep no compatibility with the old names.** The product is not published yet, and this repository is the only user.
+- **Do not change the `Storyboard` identifier in the code or the body of Accepted ADRs.** Neither is visible to users.
+- **Alternatives not taken**
+  - Upshot, Sowhat, and Nowwhat. They are clear as colloquial words, but they are already taken on npm.
+  - Netnet. It is short and colloquial, but it looks like a networking tool.
+  - Asisto. It is hard for people to notice the As-Is / To-Be reference, and many products share the same name.
+  - Publishing under the name PR-Storyboard. As noted in Context above, the later we change it, the higher the cost.
 
-## 結果
+## Consequences
 
-- 改名の前に手元で作ったボード（`.storyboard/`）は読まれず、git の無視の対象からも外れる。不要なら消す。
-- PR のコメントの目印も変わる。改名の前にコメントを付けた PR でもう一度公開すると、コメントが 2 つになる。
-- GitHub のリポジトリ名も `behavvy` に変える。GitHub Pages の URL も変わるので、過去の PR のコメントにあるボードへのリンクは切れる。利用者がまだいない公開前なので、これを受け入れる。
-- npm での名前の確保は、最初の公開（#141）で行う。名前が空いていることは確かめたが、商標と npm の公開時の審査は確かめていない。
+- Boards created locally before the rename (`.storyboard/`) are no longer read and are no longer ignored by git. Delete them if you do not need them.
+- The marker in PR comments also changes. If you publish again on a PR that already had a comment before the rename, it ends up with 2 comments.
+- We will also rename the GitHub repository to `behavvy`. Because the GitHub Pages URL also changes, links to boards in past PR comments will break. We accept this because we have not published yet and have no users.
+- We will claim the name on npm when we first publish (#141). We confirmed that the name is available, but we have not checked trademarks or npm's review at publish time.

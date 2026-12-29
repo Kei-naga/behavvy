@@ -1,33 +1,33 @@
-# ADR-0012: AI 開発ハーネスは、お願いではなく仕組みで守らせる
+# ADR-0012: Enforce the AI development harness with mechanisms, not requests
 
-- ステータス: Accepted
-- 日付: 2026-12-14
+- Status: Accepted
+- Date: 2026-12-14
 
-## 文脈
+## Context
 
-エージェントは、文書に書かれた指示を長いセッションの中で忘れる。目先のゴールのためにテストや設定を緩めることもある。文書に書いた注意は「ほぼ毎回」しか守られない。フックやチェックで強制したことは、毎回守られる。
+Agents forget instructions written in documents during long sessions. They also sometimes loosen tests or configuration to reach an immediate goal. Agents follow reminders written in documents only "almost every time". They follow what hooks and checks enforce every time.
 
-## 決定
+## Decision
 
-- **入口は `AGENTS.md` に一本化する。**
-  - Claude Code は、`CLAUDE.md` から `@AGENTS.md` を取り込む。
-  - 書く内容は、ポインタ・コマンド・禁止事項に絞る（ADR-0001）。
-- **公式スキルはコピーしない。**
-  - `node_modules` 内の実体を指すポインタとして、`.agents/skills/` に置く。
-  - Claude Code 向けには、`.claude/skills/` からリンクする。
-- **フックで検証を自動化する。**
-  - ファイルを編集したら、そのファイルに lint と整形をかけ、結果をエージェントに返す。
-  - 作業を終えようとしたら、`npm run check` を実行する。失敗している間は終了させない。`stop_hook_active` で無限ループを防ぐ。
-- **権限で品質基準を守る。**
-  - 次の編集は、毎回人の確認を要する: `oracles/**`、ハーネスの設定、テストと lint の設定、CI のワークフロー。
-  - 検証コマンドは、確認なしで実行してよい。
-- **ミスはテストか仕組みで防ぐ。**
-  - エージェントのミスが起きたら、文書に注意書きを足さない。
-  - テスト・lint ルール・フックのどれかで、次から防げるようにする。
-  - チェックは、できるだけ速い層（編集直後 → コミット前 → CI）へ寄せる。
-- **人と AI の分担**: Law の承認と PR のマージは人が行う。
+- **Use `AGENTS.md` as the single entry point.**
+  - Claude Code imports `@AGENTS.md` from `CLAUDE.md`.
+  - Limit what you write there to pointers, commands, and prohibitions (ADR-0001).
+- **Do not copy official skills.**
+  - Keep pointers in `.agents/skills/` to the actual skills in `node_modules`.
+  - For Claude Code, link to those pointers from `.claude/skills/`.
+- **Automate verification with hooks.**
+  - After an agent edits a file, lint and format it and return the result to the agent.
+  - When the agent tries to finish, run `npm run check`. Do not let it finish while the check is failing. Use `stop_hook_active` to prevent infinite loops.
+- **Protect quality standards with permissions.**
+  - Require confirmation from a person every time before editing: `oracles/**`, harness configuration, test and lint configuration, and CI workflows.
+  - The agent may run verification commands without confirmation.
+- **Prevent mistakes with tests or mechanisms.**
+  - When an agent makes a mistake, do not add a reminder to a document.
+  - Use a test, lint rule, or hook to prevent it next time.
+  - Move checks to the fastest layer possible (right after editing → before commit → CI).
+- **Division of work between people and AI**: A person approves laws and merges PRs.
 
-## 結果
+## Consequences
 
-- フックと権限の正本は `.claude/settings.json` と `.claude/hooks/` である。
-- ハーネスの強化は Issues で追う。
+- The source of truth for hooks and permissions is `.claude/settings.json` and `.claude/hooks/`.
+- Track harness hardening in Issues.

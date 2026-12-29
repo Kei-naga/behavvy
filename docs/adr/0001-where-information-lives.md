@@ -1,40 +1,40 @@
-# ADR-0001: 情報の置き場所と ADR の運用
+# ADR-0001: Where information lives and how to maintain ADRs
 
-- ステータス: Accepted
-- 日付: 2026-12-14
+- Status: Accepted
+- Date: 2026-12-14
 
-## 文脈
+## Context
 
-AI エージェントは、リポジトリ内のテキストをすべて同じ重みの情報源として扱う。古いメモと最新の事実を区別しない。現在の構成や計画を説明する文書は、コードの変化に遅れて静かに腐る。そして腐った内容が真実として使われる。
+AI agents treat all text in the repository as sources of equal weight. They do not distinguish old notes from current facts. Documents that describe the current structure or plans fall behind code changes and quietly go stale. Then that stale content gets used as truth.
 
-## 決定
+## Decision
 
-- **現在の振る舞いの正本は、実行できるもの**とする。コード・型・スキーマ・オラクル／テスト・設定・CI がそれにあたる。これらを言葉で説明し直す文書は置かない。
-- リポジトリに置く文書は次に限る。
-  - `docs/CONCEPT.md`: 実現したいことと原則（変わりにくい意図）
-  - `docs/adr/`: 設計判断とその理由
-  - `AGENTS.md` / `CLAUDE.md`: エージェント向けのポインタ・コマンド・禁止事項
-  - `CONTRIBUTING.md`: 外部の貢献者向けの手引き
-- **未実装の機能・残作業・未決事項・スケジュール・評価結果は GitHub Issues に置く。** リポジトリ内に計画を書かない。
-- **ADR は Accepted にしたら本文を書き換えない。**
-  - 判断を変えるときは新しい ADR を書く。
-  - 古い ADR は、ステータス行だけを `Superseded by ADR-NNNN` に変える。
-  - ファイル名は `NNNN-kebab-case.md` の連番とする。
-- **内容をコピーせず、パスで参照する。** 参照先が消えたら壊れたポインタとして検出できる。コピーは静かに腐る。
-- `AGENTS.md` は、`@tanstack/oracles` のテンプレートブロックを除いて 50 行程度に収める。行を足す前に「この行がなければエージェントは間違えるか」を問う。
-- 書き分けの原則:
+- **The source of truth for current behavior is what can be executed.** That means code, types, schemas, oracles/tests, configuration, and CI. Do not keep documents that re-explain them in prose.
+- Limit documents in the repository to the following:
+  - `docs/CONCEPT.md`: What we want to achieve and our principles (intent that rarely changes)
+  - `docs/adr/`: Design decisions and their reasons
+  - `AGENTS.md` / `CLAUDE.md`: Pointers, commands, and prohibitions for agents
+  - `CONTRIBUTING.md`: A guide for external contributors
+- **Put unimplemented features, remaining work, open items, schedules, and evaluation results in GitHub Issues.** Do not write plans in the repository.
+- **Do not rewrite the body of an ADR after marking it Accepted.**
+  - When changing a decision, write a new ADR.
+  - On the old ADR, change only the Status line to `Superseded by ADR-NNNN`.
+  - Number file names sequentially as `NNNN-kebab-case.md`.
+- **Do not copy content. Reference it by path.** If the target disappears, you can detect it as a broken pointer. Copies quietly go stale.
+- Keep `AGENTS.md` to about 50 lines, excluding the `@tanstack/oracles` template block. Before adding a line, ask, "Would an agent make a mistake without this line?"
+- Principle for separating what goes where:
 
-  | 置き場所 | 書くこと |
+  | Location | What to write |
   |---|---|
-  | コード | How |
-  | テスト・オラクル | What |
-  | コミットログ | Why |
-  | コードコメント | Why not |
+  | Code | How |
+  | Tests and oracles | What |
+  | Commit log | Why |
+  | Code comments | Why not |
 
-## 結果
+## Consequences
 
-- `docs/DEVELOPMENT.md`・`docs/PROCESS.md`・`docs/HARNESS.md` を廃止した。
-  - 判断は ADR-0002〜0012 に移した。
-  - 未実装の作業と未決事項は Issues に移した。
-- オラクルの authority は、廃止した文書ではなく ADR を指す。
-- 文書を足したくなったときは、まずテスト・型・lint ルールで表せないかを考える。
+- We retired `docs/DEVELOPMENT.md`, `docs/PROCESS.md`, and `docs/HARNESS.md`.
+  - We moved the decisions to ADR-0002 through ADR-0012.
+  - We moved unimplemented work and open items to Issues.
+- Oracle authority points to ADRs instead of the retired documents.
+- When you want to add a document, first consider whether you can express it as a test, type, or lint rule.

@@ -1,28 +1,28 @@
-# ADR-0031: PR の oracle-gaps は結果が変わりうるときだけ回し、毎晩の失敗は Issue にする
+# ADR-0031: Run oracle-gaps on PRs only when the result can change, and report nightly failures as an issue
 
-- ステータス: Accepted
-- 日付: 2026-12-24
-- ADR-0010 の「オラクルか所有コードを変えたとき、そして CI と定期実行で回し」について、CI と定期実行の範囲と、失敗の扱いを決める
+- Status: Accepted
+- Date: 2026-12-24
+- This ADR decides the scope of CI and scheduled runs and how to handle failures for ADR-0010's "when you change oracles or owned code, in CI, and on a schedule".
 
-## 文脈
+## Context
 
-`oracle-gaps` は CI で 1 回 9〜15 分ほどかかる。PR では `src/**` のどこを変えても全件が回っていたが、オラクルが所有するのは `src/` の一部のファイルだけである。所有していないコードだけの変更でも、同じ変異をすべて試していた。
+`oracle-gaps` takes about 9 to 15 minutes per run in CI. On PRs, changing anything under `src/**` triggered a full run, even though oracles own only some files in `src/`. Even changes limited to unowned code still tried all the same mutations.
 
-毎晩の全件実行には、失敗を拾う仕組みがなかった。GitHub の標準の通知だけが頼りで、残作業としても残らない。
+The nightly full run had no mechanism to catch failures. We relied only on GitHub's default notifications, and failures did not remain as open work.
 
-## 決定
+## Decision
 
-- **PR では、オラクル・所有コード・gap チェックの設定のどれかが変わったときだけ、全件を回す。** 所有コードの一覧は、オラクルの `owns` 宣言から毎回読む。変更を判定できないときは、飛ばさずに失敗させる。
-- **毎晩、main で全件を回す。** PR の判定から漏れた gap は、ここで見つける。
-- **main での全件実行が失敗したら、Issue を 1 件作る。** すでに開いていればコメントを足し、次に成功したら閉じる。Issue には、実行の URL、対象のコミット、最後に成功した全件実行からの差分、残った gap を載せる。
-- **手元では、関わる所有コードだけを `--source` で回す。** 全件は CI に任せる。
-- **採らなかった案**
-  - 定期実行の回数を増やす案。main が変わらなければ同じ結果を繰り返すだけで、失敗に気づけない問題も残る。
-  - main へのマージごとに全件を回す案。毎晩の実行では遅いと分かったら、改めて考える。
-  - ワークフローの `paths` に所有コードを並べる案。`owns` と二重に管理することになり、足し忘れると黙って飛ばされる。
+- **On PRs, do a full run only when an oracle, owned code, or the gap check configuration changes.** Read the list of owned code from the oracles' `owns` declarations each time. If changes cannot be judged, fail instead of skipping.
+- **Do a full run on main every night.** This finds any gaps missed when judging PRs.
+- **If a full run on main fails, create one issue.** If one is already open, add a comment to it. Close the issue the next time a run succeeds. The issue includes the run URL, the target commit, the diff since the last successful full run, and the remaining gaps.
+- **Locally, run only the relevant owned code with `--source`.** Leave full runs to CI.
+- **Alternatives not taken**
+  - Increasing the frequency of scheduled runs. If main has not changed, it only repeats the same result, and the problem of missing failures remains.
+  - Doing a full run on every merge to main. We will revisit this if nightly runs prove too slow.
+  - Listing owned code in the workflow's `paths`. That would require maintaining the list in two places alongside `owns`, and forgetting to add a file would silently skip it.
 
-## 結果
+## Consequences
 
-- 所有していないコードの変更が、それを使う所有コードに gap を生むことがある。その場合、気づくのは次の晩になる。約束を破る変更そのものは、毎回の `npm run check` のオラクルが止める。
-- すべての PR で `oracle-gaps` のジョブが起動するが、対象がなければ判定だけで終わる。
-- Issue を書く権限は、依存パッケージを入れない専用のジョブだけに渡す。
+- A change to unowned code can create a gap in owned code that uses it. In that case, we will not notice it until the next night. The oracles on every `npm run check` stop the promise-breaking change itself.
+- The `oracle-gaps` job starts on every PR, but if nothing is in scope, it ends after judging.
+- Only a dedicated job that installs no dependencies gets permission to write issues.

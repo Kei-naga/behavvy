@@ -1,96 +1,96 @@
-# ADR-0048: Private リポジトリのボードは、Actions Artifact に公開してリンクから直接開く
+# ADR-0048: Publish private repository boards as Actions Artifacts that open directly from a link
 
-- ステータス: Accepted
-- 日付: 2026-12-27
-- ADR-0022 の公開方式のロードマップと優先度、ADR-0018 のチームサーバの優先度、ADR-0023 の `actions-artifact` の使い方、ADR-0028 の最初のリリースの範囲を更新する。ADR-0030 の、Public と確かめられないリポジトリを Pages に公開しない判定は変えず、許可の書き方を `allow_private_pages` から `target: github-pages` に置き換える
+- Status: Accepted
+- Date: 2026-12-27
+- Updates "Publishing method roadmap and priorities" in ADR-0022, the priority of the team server in ADR-0018, how ADR-0023 uses `actions-artifact`, and the scope of the first release in ADR-0028. Keeps ADR-0030's judgment not to publish repositories that cannot be confirmed public to Pages, and replaces how permission is written from `allow_private_pages` to `target: github-pages`
 
-## 文脈
+## Context
 
-Private リポジトリのボードは、Pages への公開を既定で拒否するだけで（ADR-0030）、代わりの公開先がない。v0.1 を Private リポジトリでも使えるようにしたい。
+By default, Behavvy only rejects publishing boards for private repositories to Pages (ADR-0030), leaving no alternative publishing target. We want v0.1 to work in private repositories too.
 
-ADR-0022 は、Private 向けに「Artifact をダウンロードし、`open` CLI で開く」方式を考えていた。これは、見る人がリンクから 1 回で開けない。
+For private repositories, ADR-0022 had planned an approach where you download the Artifact and open it with the `open` CLI. With that approach, a viewer cannot open the board in one click from a link.
 
-その後、`actions/upload-artifact` v7 の `archive: false` で、1 つのファイルを zip にせずに上げられることが分かった。Private のテスト用リポジトリで公開済みのボードを上げ、次のことを確かめた。
+We later learned that `archive: false` in `actions/upload-artifact` v7 can upload a single file without zipping it. We uploaded a published board in a private test repository and confirmed the following:
 
-- PR に貼れる URL から、ブラウザでボードがそのまま表示される。応答に、スクリプトを止めるヘッダは付かない。
-- ログインしていない人には 404 が返る。
-- ワークフローは、`main` になくても、push したブランチにあれば動く。
-- 1 コアの `ubuntu-slim` で、開始から約 9 秒で終わる。
+- A URL that can be posted on the PR displays the board directly in a browser. The response has no header that blocks scripts.
+- People who are not signed in get a 404.
+- The workflow runs as long as it is on the pushed branch, even if it is not on `main`.
+- On a 1-core `ubuntu-slim` runner, it finishes in about 9 seconds from start.
 
-ボードは手元のエージェントが作る（ADR-0023）。Artifact に上げられるのは Actions の中の処理だけなので、手元から Actions へ渡す方法が要る。
+A local agent creates the board (ADR-0023). Only a job inside Actions can upload to an Artifact, so we need a way to pass the board from the local machine to Actions.
 
-## 決定
+## Decision
 
-### 公開先の順番
+### Order of publishing targets
 
-| 順 | 公開先 | 対象 | 時期 |
+| Order | Publishing target | Intended for | Timing |
 | --- | --- | --- | --- |
-| 1 | GitHub Pages | Public | 対応済み |
-| 2 | Actions Artifact | Private・Internal | v0.1 |
-| 3 | チームサーバ（ADR-0007） | 期限なしで残したいチーム、一覧・検索・履歴が要るチーム | v0.1 の次 |
-| 4 | Cloudflare Pages ＋ Access | サーバを運用せずに期限なしで残したいチーム、GitHub アカウントのない人にも見せたいチーム | チームサーバの後 |
-| 5 | S3 / GCS などの静的ストレージ ＋ 認証プロキシ | 自社のクラウドに置く必要がある組織 | 要望が出てから |
-| 保留 | Pull request artifacts（#87） | 全般 | GA の後に再評価する（ADR-0022） |
+| 1 | GitHub Pages | Public | Supported |
+| 2 | Actions Artifact | Private and internal | v0.1 |
+| 3 | Team server (ADR-0007) | Teams that want to keep boards without expiration, or need listing, search, and history | After v0.1 |
+| 4 | Cloudflare Pages + Access | Teams that want to keep boards without expiration without running a server, or show them to people without a GitHub account | After the team server |
+| 5 | Static storage such as S3 / GCS + auth proxy | Organizations that need to store boards in their own cloud | Once requested |
+| On hold | Pull request artifacts (#87) | General | Re-evaluate after GA (ADR-0022) |
 
-- Artifact は、外部サービスの用意なしですぐ使える公開先とし、機能を増やさない。長く運用するチームにはチームサーバを用意する。
-- **v0.1 の次は、チームサーバを目指す。** ADR-0018 はチームサーバを P2 に、ADR-0022 は静的ストレージより後に置いていたが、P1 に上げて先に作る。価値検証（#12）は v0.1 に含まれるので、それより後に着手する順番は変わらない。役割を保存と閲覧から広げるかは、着手するときに決める（ADR-0022）。
-- Gist は候補から外す。URL を知っていれば誰でも見られる。
+- Treat Artifacts as a publishing target that works right away without setting up an external service, and do not add features to it. For long-term operations, we will provide the team server.
+- **Target the team server right after v0.1.** ADR-0018 placed the team server in P2, and ADR-0022 placed it after static storage; we raise it to P1 and build it first. Because value validation (#12) is part of v0.1, the order of starting after value validation does not change. We will decide whether to expand its role beyond storing and viewing when we start work on it (ADR-0022).
+- Remove Gist from the candidates. Anyone with the URL can view it.
 
-### 公開先の選び方
+### Choosing a publishing target
 
-- **公開先は利用者が指定する。** Behavvy は、指定された公開先に公開するか、止まるかのどちらかにし、別の公開先へ切り替えない。
-  - `.behavvy.yml` の `publish.target` に、`github-pages` か `actions-artifact` を書く。ADR-0042 のとおり、手元のファイルから読む。
-  - 書かなければ、Public のリポジトリは今までどおり Pages に公開する。Public と確かめられなければ止まり、`target` の書き方を案内する。
-  - CLI の `publish` は、今までどおり `--target` を必須にする。
-- **Public と確かめられないリポジトリを Pages に公開するのは、設定に `target: github-pages` と書いてあるときだけにする。** 書くことが、ADR-0030 の許可になる。CLI の `--target github-pages` だけでは許可にしない。エージェントが自分で足せて、記録も残らないためである。
-- `allow_private_pages` は廃止する。`target` と同じことを 2 回書かせるためである。書いてあれば設定の誤りとし、`target` の書き方を案内する。
-- 止まったときの案内には、2 つの公開先を並べ、Private の Pages が見える範囲はプランで変わることを書く。Free では使えず、Pro と Team では誰でも見られ、Enterprise Cloud ではサイトの設定による。プランは判定に使わない。
-- Artifact を指定したときは、公開範囲を確かめない。見られるのはリポジトリを読める人だけで、公開しても増えない。
+- **The user specifies the publishing target.** Behavvy either publishes to the specified target or stops; it does not switch to another target.
+  - Set `publish.target` in `.behavvy.yml` to `github-pages` or `actions-artifact`. As in ADR-0042, Behavvy reads it from the local file.
+  - If it is omitted, public repositories still publish to Pages as before. If the repository cannot be confirmed public, Behavvy stops and explains how to set `target`.
+  - The CLI's `publish` continues to require `--target`.
+- **Publish a repository that cannot be confirmed public to Pages only when the configuration sets `target: github-pages`.** Writing that line serves as the permission required by ADR-0030. The CLI's `--target github-pages` alone does not count as permission, because an agent could add it on its own and leave no record.
+- Remove `allow_private_pages`. It duplicates `target` and makes users write the same thing twice. If it is present, treat it as a configuration error and explain how to set `target`.
+- When stopping, the guidance lists both publishing targets and notes that who can view Pages on a private repository depends on the GitHub plan. It is unavailable on Free, viewable by anyone on Pro and Team, and depends on the site's setting on Enterprise Cloud. Behavvy does not use the plan in its judgment.
+- When the user specifies Artifact, Behavvy does not check repository visibility. Only people who can read the repository can view it, so publishing does not widen access.
 
-### Artifact への渡し方
+### Passing boards to the Artifact
 
-- **ボードは、`origin` の専用ブランチ `behavvy-boards` に push する。** ソースを含まない orphan とし、`main` は変えない。push 先の確認は ADR-0038 と同じにする。
-- **ワークフローも、Behavvy がこのブランチに置く。** このブランチへの push でだけ動き、ボードを 1 つ Artifact に上げる。
-  - 権限は `contents: read` だけにし、アクションはコミット SHA で固定する。
-  - ランナーの OS に依存しないよう、シェルのコマンドは使わない。
-- **PR のコメントは、Artifact ができてから手元の処理が書く。** ワークフローに、PR への書き込み権限を渡さずに済む。
-  - 書く前に PR の head をもう一度確かめる（ADR-0047）。
-  - 一定の時間待っても Artifact ができなければ、コメントを変えずに、理由の候補と実行へのリンクを返す。
-- 同じボードがブランチの先頭にあり、その実行が続いているか Artifact が残っていれば、push せずにその実行を使う。待ちきれなかった公開をやり直しても、実行は増えない。
-- Artifact のボードから最新へ移るリンクは、PR を指す。
-- 保持期間は 30 日とする。リポジトリの上限がそれより短ければ、上限の日数になる。切れたら公開し直す。
+- **Push boards to a dedicated `behavvy-boards` branch on `origin`.** Keep it as an orphan branch with no source code, and do not modify `main`. Check the push target the same way as in ADR-0038.
+- **Behavvy also places the workflow on this branch.** It runs only on pushes to this branch and uploads one board as an Artifact.
+  - Limit its permissions to `contents: read`, and pin actions by commit SHA.
+  - Do not use shell commands, so the workflow does not depend on the runner's OS.
+- **A local process writes the PR comment after the Artifact is created.** This avoids giving the workflow write permission on PRs.
+  - Check the PR's head again before writing the comment (ADR-0047).
+  - If the Artifact is not ready after waiting for a set time, leave the comment unchanged and return possible reasons along with a link to the workflow run.
+- If the same board is already at the tip of the branch and its run is still in progress or its Artifact still exists, reuse that run without pushing. Retrying a publish that timed out does not start extra runs.
+- The link from an Artifact board to the latest board points to the PR.
+- Set the retention period to 30 days. If the repository's maximum is shorter, that limit applies. Publish again once it expires.
 
-### ワークフローを置く前の確認
+### Confirmation before adding the workflow
 
-- **ワークフローがないか、置くべき内容と違うときは、公開は何も書き込まずに止まり、置く内容とランナーを示す。**
-- **ワークフローを置く操作は、公開とは別の MCP ツールと CLI のコマンドにする。** `publish_board` を自動で許可している人（ADR-0024）にも、クライアントの許可の確認が別に出る。示した内容と違うものは置かない。
-- ブランチにあるワークフローが同じ内容なら、確認しない。チームで確認が要るのは、最初の 1 人だけになる。
+- **If the workflow is missing or differs from what should be there, publishing stops without writing anything and shows the contents to add and the runner.**
+- **Make adding the workflow a separate MCP tool and CLI command from publishing.** Even users who auto-approve `publish_board` (ADR-0024) will see a separate permission prompt from their client. Never write contents that differ from what was shown.
+- If the workflow on the branch already has the same contents, skip confirmation. Only the first person on a team needs to confirm.
 
-### ランナー
+### Runner
 
-- **既定は `ubuntu-slim` とし、`.behavvy.yml` の `publish.runner` で変えられるようにする。** セルフホストランナーを使うリポジトリのために、最初から対応する。値はラベル 1 つか、ラベルの一覧とする。空の値と、`${{ }}` を含むラベルは設定の誤りとする。ランナーのグループの指定には対応しない。
-- **`publish.runner` は、手元のファイルではなく、既定ブランチの設定から読む。** `publish` を手元から読む ADR-0042 の例外とする。ワークフローはリポジトリで 1 つなので、手元から読むと、古いブランチにいる人が内容を戻してしまう。レビュー前の PR が、使うランナーを変えることもできてしまう。
+- **Default to `ubuntu-slim`, and allow changing it with `publish.runner` in `.behavvy.yml`.** Support this from the start for repositories that use self-hosted runners. The value is either a single label or a list of labels. Treat empty values and labels containing `${{ }}` as configuration errors. Do not support specifying runner groups.
+- **Read `publish.runner` from the configuration on the default branch, not from the local file.** This is an exception to ADR-0042, which reads `publish` locally. Because there is only one workflow per repository, reading it locally would let someone on an older branch revert the workflow's contents. It would also let an unreviewed PR change which runner is used.
 
-### 採らなかった案
+### Alternatives not taken
 
-- **公開先を、リポジトリの公開範囲から自動で選ぶ案。** 利用者が指定していないのに、公開される場所が変わってしまう。
-- **専用ブランチに置き、手元の `open` コマンドで開く案。** 仕組みは一番軽いが、リンクから 1 回で開けない。
-- **Cloudflare を最初に作る案。** 仕組みは素直だが、アカウント・Access・トークンの用意と、社外に置く許可が、試す前に要る。設定を誤ると、誰でも見られる。
-- **Vercel に置く案。** 見る人にも Vercel の権限が要る。
-- **ワークフローを利用者が `main` に足す案。** 導入の手間が増える。
-- **ワークフローを確認なしで置く案。** 利用者の CI で動くものを、知らないうちに増やすことになる。
-- **`publish_board` の引数で了承を受け取る案。** `publish_board` を自動で許可していると、確認なしで置けてしまう。
-- **了承を設定ファイルに書かせる案（ADR-0030 と同じ形）。** Pages と違い、見られる人はリポジトリを読める人から増えず、ブランチを消せばやめられる。設定を必須にするほどではない。
+- **Choosing the publishing target automatically from repository visibility.** Where boards get published would change without the user asking.
+- **Placing boards on a dedicated branch and opening them with a local `open` command.** This is the lightest design, but viewers cannot open a board in one click from a link.
+- **Building Cloudflare support first.** The design is straightforward, but trying it requires setting up an account, Access, and tokens, plus approval to host boards outside the company. A misconfiguration would also make boards viewable by anyone.
+- **Hosting on Vercel.** Viewers would also need Vercel permissions.
+- **Having users add the workflow to `main`.** This adds setup effort.
+- **Adding the workflow without confirmation.** That would silently add something that runs in the user's CI.
+- **Accepting approval as an argument to `publish_board`.** If `publish_board` is auto-approved, the workflow could be added without confirmation.
+- **Requiring approval in the configuration file (like ADR-0030).** Unlike Pages, this does not let anyone beyond repository readers view boards, and users can stop it by deleting the branch. It does not warrant requiring a configuration setting.
 
-## 結果
+## Consequences
 
-- 公開する人には、push の権限のほかに、ワークフローを push できる認証が要る。HTTPS で `gh` の認証を使うなら `workflow` スコープである。
-- Actions を無効にしているか、`actions/checkout` と `actions/upload-artifact` を許可していないリポジトリでは使えない。
-- ワークフローを置くツールまで自動で許可している人には、確認が出ない。
-- `publish.runner` を変える PR は、マージするまで効かない。
-- GitHub のランナーの実行時間と、Artifact の保存容量は、リポジトリのほかの CI と同じ枠を使う。セルフホストでも保存容量は使う。
-- セルフホストランナーでの動作は、まだ確かめていない。実装のときに実機で確かめる。
-- Artifact を開いた先の URL は、約 10 分の間、ログインなしでも開ける。PR には、ログインが要る Artifact の URL を貼る。
-- Artifact の期限が切れても、ボードは専用ブランチの履歴に残る。読めるのは、リポジトリを読める人だけである。リポジトリを Public にすると、ブランチに残るボードも誰でも見られるようになる。
-- ラベルに合うランナーがなければ、ジョブは順番待ちのまま残る。
-- GitHub Enterprise Server は対象にしない。
+- In addition to push permission, the person publishing needs credentials that can push workflows. With `gh` authentication over HTTPS, that means the `workflow` scope.
+- This does not work in repositories that disable Actions or do not allow both `actions/checkout` and `actions/upload-artifact`.
+- Users who also auto-approve the tool that adds the workflow will not see a confirmation prompt.
+- A PR that changes `publish.runner` does not take effect until it is merged.
+- GitHub runner minutes and Artifact storage share the same quota as the repository's other CI. Self-hosted runners still use storage.
+- We have not yet verified how this behaves on self-hosted runners. We will verify it on a real runner during implementation.
+- The URL that opening an Artifact takes you to stays accessible without signing in for about 10 minutes. On the PR, we post the Artifact URL, which requires signing in.
+- Even after an Artifact expires, the board remains in the dedicated branch's history. Only people who can read the repository can read it. If the repository is made public, anyone can view the boards remaining on that branch too.
+- If no runner matches the labels, the job stays queued.
+- GitHub Enterprise Server is out of scope.

@@ -1,74 +1,74 @@
-# ADR-0014: PR を出す前に、別系統のモデルでレビューを回す
+# ADR-0014: Review with a different model family before opening a PR
 
-- ステータス: Accepted
-- 日付: 2026-12-16
+- Status: Accepted
+- Date: 2026-12-16
 
-## 文脈
+## Context
 
-これまでは、PR を出してから GitHub Copilot のコードレビューを受け、PR 上で指摘とやり取りしていた。指摘の多くは PR を出す前に直せるもので、PR 上で往復するのは手間に見合わない。
+Previously, we opened a PR, got a GitHub Copilot code review, and went back and forth on its findings on the PR. Many of those findings can be fixed before opening the PR, so the back-and-forth on the PR is not worth the effort.
 
-コードを書くのは主に Claude である。書いたモデル自身のレビューは、同じ見落としを繰り返しやすい。そこで、別系統のモデルに見せる必要がある。手元で使える別系統のモデルは agy（Antigravity CLI）である。
+Claude writes most of the code. When the same model reviews its own code, it tends to repeat the same blind spots. We therefore need a model from a different family to look at it. The model from a different family available locally is agy (Antigravity CLI).
 
-agy の精度は、ReviewBench（実在 PR に人が検証した正解の指摘を付けた公開ベンチ）で測った。条件は次のとおり。
+We measured agy's accuracy on ReviewBench, a public benchmark of real PRs with ground-truth findings verified by a person. The conditions were:
 
-- 対象: テストセット 25 PR のうち 8 PR
-- 判定モデル: Claude Sonnet 5
-- agy のモデル: 既定の Gemini 4 Neon、effort high
+- Target: 8 of the 25 PRs in the test set
+- Judge model: Claude Sonnet 5
+- agy model: default Gemini 4 Neon, effort high
 
-| 構成 | 重大（high）な問題の recall | 重大な問題の precision | 1 PR あたりの agy トークン |
+| Setup | Recall on high-severity issues | Precision on high-severity issues | agy tokens per PR |
 |---|---|---|---|
-| agy 単体 | 40.9%（22 件中 9） | 100% | 約 17 万 |
-| agy ＋ Open Code Review（delegate） | 50.0%（22 件中 11） | 100% | 約 20 万 |
-| 参考: Copilot code review（Balanced、219 PR） | 58.2% | 96.9% | — |
+| agy alone | 40.9% (9 of 22) | 100% | about 170,000 |
+| agy + Open Code Review (delegate) | 50.0% (11 of 22) | 100% | about 200,000 |
+| Reference: Copilot code review (Balanced, 219 PRs) | 58.2% | 96.9% | — |
 
-- **precision は Copilot と同等**だった。recall はやや低いが、正解が 22 件しかないため誤差は ±20 ポイント近くある。
-- Open Code Review を挟んだ差は、重大な指摘 2 件分にとどまった。全体の recall はむしろ agy 単体のほうが高い。上乗せ効果ははっきりしない。
-- 差分が 1.4 万行の PR では、どちらも正解を 1 件も拾えなかった。
-- 重大度別の precision（Open Code Review 構成）は、high 100%、medium 83%、low 71%。low は約 3 割が誤指摘だった。
-- OpenQodex も検討した。Windows で動かず、agy は読み取りしかできない形で動かされる。staged モードではセッション数に比例してトークンが増える。このため採らなかった。
+- **Precision matched Copilot.** Recall was somewhat lower, though with only 22 ground-truth findings the margin of error is close to ±20 percentage points.
+- Adding Open Code Review only made a difference of 2 high-severity findings. Overall recall was actually higher with agy alone. The added benefit is unclear.
+- On a PR with a 14,000-line diff, neither setup caught a single ground-truth finding.
+- Precision by severity (with the Open Code Review setup) was 100% for high, 83% for medium, and 71% for low. About 30% of low findings were false positives.
+- We also considered OpenQodex. It does not run on Windows, and it runs agy in a read-only mode. In staged mode, token usage grows proportionally with the number of sessions. For these reasons, we did not adopt it.
 
-## 決定
+## Decision
 
-- **PR を出す前に、agy 単体で現在のブランチをレビューする。**
-  - 入口は `npm run review:agy`（`scripts/agy-review.mjs`）。
-  - 手順は skill `agy-review`（`.agents/skills/agy-review/SKILL.md`）。
-  - Open Code Review などの中間層は挟まない。
-- **指摘への対応は、重大度で分ける。**
-  - critical / high / medium は、すべて直すか、理由を付けて却下する。
-  - low は、安くて明らかに正しいものだけ直す。残りは理由を付けて却下する。
-- **次の回を回すかどうかも、重大度で決める。**
-  - 1・2 回目は、critical / high / medium の新しい指摘が出たら回す。low だけでは回さない。
-  - 却下した指摘と理由は、次の回の agy に渡す。新しい根拠なく同じ指摘を蒸し返しても、新しい指摘とは数えない。
-- **回は、レビューする変更ごとの「サイクル」にまとめる。**
-  - 最初のサイクルはブランチ全体を見る。サイクルは、次の回を求める指摘の出なかった回で終わる。その後のコミットは次のサイクルで、最後にレビューした地点からの差分だけを見る。リベースしたときや、サイクルの始点に含まれない main を取り込んだときは、ブランチ全体を見直す。
-  - 当初はブランチごとに 3 回までとしていた。しかし、3 回目のあとの修正や Copilot の指摘への対応が、レビューを経ずに出るか、人に判断を回すことになった。差分ごとにすれば、追加の修正も同じ基準で見られ、1 回あたりのトークンも差分の大きさで済む。
-- **サイクルの 3 回目以降は軽くする。**
-  - サイクルの 3 回目以降は agy を `--effort medium` で動かす（1・2 回目は high）。モデルは変えない。ReviewBench で測ったのは Neon なので、別のモデルに替えると精度が測っていない値になる。エフォートだけなら、測った精度から大きくは外れないと見込む。
-  - 3 回目以降の回では、critical / high の指摘が出たときだけ次の回に進む。medium は直すか却下するが、それだけでは回さない。
-  - 理由：サイクルの上限を 3 回にしていた間に、1 つの PR で 7 回回り、1 回あたり 11〜14 万トークンを使った。後半の回で出た medium は、レビューの仕組み自体の細かい抜けが中心で、high エフォートで回し続ける価値は薄かった。medium エフォートの回は約 6 万トークンだった。
-- **1 サイクルは 5 回までにする（安全弁）。**
-  - 5 回目でもまだ次の回を求める指摘が残ったサイクルは、そこで止める。スクリプトは、そのあとのサイクルを自動では始めない。
-  - そのあとは人が判断する。そのまま出すなら、理由を `Agy-Review-Skip` トレーラーに書く（high の修正のあとでも通す）。新しいサイクルでレビューするなら `--next-cycle` を付けて回す。
-  - サイクルの数に上限は設けない。サイクルが進むのは変更が足されたときだけで、終わらないレビューはサイクルの中で起きるため。
-- **差分が 5000 行を超えたら警告する。** PR の分割を勧める。
-- **agy は、ワークスペースのフックを外した一時チェックアウトでレビューする。**
-  - agy は `-p` でも `.agents/hooks.json` のフックを実行する。Stop フックは `npm run check` を実行し、失敗していれば作業の継続を求める。そのままでは、読み取り専用のレビュー役が修正を始めうる。
-  - フックを止めるフラグはない。セッション限りの `--settings` で信頼済みワークスペースを外しても止まらなかった。
-  - そこで、HEAD を `git worktree` で一時的に取り出し、`.agents/hooks.json` と `.agents/hooks/` を消してから agy を起動する。終わったら一時チェックアウトを消す。
-- **通常のチェックには入れない（ADR-0010）。**
-  - agy はネットワーク上の AI であり、結果も決定的ではない。
-  - このため `npm run check` と Stop フックからは呼ばない。PR 前に明示的に実行する。
-- **レビューを経ていないコードは push も PR 作成もさせない。**
-  - 手順を skill に書くだけでは守られなかった。この ADR の PR では、最後の回のあとに Copilot の指摘対応と新しい処理を足し、agy に見せないまま push した。新しい処理から Copilot が medium を見つけた。
-  - safety-gate フック（ADR-0012）が `git push` と `gh pr create` を止める。フックは AI を呼ばず、レビューの記録と git の履歴だけを見るので、ADR-0010 と両立する。push のたびに agy を回すと、Copilot の指摘への小さな修正でも約 10 万トークンかかるため、自動では回さない。
-  - 通すのは次の場合。main ブランチ、`docs/` と `.md` だけの変更、最後の回が HEAD までを見ていて全指摘の扱いが決まっている場合。
-  - 最後の回のあとのコードのコミットには、次の回か、`Agy-Review-Skip: <理由>` トレーラーが要る。トレーラーは low の修正や、レビュー指摘どおりの小さな修正に使う。次の回を求める重さの指摘（1・2 回目は critical / high / medium、3 回目以降は critical / high）を直したあとは、トレーラーがあっても次の回を求める。
-- **Copilot のコードレビューは当面併用する。**
-  - agy の指摘が出なくなった PR に Copilot が新しい指摘を付けないか、しばらく観察する。
-  - 外すかどうかは、その結果を見て別の ADR で決める。
+- **Review the current branch with agy alone before opening a PR.**
+  - The entry point is `npm run review:agy` (`scripts/agy-review.mjs`).
+  - The procedure lives in the `agy-review` skill (`.agents/skills/agy-review/SKILL.md`).
+  - Do not put an intermediate layer like Open Code Review in between.
+- **Handle findings by severity.**
+  - Fix every critical, high, and medium finding, or dismiss it with a reason.
+  - For low findings, fix only the ones that are cheap and clearly right. Dismiss the rest with a reason.
+- **Decide whether to run another round based on severity too.**
+  - In rounds 1 and 2, run another round if any new critical, high, or medium finding comes up. Do not run another round for low findings alone.
+  - Pass dismissed findings and their reasons to agy in the next round. If agy repeats the same finding without new grounds, do not count it as a new finding.
+- **Group rounds into "cycles" for each set of changes being reviewed.**
+  - The first cycle reviews the whole branch. A cycle ends on a round that produces no finding requiring another round. Later commits go into the next cycle, which reviews only the diff from the last reviewed point. If you rebase or merge in commits from main that were not in the cycle's starting point, review the whole branch again.
+  - Originally, we limited each branch to 3 rounds. However, fixes after round 3 and responses to Copilot findings either went out without review or had to be escalated to a person. By scoping cycles to each diff, follow-up fixes go through the same standard, and each round only needs tokens for the size of that diff.
+- **Make round 3 and later in a cycle lighter.**
+  - From round 3 of a cycle onward, run agy with `--effort medium` (rounds 1 and 2 use high). Do not change the model. We measured Neon on ReviewBench, so switching to another model would give unmeasured accuracy. We expect changing only the effort level will not drift far from the measured accuracy.
+  - From round 3 onward, run another round only if a critical or high finding comes up. Still fix or dismiss medium findings, but do not run another round for them alone.
+  - Reason: while cycles were capped at 3 rounds, one PR ran 7 rounds and used 110,000 to 140,000 tokens per round. Most medium findings in the later rounds were minor gaps in the review setup itself, so continuing at high effort was not worth it. Rounds at medium effort used about 60,000 tokens.
+- **Cap each cycle at 5 rounds (a safety valve).**
+  - If round 5 still has findings that require another round, stop the cycle there. The script will not automatically start a later cycle.
+  - A person decides what to do next. To proceed as is, write the reason in an `Agy-Review-Skip` trailer (this passes even after fixing a high finding). To review in a new cycle, run with `--next-cycle`.
+  - Do not cap the number of cycles. A new cycle only starts when new changes are added, whereas an endless review loop happens within a cycle.
+- **Warn when the diff exceeds 5,000 lines.** Recommend splitting the PR.
+- **Run agy's review in a temporary checkout with workspace hooks removed.**
+  - Even with `-p`, agy runs hooks from `.agents/hooks.json`. The Stop hook runs `npm run check` and asks the agent to keep working if it fails. Left as is, a read-only reviewer could start editing code.
+  - There is no flag to disable hooks. Removing the workspace from trusted workspaces via session-scoped `--settings` did not stop them either.
+  - So we temporarily check out HEAD with `git worktree`, delete `.agents/hooks.json` and `.agents/hooks/`, and then launch agy. When it finishes, we delete the temporary checkout.
+- **Do not include it in routine checks (ADR-0010).**
+  - agy is a networked AI, and its results are not deterministic.
+  - For this reason, do not call it from `npm run check` or the Stop hook. Run it explicitly before opening a PR.
+- **Block pushing and creating PRs for unreviewed code.**
+  - Writing the procedure in a skill was not enough to get it followed. On the PR for this ADR, we added responses to Copilot findings and new logic after the final round and pushed them without showing them to agy. Copilot found a medium issue in the new logic.
+  - The safety-gate hook (ADR-0012) blocks `git push` and `gh pr create`. The hook never calls AI; it only checks the review record and git history, so it stays compatible with ADR-0010. We do not run agy automatically on every push because even a small fix for a Copilot finding uses about 100,000 tokens.
+  - The hook allows the command in these cases: on the main branch, when only `docs/` and `.md` files changed, or when the last round covered up to HEAD and every finding has a decided disposition.
+  - Any code commit after the last round needs either another round or an `Agy-Review-Skip: <reason>` trailer. Use the trailer for low fixes or small fixes that follow a review finding directly. After fixing a finding severe enough to require another round (critical, high, or medium in rounds 1 and 2; critical or high from round 3 onward), the hook still requires another round even if the trailer is present.
+- **Keep Copilot code review enabled alongside agy for now.**
+  - Watch for a while to see whether Copilot still raises new findings on PRs where agy finds nothing more.
+  - Decide whether to remove it in a separate ADR based on those results.
 
-## 結果
+## Consequences
 
-- PR 上での指摘の往復が減る見込み。代わりに、PR 前に 1 回あたり約 17 万の agy トークンを使う。
-- レビューの記録は `$(git rev-parse --git-path agy-review)/<ブランチ名>/` に残る。ブランチ名のうち ASCII の英数字・`_`・`.`・`-` 以外の文字の並びは `_` に置き換える（`chore/x` なら `chore_x`）。コミットはされない。PR の説明には要約を書く。
-- agy のレビューに使うモデルを変える場合は、同じ方法で測り直して判断する。
+- Back-and-forth on review findings on PRs should drop. In return, each pre-PR round uses about 170,000 agy tokens.
+- Review records are stored in `$(git rev-parse --git-path agy-review)/<branch-name>/`. Any run of characters in the branch name other than ASCII letters, digits, `_`, `.`, or `-` is replaced with `_` (`chore/x` becomes `chore_x`). These records are not committed. Write a summary in the PR description.
+- If we change the model used for agy reviews, measure it again the same way before deciding.

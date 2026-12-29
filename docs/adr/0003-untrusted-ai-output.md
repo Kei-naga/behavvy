@@ -1,30 +1,30 @@
-# ADR-0003: 本プロダクトは LLM を呼ばず、AI の出力を信用しない
+# ADR-0003: Behavvy does not call an LLM and does not trust AI output
 
-- ステータス: Accepted
-- 日付: 2026-12-14
+- Status: Accepted
+- Date: 2026-12-14
 
-## 文脈
+## Context
 
-要約（narrative）は AI が書く。AI の出力は形式を外れることがあり、根拠のない主張を含むことがある。PR の中身にはプロンプトインジェクションが含まれうる。ボードは HTML として開かれるので、出力をそのまま埋め込むと危険である。
+An AI writes the summary (narrative). AI output can fail to follow the format and can include claims without evidence. A PR's contents can contain prompt injection. Because a board is opened as HTML, embedding the output directly is dangerous.
 
-## 決定
+## Decision
 
-- **本プロダクト自体は LLM を呼ばない。** narrative を書くのは外部の AI である。
-  - 自動生成: 公式のエージェント Action
-  - 手動生成: 利用者の AI クライアント
-- **narrative は必ず検証する。**
-  - スキーマで検証する。
-  - 根拠の実在を確かめる。根拠のファイルは facts に含まれていなければならない。行番号を指定する場合は、変更行の範囲と重なっていなければならない。
-  - 変更行の範囲は、決定的解析が unified diff の hunk ごとに求める。
-  - 違反があれば受け付けない。
-- **HTML・SVG に埋め込む文字列は必ずエスケープする。** URL は安全なスキームに限る。
-- **図は AI に DSL（Mermaid など）を書かせない。** Zod で検証した構造化データから、Core が決定的に SVG を描く。
-- **ボードのクライアント側スクリプトは、DOM 属性の操作だけを行う。** `innerHTML` などで動的に HTML を挿入しない。
-- **PR 由来のテキストは、信頼できないデータとして明示的に区切って AI に渡す。**
-- **外部への書き込み（PR コメント・アップロード）は、決定的な処理だけが行う。** 手動生成の公開ツールは例外で、利用者が自分のクライアントで承認したときだけ動く。
-- **変更規模が上限を超えたときは、narrative なしの縮退版（事実のみ）を出す。**
+- **Behavvy itself does not call an LLM.** An external AI writes the narrative.
+  - Automatic generation: the official agent Action
+  - Manual generation: the user's AI client
+- **Always verify the narrative.**
+  - Validate it against a schema.
+  - Confirm that the evidence exists. Each evidence file must be included in facts. If line numbers are specified, they must overlap a changed line range.
+  - Deterministic analysis computes the changed line ranges for each hunk of the unified diff.
+  - Reject it on any violation.
+- **Always escape strings embedded in HTML and SVG.** Limit URLs to safe schemes.
+- **Do not have the AI write a diagram DSL (such as Mermaid).** Core deterministically draws SVG from structured data validated with Zod.
+- **The board's client-side script only manipulates DOM attributes.** It does not insert HTML dynamically via `innerHTML` or similar means.
+- **Explicitly delimit text from the PR as untrusted data when passing it to the AI.**
+- **Only deterministic code performs external writes (PR comments and uploads).** The publish tool for manual generation is an exception; it runs only when the user approves it in their client.
+- **When a change exceeds the size limit, output a degraded version (facts only) without a narrative.**
 
-## 結果
+## Consequences
 
-- ボードの品質の下限は、AI ではなく Core の検証が保証する。
-- 生成手段とモデル名をボードに記録し、出来の差を利用者が判断できるようにする。
+- Core's verification, not the AI, guarantees the floor on board quality.
+- The board records the generation method and model name so users can judge differences in quality.

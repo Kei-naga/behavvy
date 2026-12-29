@@ -16,4 +16,4 @@ Do not include real secrets or private code. If a board or a log is needed to sh
 
 ## Supported versions
 
-Security fixes go into the latest release. Until the first release, they go into `main`.
+Security fixes go into the latest release. While only beta versions are out, that is the latest beta (`behavvy@next` on npm).

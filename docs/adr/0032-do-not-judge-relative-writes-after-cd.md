@@ -1,19 +1,19 @@
-# ADR-0032: Safety Gate は `cd` のあとの相対パスを判定しない
+# ADR-0032: Safety Gate does not judge relative paths after `cd`
 
-- ステータス: Accepted
-- 日付: 2026-12-24
+- Status: Accepted
+- Date: 2026-12-24
 
-## 文脈
+## Context
 
-Safety Gate（ADR-0012、ADR-0015）はコマンド内の `cd` を見ず、相対パスをセッションの作業ディレクトリから解決していた。そのため、`cd "$d"` で一時ディレクトリに移ってから `package.json` を作るだけで承認を求めていた。
+Safety Gate (ADR-0012, ADR-0015) did not look at `cd` inside a command and resolved relative paths from the session's working directory. As a result, it asked for approval just for moving to a temporary directory with `cd "$d"` and creating `package.json`.
 
-## 決定
+## Decision
 
-- 同じコマンドの中で `cd` などのディレクトリ移動があったら、それより後ろの相対パスへの書き込みは「分からないパス」（ADR-0015）として扱い、承認を求めない。
-- 絶対パスへの書き込み、資格情報のファイル名、破壊的なコマンドの判定は変えない。
-- 移動先を追跡する案は採らない。サブシェル・`||`・`popd` などの場合分けが終わらず、うっかりを防ぐだけの仕組みに見合わないからである。
+- When a command changes directory with `cd` or similar, treat any write to a relative path later in the same command as an "unknown path" (ADR-0015) and do not ask for approval.
+- Do not change how Safety Gate judges destructive commands, credential file names, or writes to absolute paths.
+- Do not track the destination directory. Handling cases such as subshells, `||`, and `popd` never ends, which is not worth it for a mechanism that only prevents accidental mistakes.
 
-## 結果
+## Consequences
 
-- `cd oracles && echo x > laws.lock.json` のような書き込みは承認なしで通る。これは承知のうえで緩める。
-- `cd` の語はコマンドの位置を見ずに探す。`grep cd file && echo x > biome.json` のように引数にあるだけでも、後ろの相対パスは判定しない。`$(...)` の中の書き込みには移動を引き継がない。どちらも場合分けを増やさないための割り切りである。
+- Writes such as `cd oracles && echo x > laws.lock.json` pass without approval. We knowingly loosen this.
+- Safety Gate looks for the word `cd` without checking whether it is in command position. Even when it appears only as an argument, as in `grep cd file && echo x > biome.json`, it does not judge relative paths that follow. Writes inside `$(...)` do not inherit the directory change. Both are deliberate compromises to avoid adding more cases.

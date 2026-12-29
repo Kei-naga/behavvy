@@ -1,29 +1,29 @@
-# ADR-0040: ボードの対象を PR ではなく、2 つのコミットの間の変更にする
+# ADR-0040: Make a board about a change between two commits, not a PR
 
-- ステータス: Accepted
-- 日付: 2026-12-26
-- ADR-0004・ADR-0016・ADR-0018 のうち、`schemaVersion` の値に触れた部分を更新する
+- Status: Accepted
+- Date: 2026-12-26
+- Updates the parts of ADR-0004, ADR-0016, and ADR-0018 that mention the value of `schemaVersion`
 
-## 文脈
+## Context
 
-収集したデータ・Facts・ボードは、どれも PR の番号・タイトル・本文を必須としていた。このため、PR を作る前のローカルの変更を表せない。保存先も PR 番号で決まる。
+Collected data, Facts, and boards all required a PR number, title, and body. Because of this, they cannot represent local changes made before a PR exists. The storage location also depends on the PR number.
 
-保存する形を変えると、保存済みのデータは読めなくなる。利用者が増えてから変えるほど影響が大きいので、入力元を増やす前に形だけを先に決める。
+Changing the stored shape makes previously saved data unreadable. Changing it after there are more users has a bigger impact, so we decide only the shape first, before adding more input sources.
 
-## 決定
+## Decision
 
-- **対象は「リポジトリ・base SHA・head SHA」で決まる変更とする。** PR は、変更に付くことのある情報（`pullRequest`）として持つ。
-  - PR のない変更に、タイトルは持たせない。ボードの見出しには、2 つの短い SHA を出す。
-- **保存先は、PR があれば `<番号>-<head SHA>`、なければ `<base SHA>..<head SHA>` にする。** SHA に `.` を許していないので、2 つの形は重ならない。
-- **公開とコメントができるのは、PR のあるボードだけにする。** 公開先もコメント先も PR 番号で決まるからである。
-- **収集データ・Facts・ボードの `schemaVersion` を 3 にする。古い版は変換せず、作り直すよう伝えるエラーにする。** どれも PR から作り直せる。
-- **Narrative の版は分けて、2 のままにする。** AI が書く形は変わっていない。同じ版にすると、保存する形を変えるたびに AI への指示も変わる。
-- **採らなかった案**
-  - PR 番号だけを省略可能にする案。タイトルや本文が残り、PR がないときに何を入れるかを呼び出し側が決めることになる。
-  - PR の変更とローカルの変更を、別々の型にする案。解析と描画はどちらも同じなので、分岐が増えるだけになる。
+- **A board's subject is a change identified by repository, base SHA, and head SHA.** Store the PR as information that a change may have (`pullRequest`).
+  - A change without a PR has no title. The board heading shows the two short SHAs.
+- **Save under `<number>-<head SHA>` when there is a PR, and under `<base SHA>..<head SHA>` when there is not.** SHAs do not allow `.`, so the two forms do not overlap.
+- **Allow publishing and commenting only for boards that have a PR.** The PR number determines both where a board is published and where the comment is posted.
+- **Set `schemaVersion` to 3 for collected data, Facts, and boards. Do not convert older versions; return an error telling the user to recreate them.** All of them can be recreated from the PR.
+- **Version the Narrative separately and keep it at 2.** The shape the AI writes has not changed. If Narrative shared that version, every change to the stored shape would also change the instructions to the AI.
+- **Alternatives not taken**
+  - Making only the PR number optional. The title and body would remain, leaving callers to decide what to put in them when there is no PR.
+  - Using separate types for PR changes and local changes. Both analysis and rendering are the same, so that would only add branches.
 
-## 結果
+## Consequences
 
-- PR のボードの見た目・保存先・公開先は変わらない。
-- 以前の版で保存したボードは、公開もコメントもできない。もう一度作る必要がある。
-- PR 以外から変更を集める手段は、まだない。足すときに、この形を変える必要はない。
+- The appearance, storage location, and publish target of PR boards do not change.
+- Boards saved in earlier versions cannot be published or commented on. You need to recreate them.
+- There is still no way to collect changes from anything other than a PR. When we add one, we will not need to change this shape.

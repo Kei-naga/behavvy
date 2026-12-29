@@ -1,32 +1,32 @@
-# ADR-0007: チームサーバはボードの保存と閲覧だけを担う
+# ADR-0007: The team server only handles storing and viewing boards
 
-- ステータス: Accepted
-- 日付: 2026-12-14
+- Status: Accepted
+- Date: 2026-12-14
 
-## 文脈
+## Context
 
-チームの全員が、同じ PR について同じボードを見られる必要がある（`docs/CONCEPT.md` §3.7）。ただし、非公開コードの要約を預かる運営者にはならない（同 §5.6）。
+Everyone on the team needs to be able to see the same board for the same PR (`docs/CONCEPT.md` §3.7). However, we will not become an operator that holds summaries of private code (same document, §5.6).
 
-## 決定
+## Decision
 
-- **役割と前提**
-  - チームサーバは、利用者のチームが自分で置く単一のコンテナとする。
-  - 役割はボードの保存と閲覧だけで、LLM は呼ばない。
-- **アップロード**
-  - GitHub Actions の OIDC トークンで認証し、トークンに含まれるリポジトリと照合する。
-  - 共有シークレットは配らない。
-- **閲覧**
-  - GitHub OAuth でログインした人のうち、そのリポジトリの読み取り権限を持つ人だけが見られる。
-  - 環境に応じて、推測困難な署名付き URL か、認証なし（VPN 内に限る）も選べる。
-- **状態の持ち方**
-  - 状態はファイルだけで持ち、DB は使わない。
-  - 保存先は `{repo}/{pr}/{sha}/board.json` とする。
-  - ストレージはアダプタ化し、S3 互換に差し替えられるようにする。
-- **鮮度**
-  - 同じ PR に、より新しい SHA のボードがあれば、古いボードに「最新ではない」と表示し、最新へのリンクを出す。
-- **リモート MCP**
-  - 将来は、手動生成を共用するリモート MCP の入口にもする。
+- **Role and assumptions**
+  - The team server is a single container that the user's team deploys itself.
+  - Its only role is storing and viewing boards, and it does not call an LLM.
+- **Uploads**
+  - It authenticates uploads with a GitHub Actions OIDC token and checks them against the repository in the token.
+  - It does not distribute shared secrets.
+- **Viewing**
+  - Only people who sign in with GitHub OAuth and have read permission for the repository can view a board.
+  - Depending on the environment, teams can also choose hard-to-guess signed URLs or no authentication (limited to inside a VPN).
+- **State storage**
+  - The server keeps state only in files and does not use a database.
+  - It stores boards at `{repo}/{pr}/{sha}/board.json`.
+  - It puts storage behind an adapter so teams can swap in an S3-compatible store.
+- **Freshness**
+  - If the same PR has a board for a newer SHA, older boards show "not the latest" and link to the latest board.
+- **Remote MCP**
+  - In the future, it will also serve as the entry point for a shared remote MCP for manual generation.
 
-## 結果
+## Consequences
 
-- 置き場所（社内ネットワークか、アップロード API だけを外に出すか）と、保存期間の運用は、利用者側で判断が要る。未決の点は Issues で追う。
+- Users must decide where to deploy it (on an internal network, or exposing only the upload API) and how to manage the retention period. We track open questions in Issues.

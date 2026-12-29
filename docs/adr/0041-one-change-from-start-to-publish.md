@@ -1,39 +1,39 @@
-# ADR-0041: ボード作りを 1 回の呼び出しで始め、最後まで同じ変更を対象にする
+# ADR-0041: Start making a board in one call and target the same change to the end
 
-- ステータス: Accepted
-- 日付: 2026-12-26
-- ADR-0008 のツールの分け方と、ADR-0024 のツールの引数・フックが示す手順を更新する
+- Status: Accepted
+- Date: 2026-12-26
+- Updates how ADR-0008 splits the tools, and updates ADR-0024's tool arguments and the steps the hook gives
 
-## 文脈
+## Context
 
-ボードを作る AI は、`get_pr_facts` を全ページ分呼び、`get_board_schema` を呼んでから、`render_board` を呼んでいた。困ることが 2 つあった。
+When making a board, the AI called `get_pr_facts` for every page, then called `get_board_schema`, and finally called `render_board`. This caused two problems.
 
-- どのツールも PR 番号だけを受け取り、毎回 PR を取り直していた。途中で push されると、古い差分から書いた説明が新しい変更のボードとして保存される。取得と解析も、呼び出しのたびにやり直していた。
-- ページごとに同じ概要とリスクを返し、差分は 1 ファイルごとに途中で切っていた。切った先を読む手段はなかった。
+- Every tool took only a PR number and fetched the PR again on each call. If someone pushed midway, it saved descriptions written from the old diff as the board for the new change. Fetching and analysis also ran again on every call.
+- Each page returned the same summary and risks, and truncated each file's diff partway through. There was no way to read past the cutoff.
 
-## 決定
+## Decision
 
-- **ツールは `start_board`・`read_changes`・`render_board`・`publish_board` の 4 つにする。**
-  - `start_board` は、書き始めるのに要るもの（概要・リスク・ファイルと差分・書き方の指示・スキーマ）を 1 回で返す。
-  - `read_changes` は、`start_board` に入らなかった差分とファイル一覧だけを返す。
-  - 以前のツール名は残さない。クライアントは接続のたびにツールの一覧を取るので、名前を覚えている利用者がいない。
-- **`start_board` は変更の識別子 `owner/name#番号@<base SHA>..<head SHA>` を返し、以後のツールは PR 番号の代わりにこれを受け取る。** 意味が文字列だけで決まるので、サーバが再起動しても使える。
-- **PR の head が識別子と違えば、ボードを保存も公開もせず、始め直すよう伝える。** PR を読んでいる間に head が動いたときも同じにする。
-- **base だけが動いたときは、読んだ内容が手元にあれば続ける。** 無関係な PR がマージされるたびに書き直しになるのを防ぐ。再起動などで手元になければ、以前の base の差分は取り直せないので断る。
-- **PR のタイトルと本文は、`start_board` を呼んだ時点のものを使う。** 編集を反映するには、もう一度 `start_board` を呼ぶ。
-- **読んだ内容と解析結果は、サーバのメモリに最新の 4 件だけ持つ。** Facts を AI から受け取ることはしない。AI が書き換えられる値になり、ボードの事実を保証できなくなる。
-- **1 回の応答に入れる PR のデータは約 40,000 字までにする。** クライアントが長い応答を拒むためである（Claude Code の既定は 25,000 トークン）。
-  - 概要とリスクは省かない。残りを、テストの一覧・ファイル一覧・差分の順に使う。
-  - `start_board` は差分を途中で切らない。入らないものは丸ごと省き、省いた数と読み方を伝える。
-- **PR から来た値は、エラーに含まれるファイル名も含めて、`<untrusted_pr_data>` の中にだけ入れる。** 指示とスキーマは外に置く。
-- **採らなかった案**
-  - サーバが発行する短い ID を使う案。再起動すると意味が失われる。
-  - base が動いたときも必ず断る案。活発なリポジトリでは、書き終える前に何度も断られる。
-  - スキーマを MCP の Resource でも配る案。`start_board` が必ず渡すので、読む場面がない。
+- **Use four tools: `start_board`, `read_changes`, `render_board`, and `publish_board`.**
+  - `start_board` returns everything needed to start writing (summary, risks, files and diffs, writing instructions, and schema) in a single call.
+  - `read_changes` returns only the diffs and file list that did not fit in `start_board`.
+  - Do not keep the old tool names. Clients fetch the tool list on every connection, so no user remembers the names.
+- **`start_board` returns a change identifier `owner/name#number@<base SHA>..<head SHA>`, and subsequent tools take it instead of a PR number.** Because the string alone carries its meaning, it still works after a server restart.
+- **If the PR's head differs from the identifier, neither save nor publish the board, and tell the caller to start over.** Do the same if the head moves while reading the PR.
+- **If only the base moved, continue if the server still has on hand what it read.** This avoids starting over every time an unrelated PR merges. If it does not (for example, after a restart), refuse because the server cannot fetch the diff against the old base again.
+- **Use the PR's title and body as they were when `start_board` was called.** Call `start_board` again to pick up edits.
+- **Keep only the 4 most recent read results and analysis results in the server's memory.** Do not accept Facts from the AI. That would make them values the AI can alter, and the server could no longer guarantee the board's facts.
+- **Cap the PR data in a single response at about 40,000 characters.** Clients reject long responses (Claude Code's default is 25,000 tokens).
+  - Do not omit the summary or risks. Use the remaining space for the test list, the file list, and the diffs, in that order.
+  - `start_board` never truncates a diff partway through. It omits any diff that does not fit in full, and reports how many it omitted and how to read them.
+- **Put values that come from the PR, including file names inside errors, only inside `<untrusted_pr_data>`.** Keep the instructions and schema outside it.
+- **Alternatives not taken**
+  - Using a short ID issued by the server. It loses its meaning on restart.
+  - Always refusing when the base moves too. In an active repository, the caller gets refused repeatedly before finishing.
+  - Also serving the schema as an MCP Resource. `start_board` always includes it, so there is no situation where it needs to be read separately.
 
-## 結果
+## Consequences
 
-- 上限に収まる PR なら、`start_board` と `render_board` の 2 回でボードができる。
-- 検証エラーを直して出し直すときは、head の確認だけで済み、取得も解析もやり直さない。
-- スキーマだけをネットワークなしで取り出すツールはなくなった。
-- 以前のツール名を書いた利用者の指示は、書き直しが要る。
+- For a PR that fits within the limit, making a board takes two calls: `start_board` and `render_board`.
+- When fixing verification errors and resubmitting, the server only checks the head and does not fetch or analyze again.
+- There is no longer a tool that fetches only the schema without network access.
+- User instructions that name the old tools need rewriting.

@@ -1,33 +1,33 @@
-# ADR-0033: 言語ごとのサポート方針を決め、暫定の制限と区別する
+# ADR-0033: Set a support policy per language and distinguish it from temporary limits
 
-- ステータス: Accepted
-- 日付: 2026-12-25
-- ADR-0026 の 3 段階を、各言語に当てはめる
+- Status: Accepted
+- Date: 2026-12-25
+- Applies the 3 tiers from ADR-0026 to each language
 
-## 文脈
+## Context
 
-ADR-0026 は段階の分け方だけを決めた。どの言語をどの段階で支えるつもりなのかは #127 にしか書かれていない。
+ADR-0026 only decided how to split the tiers. Which languages we intend to support at each tier is written only in #127.
 
-`src/core/analyze/languages.ts` の定義からは、その言語で何を判定できるかは分かる。しかし、判定できない項目が意図した範囲なのか、いずれ埋めるつもりの暫定の状態なのかは分からない。
+The definitions in `src/core/analyze/languages.ts` show what can be judged for each language. However, they do not show whether an item that cannot be judged is intended scope or a temporary state we plan to fill in later.
 
-## 決定
+## Decision
 
-- **言語ごとの方針は次のとおりとする**（2026-12-22 に #127 で決めた内容）。
+- **The policy for each language is as follows** (decided in #127 on 2026-12-22).
 
-  | 言語 | 段階 | 位置づけ |
+  | Language | Tier | Position |
   | --- | --- | --- |
-  | TypeScript / JavaScript、Python、Go | A | 5 項目すべての判定を保つ |
-  | Rust、C#、Dart | B | 暫定。A に上げる候補 |
-  | C / C++、Java | B | 暫定。上の 3 つに次ぐ候補 |
-  | Kotlin、Ruby、PHP、Swift、Scala、Elixir | B | A に上げる候補に入れていない。判定できない項目は「未判定」と示す |
-  | 定義のない言語 | C | パスで決まる検出だけを出す |
+  | TypeScript / JavaScript, Python, Go | A | Keep judging all 5 items |
+  | Rust, C#, Dart | B | Temporary. Candidates to raise to A |
+  | C / C++, Java | B | Temporary. Next candidates after the 3 above |
+  | Kotlin, Ruby, PHP, Swift, Scala, Elixir | B | Not included as candidates to raise to A. Show items that cannot be judged as "Not judged" |
+  | Languages without a definition | C | Output only path-based detections |
 
-- **B の言語で判定できない項目は、不具合ではなく「未判定」として扱う。** 一方、テストや生成ファイルの認識漏れは、誤検知につながるので段階によらず直す対象とする。今あるのは、Rust のインラインテスト、Django の `tests.py`、Dart の生成ファイルである。
-- **依存グラフの import 解決は、5 項目に含めない。** 多言語への対応は後回しにする（#37）。
-- 言語ごとに何を判定できるかの正本は `languages.ts` であり、ここには写さない。着手の順番と時期は GitHub Issues で決める。
+- **Treat items that cannot be judged for tier B languages as "Not judged", not as bugs.** On the other hand, failing to recognize tests or generated files leads to false positives, so we fix that regardless of tier. The current ones are Rust inline tests, Django's `tests.py`, and Dart generated files.
+- **Do not include import resolution for the dependency graph in the 5 items.** We defer support for multiple languages (#37).
+- `languages.ts` is the source of truth for what can be judged for each language. We do not copy it here. We decide the order and timing of starting work in GitHub Issues.
 
-## 結果
+## Consequences
 
-- `languages.ts` に欠けている項目を見つけたら、この表で意図を確かめられる。
-- 候補を変えるときや、言語の段階を上げるときは、新しい ADR で置き換える。
-- Groovy と Haskell は `languages.ts` に定義があるが、#127 の決定には出てこない。方針は未定とする。
+- When you find an item missing from `languages.ts`, you can check the intent in this table.
+- When we change the candidates or raise a language's tier, we replace this ADR with a new one.
+- Groovy and Haskell are defined in `languages.ts`, but they do not appear in the #127 decision. Their policy is undecided.

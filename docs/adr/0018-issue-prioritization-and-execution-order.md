@@ -1,31 +1,31 @@
-# ADR-0018: Issue の優先度付けと実行順序（縦切り・ドッグフーディング・引き算）
+# ADR-0018: Issue prioritization and execution order (vertical slice, dogfooding, and subtraction)
 
-- ステータス: Accepted
-- 日付: 2026-12-17
+- Status: Accepted
+- Date: 2026-12-17
 
-## 文脈
+## Context
 
-ADR-0002（目的と振る舞いの突き合わせ）および ADR-0016（振る舞いと検証のマッピング）の決定を経て、オープンな Issue が 32 件に達した。実装・ドキュメント・評価・言語別解析・チームサーバ・ハーネス改善が混在しており、着手順序の判断基準がないまま進めると、価値検証の前に重い基盤や誤検知の多いヒューリスティックを増やす恐れがある。
+After the decisions in ADR-0002 (checking behavior against purpose) and ADR-0016 (mapping behavior to verification), the number of open issues reached 32. They mix implementation, documentation, evaluation, per-language analysis, the team server, and harness improvements. If we proceed without criteria for deciding the order of work, we risk adding heavy infrastructure or heuristics with many false positives before value validation.
 
-また、ADR-0001 が定めるとおり、未実装の機能や残作業・スケジュール自体は GitHub Issues に置き、リポジトリ内に腐る計画表を持たない。リポジトリには優先度付けの設計判断とその理由だけを残す。
+Also, as ADR-0001 states, unimplemented features, remaining work, and schedules themselves go in GitHub Issues, and we do not keep planning tables that go stale in the repository. We keep only the design decision for prioritization and its reasons in the repository.
 
-## 決定
+## Decision
 
-GitHub Issues に優先度ラベル（`P0` / `P1` / `P2` / `P3` / `frozen`）を設け、次のクリティカルパスに沿って進める。
+We add priority labels (`P0` / `P1` / `P2` / `P3` / `frozen`) to GitHub Issues and proceed along the following critical path.
 
-1. **P0（新コンセプトの縦切り完成）を最優先する**
-   - `schemaVersion 2` の導入・検証弱体化の決定的検出・仕様/制約分類・プロンプト刷新・UI 表示を一気通貫でつなぎ、新コンセプト（ADR-0002 / ADR-0016）のボードを実際に生成できる状態を最短で作る。
-2. **P1（ドッグフーディングと引き算・価値検証）をチームサーバより先に置く**
-   - チームサーバ（ADR-0007）を待たず、GitHub Actions Artifact 等による最小の自動配信で本リポジトリ自身の PR に導入し、毎日のドッグフーディングでノイズと不足を見極める。
-   - 決定的解析の誤検知を減らす「引き算」と未変更テストの証拠認定の検証を済ませたうえで、実 PR による価値検証・仕様確定を行う。
-3. **P2（本格自動配信とチーム展開）は価値検証後に着手する**
-   - チームサーバ・sticky コメント／アップロード・GitHub Action・巨大 PR 分割・成功指標の計測・プロダクト名称は、仕様確定後に着手する。
-4. **P3（言語別・個別ヒューリスティック強化）はスコープ見直し後の条件付きとする**
-   - 言語別の解析精度改善や設定拡張は、誤検知の多いヒューリスティックを引き算する判断（P1）を関所とし、残す基準を満たしたものだけを選別して実装する（ノイズ除外や `analysisDepth` 公開など誤検知削減に直結する部分のみ先行可）。
-5. **ハーネス強化・将来拡張は凍結（`frozen`）する**
-   - 現在のハーネス基盤（ADR-0012〜0017）で品質は十分担保できているため、価値検証完了まではハーネス・lint 厳格化・ブラウザ自動テスト・観測性や将来拡張（リモート MCP・他社公式 Action・GitLab 等）に触らず開発速度を優先する。
+1. **Make P0 (completing the vertical slice for the new concept) the top priority**
+   - Connect introducing `schemaVersion 2`, deterministic detection of verification weakening, specification and constraint classification, refreshing the prompts, and UI display end to end. Reach a state where we can actually generate boards for the new concept (ADR-0002 / ADR-0016) as quickly as possible.
+2. **Put P1 (dogfooding, subtraction, and value validation) ahead of the team server**
+   - Do not wait for the team server (ADR-0007). Adopt minimal automated delivery using GitHub Actions Artifacts or the like on this repository's own PRs, and use daily dogfooding to identify noise and gaps.
+   - Complete "subtraction" to reduce false positives in deterministic analysis and verify accepting unchanged tests as evidence, then run value validation on real PRs and finalize the specification.
+3. **Start P2 (full automated delivery and team rollout) after value validation**
+   - Start work on the team server, sticky comments/uploads, the GitHub Action, splitting huge PRs, measuring success metrics, and the product name after the specification is finalized.
+4. **Make P3 (per-language and individual heuristic improvements) conditional on a scope review**
+   - Gate per-language analysis accuracy improvements and configuration extensions behind the P1 decision to subtract heuristics with many false positives, and select and implement only those that meet the criteria for keeping (only parts directly tied to reducing false positives, such as excluding noise and exposing `analysisDepth`, may go ahead early).
+5. **Freeze (`frozen`) harness hardening and future extensions**
+   - Because the current harness foundation (ADR-0012 through ADR-0017) already ensures quality well enough, prioritize development speed until value validation is complete. Do not touch the harness, stricter linting, automated browser tests, observability, or future extensions (remote MCP, other companies' official Actions, GitLab, and the like).
 
-## 結果
+## Consequences
 
-- GitHub リポジトリに `P0` / `P1` / `P2` / `P3` / `frozen` の 5 ラベルを作成し、オープン中の全 32 Issue に付与した。
-- 個別 Issue の状態や着手順序の更新は GitHub Issues 上で管理し、本 ADR では判断基準と方針のみを保持する。
+- We created the 5 labels (`P0` / `P1` / `P2` / `P3` / `frozen`) in the GitHub repository and applied them to all 32 open issues.
+- We manage updates to individual issue statuses and execution order on GitHub Issues; this ADR holds only the decision criteria and policy.

@@ -1,34 +1,34 @@
-# ADR-0027: 公開面の外の export の変更は、リスクではなくファイルの事実として示す
+# ADR-0027: Show export changes outside the public surface as file facts, not risks
 
-- ステータス: Accepted
-- 日付: 2026-12-22
-- ADR-0025 の決定のうち、公開面の外の export の変更を `export-change`（low）とする部分と、公開面が未設定のときの注記を置き換える。公開面のファイルを `public-api`（high）とする部分はそのまま残す
+- Status: Accepted
+- Date: 2026-12-22
+- Replaces the part of ADR-0025's decision that classifies export changes outside the public surface as `export-change` (low) and the note shown when no public surface is configured. The part that classifies public surface files as `public-api` (high) stays unchanged
 
-## 文脈
+## Context
 
-ADR-0025 は、公開面の外で export が変わると `export-change`（low）のリスクシグナルを出すと決めた。実 PR で試すと、読み手の役に立っていなかった（#84）。
+ADR-0025 decided to emit an `export-change` (low) risk signal when an export changes outside the public surface. When we tried it on real PRs, it was not useful to readers (#84).
 
-- 普通の PR はほとんどが export を変えるので、ファイルの数だけカードが並ぶ。読み手がそのカードを見て取れる行動はなく、見るべきリスクが埋もれる。
-- リポジトリの中の呼び出し側が壊れたかどうかは、その PR の型チェックや CI が見つける。
-- 一方で、どの export が消え、変わり、増えたかは、差分を読む人と、ボードの文章を書く AI の手がかりになる。情報そのものは捨てたくない。
+- Most ordinary PRs change exports, so a card appears for each file. Readers have no action they can take from those cards, and the risks they should look at get buried.
+- That PR's type checking and CI catch whether callers inside the repository broke.
+- At the same time, knowing which exports were removed, changed, or added gives clues to both a person reading the diff and the AI writing the board text. We do not want to discard the information itself.
 
-## 決定
+## Decision
 
-- **export の変更は、リスクシグナルではなく、変更ファイルの事実とする。** `facts.files[]` に `exportChanges`（`removed`・`changed`・`added` の名前の一覧）を持たせる。
-  - 付けるのは、解析の対象になったファイルのうち、テストでもドキュメントでもなく、export が変わったものだけである。公開面の設定には左右されない。
-  - 何を export の変更と数えるかは ADR-0025 のままとする。
-- **種類 `export-change` はなくす。** 公開面のファイルの変更は、これまでどおり `public-api`（high・戻しにくい）とする。
-- **ボードでは、変更ファイルの一覧の各行に、事実として名前を並べる。** リスクの印は付けず、リスクの絞り込みにも含めない。
-- **「公開面が未設定」の注記は、ファイルごとには出さない。** ボード全体で一度だけ示すかどうかは #127 で扱う。
+- **Treat export changes as facts on changed files, not as risk signals.** Give `facts.files[]` an `exportChanges` field with lists of `removed`, `changed`, and `added` names.
+  - Attach it only to analyzed files that are neither tests nor documentation and whose exports changed. This does not depend on the public surface configuration.
+  - What counts as an export change stays as defined in ADR-0025.
+- **Remove the `export-change` kind.** Changes to public surface files remain `public-api` (high, hard to reverse), as before.
+- **On the board, list the names as facts on each row of the changed files list.** Do not mark them as risks or include them in risk filtering.
+- **Do not show the "no public surface is configured" note per file.** Whether to show it once for the whole board is handled in #127.
 
-## 採らなかった案
+## Alternatives not taken
 
-- `export-change` を PR 全体で 1 件にまとめる案。件数は減るが、取れる行動がないことは変わらない。
-- export の変更をまったく出さない案。公開面を設定していないリポジトリで、export が消えたことを知る手がかりがなくなる。
-- export を削除したときだけリスクにする案。関数を別ファイルに移しただけでも出る。ADR-0025 が採らなかった、変わり方で重大度を決める案と同じ問題である。
+- Combining `export-change` into a single item for the whole PR. This lowers the count, but there is still no action to take.
+- Leaving export changes out completely. Repositories without a configured public surface would lose the clue that an export was removed.
+- Raising a risk only when an export is removed. That fires even when a function is just moved to another file. It has the same problem as the option ADR-0025 rejected: deciding severity by how something changed.
 
-## 結果
+## Consequences
 
-- リスクの一覧には、公開面として宣言したファイルの変更だけが残る。
-- 以前のバージョンで保存した `export-change` を含むボードは、スキーマに合わなくなる。公開する前に描画し直す必要がある。
-- 判定の正本は `src/core/analyze/public-api.ts`、表示は `src/core/render/export-changes.ts`、約束は `oracles/analyze/export-changes.oracle.test.ts`・`oracles/render/export-changes.oracle.test.ts`・`oracles/analyze/code-risks.oracle.test.ts` の Law である。
+- Only changes to files declared as the public surface remain in the risk list.
+- Boards that contain `export-change` and were saved with earlier versions no longer match the schema. They must be re-rendered before publishing.
+- The source of truth for the judgment is `src/core/analyze/public-api.ts`, rendering is in `src/core/render/export-changes.ts`, and the contract is the laws in `oracles/analyze/export-changes.oracle.test.ts`, `oracles/render/export-changes.oracle.test.ts`, and `oracles/analyze/code-risks.oracle.test.ts`.

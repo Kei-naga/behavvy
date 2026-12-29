@@ -1,214 +1,216 @@
-# Behavvy コンセプト
+# Behavvy Concept
 
-> このプロダクトで実現したいことと、大切にすることをまとめた文書。
+**English** | [日本語](ja/CONCEPT.md)
 
----
-
-## 1. ひとことで
-
-**PR で入れた変更の振る舞いが目的に沿っているかを、ぱっと確かめられるようにする。**
-
-PR が作られたり更新されたりするたびに、「何のための変更か（目的）」と「結果として振る舞いがどう変わったか」を突き合わせ、その振る舞いが自動検証で裏付けられているか、どこが裏付けられていないかを 1 枚のボードにまとめる。コードの差分を読まなくても、目的と振る舞いのずれに気づけるようにする。
-
-- タグライン案: 「コードではなく、振る舞いを確かめる。」
+> A document summarizing what Behavvy aims to achieve and what it values.
 
 ---
 
-## 2. 解決したい問題
+## 1. In brief
 
-- AI がコードを書くようになり、PR の数も大きさも、人が読み切れる量を超えた。
-- その対策として、差分を要約して読みやすくする道具が増えている。しかし要約は情報を落とす。バグ・論理の破綻・エッジケース・セキュリティの穴は、削られた細部に潜む。要約を読んで承認しても品質は担保されず、「人が確認した」という安心だけが残りやすい。
-- コードそのもの（どう作ったか）の正しさは、型・静的解析・テスト・プロパティベーステスト・契約テストといった機械的な検証で担保するほうが確実で、その方向に進んでいる。
-- それでも、「その振る舞いはそもそも目的に合っているか」「検証は意図を正しく表しているか」は、システムの内側からは判定できない。ここは人が判断するしかない。
-- ところが今の PR では、その判断に必要な材料（目的・振る舞いの変化・検証による裏付け）が差分の中に散らばっている。結果として、diff を上から読むか、読まずに承認するかの二択になっている。
+**Let people see at a glance whether the behavior of a PR's changes matches its purpose.**
 
----
+Whenever a PR is created or updated, Behavvy checks what the change is for (its purpose) against how behavior actually changed as a result, and summarizes on a single board whether that behavior is backed by automated verification and where it is not backed. This lets you notice any drift between purpose and behavior without reading the code diff.
 
-## 3. 実現したいこと
-
-### 3.1 目的と振る舞いを突き合わせられる
-
-PR を開いた最初の数十秒で、外部から観測できる**振る舞いの変化を中心に**次のことが分かる。
-
-- この変更は**何のため**に必要だったのか（目的）
-- **どういう方針**で実現しようとしたのか
-- 結果として**どんな振る舞いがどう変わった**のか（変更前 As-Is → 変更後 To-Be）
-- その振る舞いの変化は**目的に沿っている**か。目的や PR の説明では説明のつかない変化はないか
-- 利用者や呼び出し元・システムの**どこに影響**するのか
-
-### 3.2 何が裏付けられていて、何が裏付けられていないかが分かる
-
-- 変わった振る舞いごとに、それを守る自動検証（型・テスト・オラクル・契約テストなど）があるかを示す。
-- 検証そのものの変化（テストの追加・削除・期待値の変更・無効化）を、約束の変化として目立たせる。
-- 検証で裏付けられていない振る舞いの変化を、人が判断すべき場所として示す。
-
-### 3.3 人の判断が要る場所が分かる
-
-- 仕様・制約の変化（公開 API・データ構造・設定・権限・依存・アーキテクチャの境界）を、コードの変化と分けて示す。
-- データ移行・公開契約の変更・認証まわりなど、戻しにくい変更や影響範囲の広い変更を目立たせる。
-- 生成ファイルや追従修正など判断の要らないものは、**何をなぜ除いたか**を見せたうえで脇に置く。
-
-### 3.4 コードを読むかは、本人が決める
-
-- このプロダクトは、コードを読ませないための道具でも、読ませるための道具でもない。
-- コードは振る舞いの根拠として、必要なときにボードからたどれるようにする。どこまでたどるかは、チームと個人の流儀に委ねる。
-
-### 3.5 何もしなくても、ボードが届いている
-
-- PR を作ったとき、新しく push したときに、ボードが自動で作られ、PR から開ける。
-- 誰にも頼まず、何も操作せずに、PR を開けばボードがある状態になる。
-- push のたびにボードも新しくなる。古いボードを開いても、最新でないことが分かり、最新のボードへすぐ移れる。
-
-### 3.6 少ない負担で導入できる
-
-- 大がかりな仕組みや新しいサービスの契約なしに導入できる。用意するのは、チームでボードを置いて見るための小さな置き場所くらいにとどめる。
-- AI は、チームがすでに持っている契約（AI アシスタントのサブスクや API キー）で動かせる。特定の AI 製品に縛られない。
-- 必要なときには、普段使っている AI アシスタントからその場でボードを作ることもできる。
-
-### 3.7 チームで同じ理解を共有できる
-
-- 同じ PR については、チームの全員が同じボードを見る。
-- AI を使っていないメンバーも、ブラウザでボードを見られる。
+- Tagline draft: "Check behavior, not code."
 
 ---
 
-## 4. 対象とする人
+## 2. The problem we want to solve
 
-- **主な利用者**: 変更の仕様・制約を持ち、PR の振る舞いが目的に沿っているかを判断する人。
-- **関わる人**: PR を書く人（自分の変更が目的どおりの振る舞いになっているか、検証で裏付けられているかを確かめる）、変更の影響を知りたいチームメンバー。
-
----
-
-## 5. 大切にすること
-
-### 5.1 中立であること
-
-「承認してよい」「確認しなくてよい」とは言わない。検証が通っているから安全だ、とも言わない。伝えるのは事実と、注意すべきシグナルまで。判断は人がする。
-
-### 5.2 事実と推測を分けること
-
-機械的に確かめられる事実（振る舞いの差分・検証の有無や変化など）と、AI による解釈とを、見た目ではっきり区別する。主張には根拠をたどれるようにする。
-
-### 5.3 隠さないこと
-
-要約で細部を消して「確認したつもり」にさせない。省いたもの、確信が持てないもの、検証で裏付けられていないものも、そうだと分かるように見せる。
-
-### 5.4 鮮度を示すこと
-
-どの時点の変更についてのボードなのかを常に示し、古くなったら分かるようにする。
-
-### 5.5 手軽であること
-
-導入と運用の手間を最小にする。大がかりなインフラや新しいサービスの契約を前提にしない。
-
-### 5.6 預からないこと
-
-利用者のコードや認証情報を、本人が選んだ先以外に渡さない。他人のコードを預かるサービスの運営者にはならない。
-
-### 5.7 特定の AI に依存しないこと
-
-どの AI アシスタントを使っていても、同じ価値が届くようにする。
-
-### 5.8 振る舞いから伝えること（Behavior-First, Code-as-Evidence）
-
-外部から観測できる振る舞い・入出力・状態遷移・利用者や呼び出し元の体験の変化を中心に据え、目的と突き合わせる。実装構造やコード差分は、振る舞いの変化を裏付ける根拠・ドリルダウン先として位置づける。
-
-### 5.9 品質の担保を検証に置くこと（Verification over Reading）
-
-コードの正しさは、人が読むことではなく機械的な検証で担保されるものとして扱う。ボードは検証の代わりにはならず、検証が何を裏付けていて、何を裏付けていないかを見せる。
-
-### 5.10 特定の開発の進め方に依存しないこと
-
-どのサービスで変更を管理し、どのようにレビューしていても、同じ価値が届くようにする。
+- AI now writes code, so both the number and size of PRs exceed what people can read.
+- To cope with this, more tools summarize diffs to make them easier to read. However, summaries drop information. Bugs, broken logic, edge cases, and security holes hide in the details that were cut. Approving after reading a summary does not guarantee quality; it tends to leave only the reassurance that "a person checked it."
+- It is more reliable to guarantee the correctness of the code itself (how it was built) through mechanical verification such as types, static analysis, tests, property-based tests, and contract tests, and the field is moving in that direction.
+- Even so, a system cannot judge from the inside whether the behavior fits the purpose in the first place, or whether verification accurately expresses the intent. Only a person can judge that.
+- In today's PRs, however, the material needed for that judgment (purpose, behavior changes, and backing from verification) is scattered across the diff. As a result, you face a binary choice: read the diff from top to bottom, or approve without reading it.
 
 ---
 
-## 6. ボードで伝えること
+## 3. What we want to achieve
 
-「1 枚のボード」は、全情報を縦に平坦に並べた長文ではなく、最初の数十秒で目的と振る舞いの対応と判断材料を掴める概要ビューと、目的別（流れと影響・検証の裏付け・変更ファイル・リスクと乖離・全表示など）に掘り下げられる**1 つの統一された対話型ボード空間**として設計する。
+### 3.1 Check behavior against purpose
 
-| 伝えること | 中身 |
+Within the first few dozen seconds of opening a PR, you can see the following, **centered on externally observable behavior changes**:
+
+- **What** this change was needed for (purpose)
+- **What approach** was taken to implement it
+- **What behavior changed and how** as a result (before, As-Is → after, To-Be)
+- Whether those behavior changes **match the purpose**, and whether any change cannot be explained by the purpose or the PR description
+- **Where** users, callers, or the system are affected
+
+### 3.2 See what is backed and what is not
+
+- For each changed behavior, show whether automated verification (such as types, tests, oracles, or contract tests) protects it.
+- Highlight changes to verification itself (adding, removing, changing expected values of, or disabling tests) as a change of promise.
+- Point to behavior changes that are not backed by verification as places where a person needs to judge.
+
+### 3.3 See where human judgment is needed
+
+- Show specification and constraint changes (public APIs, data structures, configuration, permissions, dependencies, and architecture boundaries) separately from code changes.
+- Highlight changes that are hard to reverse or have a wide impact, such as data migrations, public contract changes, and authentication changes.
+- Set aside items that do not need judgment, such as generated files and follow-up edits, after showing **what was excluded and why**.
+
+### 3.4 Each person decides whether to read the code
+
+- Behavvy is neither a tool to stop you from reading code nor a tool to make you read it.
+- It lets you follow links from the board to the code as evidence for behavior whenever needed. How far to trace it is up to each team's and person's style.
+
+### 3.5 The board arrives without extra effort
+
+- Whenever a PR is created or receives new pushes, a board is created automatically and can be opened from the PR.
+- Without asking anyone or doing anything, a board is already there when you open a PR.
+- Every push updates the board. Even if you open an older board, you can see that it is not the latest and move straight to the latest one.
+
+### 3.6 Low adoption cost
+
+- Teams can adopt Behavvy without heavy infrastructure or new service subscriptions. All you need is a small place to store and view the team's boards.
+- AI runs on subscriptions or API keys the team already has. Behavvy is not tied to any specific AI product.
+- When needed, you can also generate a board on the spot from the AI assistant you normally use.
+
+### 3.7 Share the same understanding across the team
+
+- Everyone on the team sees the same board for the same PR.
+- Team members who do not use AI can also view the board in a browser.
+
+---
+
+## 4. Who this is for
+
+- **Primary users**: People who own the specification and constraints of a change and judge whether the PR's behavior matches its purpose.
+- **Others involved**: PR authors (who check that their change's behavior matches its purpose and is backed by verification), and team members who want to know the impact of the change.
+
+---
+
+## 5. What we value
+
+### 5.1 Stay neutral
+
+Behavvy does not say "safe to approve" or "no need to check." It does not say a change is safe just because verification passes. It goes no further than reporting facts and signals worth attention. People make the judgment.
+
+### 5.2 Separate fact from inference
+
+Visually distinguish mechanically verifiable facts (such as behavior diffs and the presence or changes of verification) from AI interpretations. Make it possible to trace each claim to its evidence.
+
+### 5.3 Do not hide things
+
+Do not drop details in a summary and leave people with the impression that they have checked the change. Make omissions, low-confidence points, and anything not backed by verification clearly visible as such.
+
+### 5.4 Show freshness
+
+Always show which point in time the board reflects, and make it clear when the board becomes outdated.
+
+### 5.5 Keep it lightweight
+
+Minimize adoption and operational effort. Do not assume heavy infrastructure or new service subscriptions.
+
+### 5.6 Do not hold users' code
+
+Do not send users' code or credentials anywhere other than the destination they chose. Do not operate a service that hosts other people's code.
+
+### 5.7 Stay independent of any specific AI
+
+Deliver the same value regardless of which AI assistant a team uses.
+
+### 5.8 Lead with behavior (Behavior-First, Code-as-Evidence)
+
+Center on changes to externally observable behavior, inputs and outputs, state transitions, and the experience of users and callers, and check them against the purpose. Position implementation structure and code diffs as evidence and drill-down destinations that back those behavior changes.
+
+### 5.9 Put quality guarantees in verification (Verification over Reading)
+
+Treat code correctness as something guaranteed by mechanical verification, not by people reading code. A board does not replace verification; it shows what verification backs and what it does not.
+
+### 5.10 Stay independent of any specific workflow
+
+Deliver the same value regardless of which service manages changes or how a team reviews them.
+
+---
+
+## 6. What a board communicates
+
+Rather than a long document that flattens every piece of information vertically, "a single board" is designed as **one unified, interactive board space**: an overview that lets you grasp how behavior maps to purpose and the material for judgment in the first few dozen seconds, paired with drill-down views by focus (such as flow and impact, verification backing, changed files, risks and discrepancies, and full view).
+
+| What it communicates | Contents |
 |---|---|
-| 目的と変更の要旨 | 一言ヘッドライン・目的・方針・振る舞いの変化・利用者への影響（必要に応じて実装差分の補足を添える） |
-| 変更前後（As-Is → To-Be） | 変更前と変更後で、利用者・呼び出し元・システム境界の振る舞いがどう変わるかの対比 |
-| 目的・説明との乖離 | 目的や PR の説明では説明のつかない振る舞いの変化、説明にあるのに実装されていない変更 |
-| 検証の裏付け | 変わった振る舞いごとの自動検証の有無、検証そのものの追加・削除・期待値の変更・無効化 |
-| 仕様・制約の変化 | 公開 API・データ構造・設定・権限・依存・アーキテクチャの境界の変化 |
-| 流れと変更の地図 | 振る舞い・状態遷移の視覚的な流れと、どの部分が変わりどこへ影響が広がるか |
-| 主な変更ファイル | 振る舞いの根拠となるファイルと、その役割・理由。全ファイルの要約、除いたものとその理由 |
-| リスクと副作用 | 戻しにくい変更、影響範囲の広い変更、依存の追加、認証まわり、作り込みすぎの兆候など |
-| ボード自体の情報 | どの時点の変更か、誰がどの AI で作ったか |
+| Purpose and summary of the change | One-line headline, purpose, approach, behavior changes, and user impact (with notes on implementation diffs where needed) |
+| Before and after (As-Is → To-Be) | Comparison of how behavior at user, caller, and system boundaries changes between before and after |
+| Drift from purpose and description | Behavior changes not explained by the purpose or PR description, and changes mentioned in the description but not implemented |
+| Verification backing | Whether each changed behavior has automated verification, plus additions, removals, expected-value changes, and disabling of verification itself |
+| Specification and constraint changes | Changes to public APIs, data structures, configuration, permissions, dependencies, and architecture boundaries |
+| Flow and change map | A visual flow of behavior and state transitions, showing which parts changed and where the impact spreads |
+| Key changed files | Files that serve as evidence for behavior, with their roles and reasons. Summaries of all files, plus what was excluded and why |
+| Risks and side effects | Changes that are hard to reverse, changes with wide impact, added dependencies, authentication-related changes, signs of over-engineering, and similar concerns |
+| Board metadata | Which point in time the board reflects, and who generated it with which AI |
 
 ---
 
-## 7. 使われ方
+## 7. How it is used
 
-- **基本（自動）**: PR が作られたり push されたりすると、ボードが自動で作られ、PR からリンクされる。PR を開き、ボードで目的と振る舞いの変化、検証の裏付けを確かめる。裏付けのない変化や、仕様・制約の変化、戻しにくい変更があれば、そこを判断する（必要ならコードをたどる）。PR を書いた人も、自分の変更が目的どおりに伝わり、裏付けられているかをボードで確かめられる。
-- **補助（手動）**: 自動生成を入れていないリポジトリの PR や、手元の作業中のブランチについて、自分の AI アシスタントに「ボードを作って」と頼んで、その場で作る。
+- **Default (automatic)**: When a PR is created or pushed to, a board is created automatically and linked from the PR. You open the PR and use the board to check the purpose, behavior changes, and verification backing. If there are changes that are not backed, specification and constraint changes, or changes that are hard to reverse, you judge those (tracing into the code if needed). PR authors can also check the board to confirm that their change comes across in line with its purpose and is backed.
+- **Supplementary (manual)**: For a PR in a repository without automatic generation, or for a local working branch, you ask your AI assistant to "make a board" and generate one on the spot.
 
 ---
 
-## 8. 競合との違い
+## 8. How it differs from competitors
 
-### 8.1 立ち位置
+### 8.1 Positioning
 
 ```
-                  見渡せる・視覚的（全体像）
+                Visual overview (big picture)
                               │
                               │   ★ Behavvy
-                              │   （PR 全体を 1 枚で・目的と振る舞いの確認）
-          Storybook / Chromatic
-          （UI 部品単位の見た目）
+                              │   (Whole PR on one board: check purpose and behavior)
+    Storybook / Chromatic
+    (UI component visuals)
                               │
-  ミクロ（部品・行単位）──────┼────── マクロ（PR 全体・設計）
+  Micro (component / line) ───┼─── Macro (whole PR / design)
                               │
-                              │   AI レビューツール
-                              │   （コメント欄の要約・行ごとの指摘）
+                              │   AI review tools
+                              │   (Comment summaries and line-by-line feedback)
                               │
-                  テキスト・インライン
+                        Text / inline
 ```
 
-### 8.2 比較
+### 8.2 Comparison
 
-| 比較対象 | 何をしてくれるか | Behavvy との違い |
+| Compared with | What it does | How Behavvy differs |
 |---|---|---|
-| AI レビューツール（CodeRabbit、Qodo PR-Agent、GitHub Copilot のコードレビューなど） | 差分の要約や図を含むコメントと、行ごとの指摘・修正提案。人がコードを読むことを**補助・代行**する | 差分を短くして読みやすくするのではなく、振る舞いが目的に沿っているか、検証で裏付けられているかを見せる。指摘はせず、判断を代わりにしない中立な立場で、事実と推測を分けて見せる |
-| PR の説明文を AI が書く機能（GitHub Copilot の PR 要約など） | PR 作成者が説明文を書く手間を減らす | 書く側ではなく**判断する側**のための道具。説明文と実際の振る舞いの食い違いを示す側に立つ |
-| プレビュー環境（Vercel Preview など） | 変更を実際に動かして見た目や挙動を確かめる | 動かす環境を用意せずに、バックエンドやロジックを含む振る舞いの変化と、その裏付けを掴める |
-| UI カタログ（Storybook / Chromatic など） | UI 部品単位で見た目の変化を確かめる | 部品単位ではなく、PR 全体の振る舞いを目的に照らして俯瞰する |
+| AI review tools (CodeRabbit, Qodo PR-Agent, GitHub Copilot code review, etc.) | Comments with diff summaries and diagrams, plus line-by-line findings and fix suggestions. **Assists or replaces** a person reading the code | Instead of shortening the diff to make it easier to read, Behavvy shows whether the behavior matches its purpose and is backed by verification. It stays neutral without making findings or judging for you, and separates fact from inference |
+| AI-written PR descriptions (GitHub Copilot PR summaries, etc.) | Reduces the effort for PR authors to write descriptions | Built for the **person judging**, not the author. It shows where the description and the actual behavior disagree |
+| Preview environments (Vercel Preview, etc.) | Let you actually run the change and check how it looks and behaves | Lets you grasp behavior changes (including backend and logic) and their backing without setting up a runtime environment |
+| UI catalogs (Storybook / Chromatic, etc.) | Check visual changes per UI component | Gives a high-level view of the whole PR's behavior against its purpose, rather than individual components |
 
-### 8.3 差別化の軸
+### 8.3 Axes of differentiation
 
-図や要約があること自体は、すでに AI レビューツールにもあるので差別化にならない。違いは次の点に置く。
+Having diagrams or summaries is not a differentiator on its own, since AI review tools already offer them. Behavvy differentiates itself on the following points:
 
-1. **目的と振る舞いの確認に特化**: 差分を読みやすくするのではなく、振る舞いが目的に沿っているかを確かめる材料だけを渡す。
-2. **検証の裏付けを見せる**: 何が自動検証で守られていて、何が守られていないかを示し、人の判断が要る場所を絞る。
-3. **中立**: 「承認してよい」とは言わず、判断の材料だけを渡す。
-4. **信頼できる**: 機械的に確かめた事実と AI の推測を分け、主張の根拠をたどれる。
-5. **見渡せる**: コメント欄やテキスト記法の制約に縛られない、優先度付けと段階的開示を備えた対話型ボードで見せる。
-6. **手軽**: 大がかりなインフラや新しいサービスの契約なしに導入でき、チームがすでに持っている AI の契約で動く。利用者のコードを預からない。
-7. **特定の AI に依存しない**: どの AI アシスタントからでも同じ価値を受け取れる。
+1. **Focused on checking behavior against purpose**: Rather than making the diff easier to read, it gives you only the material needed to check whether behavior matches purpose.
+2. **Shows verification backing**: It shows what automated verification protects and what it does not, narrowing down where human judgment is needed.
+3. **Neutral**: It does not say "safe to approve"; it only provides material for judgment.
+4. **Trustworthy**: It separates mechanically checked facts from AI inference, and lets you trace claims to their evidence.
+5. **Easy to scan**: It presents information in an interactive board with prioritization and progressive disclosure, free from the constraints of comment threads and plain-text markup.
+6. **Lightweight**: It can be adopted without heavy infrastructure or new service subscriptions, runs on the AI subscriptions or API keys a team already has, and does not hold users' code.
+7. **Independent of any specific AI**: It delivers the same value from any AI assistant.
 
-### 8.4 共存
+### 8.4 Coexistence
 
-AI レビューツールや自動検証とは競合するのではなく、並べて使える存在を目指す。コードの細部は自動検証と既存のレビューツールに任せ、本プロダクトでは振る舞いが目的に沿っているかを確かめる、という使い分けを想定する。
-
----
-
-## 9. やらないこと
-
-- コードへの細かな指摘や、自動修正
-- 承認・マージの判断や自動化
-- 差分の要約を、コードを確認したことの代わりにさせること
-- 自動検証の代わりになること（検証が何を裏付けているかは示すが、検証そのものは担わない）
-- 利用者のコードを預かるホスティングサービスの運営
-- ユーザー管理や課金の仕組み
+Behavvy aims to work alongside AI review tools and automated verification rather than compete with them. The intended split is to leave code-level details to automated verification and existing review tools, and use Behavvy to check whether the behavior matches its purpose.
 
 ---
 
-## 10. うまくいったと言える状態
+## 9. What Behavvy will not do
 
-- PR を開いてから、振る舞いが目的に沿っているかを判断できるまでの時間が短くなる。
-- 目的とずれた振る舞いや、検証で裏付けられていない振る舞いの変化に、マージ前に気づける。
-- ボードの内容が正確だと、使う人が感じている。
-- チームの中で、ボードを共有して使う習慣ができる。
+- Fine-grained code feedback or automatic fixes
+- Approval or merge decisions, or automating them
+- Treating a diff summary as a substitute for checking the code
+- Replacing automated verification (it shows what verification backs, but does not perform verification itself)
+- Operating a hosting service that holds users' code
+- User management or billing features
+
+---
+
+## 10. What success looks like
+
+- It takes less time from opening a PR to being able to judge whether its behavior matches its purpose.
+- People catch behavior that drifts from the purpose, or behavior changes not backed by verification, before merge.
+- Users feel that the board's contents are accurate.
+- Teams build the habit of sharing and using boards.

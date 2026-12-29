@@ -1,41 +1,41 @@
-# ADR-0021: オラクルに置く約束とユニットテストに置く約束を分ける
+# ADR-0021: Separate promises that belong in oracles from those that belong in unit tests
 
-- ステータス: Accepted
-- 日付: 2026-12-19
+- Status: Accepted
+- Date: 2026-12-19
 
-## 文脈
+## Context
 
-ADR-0010 は、コアの不変条件・状態遷移・検証ロジック（analyze・validate・publish・server）をオラクルで検証すると決めた。オラクルが増えるにつれて `oracle-gaps` が遅くなり、CI で 17〜25 分を超えるようになった（#95）。
+ADR-0010 decided to verify core invariants, state transitions, and verification logic (analyze, validate, publish, and server) with oracles. As the number of oracles grew, `oracle-gaps` slowed down and began exceeding 17 to 25 minutes in CI (#95).
 
-測ってみると、時間を決めているのはオラクル単体の実行時間ではなかった。
+When we measured it, individual oracle run times were not what determined the total time.
 
-- オラクルファイルは、単体ならどれも 2 秒以内に終わる。
-- `oracle-gaps` は変異を 1 件作るたびに、そのコードを所有するオラクルを回す。かかる時間はおおむね「変異の数 × 所有するオラクルの数」で決まる。
-- 手書きミュータント（`oracles/mutants/*.json`）は、所有するオラクルファイルを丸ごと読み直して実行する。自動生成の変異は 1 件あたり中央値 0.2 秒だが、手書きは 1 件 3〜30 秒かかる。#95 の時点では手書き 132 件が、変異にかかる時間全体の約 44% を占めていた。
-- テスト用のフェイク・対応表・パターンの一覧のように、独立したモデルを持つほどでもない約束にまでオラクルと手書きミュータントが付いていた。
+- Every oracle file finishes within 2 seconds on its own.
+- Each time `oracle-gaps` creates a mutation, it runs the oracles that own that code. The total time is roughly determined by "number of mutations × number of owning oracles".
+- Handwritten mutants (`oracles/mutants/*.json`) reload and run each owning oracle file in full. Auto-generated mutations take a median of 0.2 seconds each, while handwritten mutants take 3 to 30 seconds each. As of #95, 132 handwritten mutants accounted for about 44% of all time spent on mutations.
+- Even promises that do not warrant an independent model, such as test fakes, mapping tables, and pattern lists, had oracles and handwritten mutants attached to them.
 
-## 決定
+## Decision
 
-- **ランダムな入力と独立したモデルで抜けを探す価値がある約束だけを、オラクルに置く。**
-  - 例: 外部から来る信頼できない入力、集合やグラフの計算、複数のルールの組み合わせ。
-- **それ以外の約束は、Vitest のユニットテストに置く。** 表駆動で書き、必要なら fast-check をそのまま使う。
-  - 例: テスト用のフェイク、対応表と真偽の判定、単発の純粋関数、パターンの一覧（どの書き方を数え、どれを数えないか）。
-  - パターンの一覧は、正規表現の選択肢 1 つずつに、数えるべき行と数えてはいけない行を並べて守る。手書きミュータントでは守らない。
-- **手書きミュータントは、自動生成の変異では作れず、Law が見るべき欠陥に限る。**
-- **オラクルをユニットテストへ降ろすときは、次を満たす。**
-  - ロックから Law を外すのは Law の変更なので、人の承認を取る（ADR-0011・ADR-0017）。
-  - 代わりのユニットテストは、消すオラクルの手書きミュータントと、そのコードへの代表的な変異を、すべて落とす。1 件ずつ当てて確かめ、結果を PR に書く。
-  - `oracle-gaps` の未解消ギャップは 0 のままにする。降ろしたあと、ほかのオラクルが所有するコードからの呼び出しを誰も見なくなるなら、その Law は文言を変えずに軽いオラクルとして残す。例: `schema-definition-files` は `analyzePr` だけを呼ぶ形で残した。
-- **時間を減らす変更は、効果を測ってから採る。**
-  - 測るときは、`oracle-gaps` のキャッシュ（`%TEMP%` の `evidence.sqlite`）を使わない。キャッシュがあると、変異の数が変わった直後に偽の `unreached` が出ることがある。
-  - フェーズごとの時間は `ORACLE_GAPS_PROFILE` で取る。
-  - 効果が実行ごとのぶれに収まるのに、どこかの守りを薄くする変更は採らない。
-- **採らなかった案**
-  - `module-dependency` オラクルを `detectNewModuleDependencies` の直接呼び出しに替える案。縮むのは約 12 秒で、Law の limits を書き換える必要がある。
-  - `risk-file-roles` が所有するコードを関数単位に絞る案。`analyzePr` から各判定関数への呼び出しを、それを見るオラクルがいなくなる。縮む時間も、実行ごとのぶれに収まった。
+- **Put in oracles only promises worth checking for gaps with random inputs and an independent model.**
+  - Examples: untrusted external inputs, set or graph computations, and combinations of multiple rules.
+- **Put all other promises in Vitest unit tests.** Write them as table-driven tests, and use fast-check directly where needed.
+  - Examples: test fakes, mapping tables and boolean checks, standalone pure functions, and pattern lists (which forms to count and which not to).
+  - Protect pattern lists by listing lines that should be counted and lines that should not for each regular expression alternative. Do not protect them with handwritten mutants.
+- **Limit handwritten mutants to defects that auto-generated mutations cannot produce and that a law should catch.**
+- **When moving an oracle down to a unit test, meet the following requirements.**
+  - Removing a law from the lock file is a change to a law, so get approval from a person (ADR-0011, ADR-0017).
+  - The replacement unit tests must fail on all handwritten mutants from the removed oracle and on all representative mutations to that code. Apply them one by one to verify, and write the results in the PR.
+  - Keep `oracle-gaps` at 0 unresolved gaps. If moving an oracle down would leave a call from code owned by another oracle unchecked by any oracle, keep that law as a lightweight oracle without changing its wording. Example: we kept `schema-definition-files` in a form that calls only `analyzePr`.
+- **Adopt changes meant to reduce run time only after measuring their effect.**
+  - Do not use the `oracle-gaps` cache (`evidence.sqlite` in `%TEMP%`) when measuring. With the cache, false `unreached` results can appear right after the number of mutations changes.
+  - Collect per-phase timings with `ORACLE_GAPS_PROFILE`.
+  - Do not adopt a change that weakens any protection when its effect falls within run-to-run noise.
+- **Alternatives not taken**
+  - Changing the `module-dependency` oracle to call `detectNewModuleDependencies` directly. This saves about 12 seconds and requires rewriting the law's limits.
+  - Narrowing the code owned by `risk-file-roles` to individual functions. No oracle would remain to observe the calls from `analyzePr` to each decision function. The time saved also fell within run-to-run noise.
 
-## 結果
+## Consequences
 
-- ADR-0010 の「Oracles」と「素の Vitest」の線引きを、本 ADR の基準で補う。analyze・validate の中でも、上の基準でユニットテストに当たる部分はユニットテストに置く。ADR-0010 のほかの決定は変わらない。
-- この基準で、`fixed-clock`・`constraint-signals`・`render-safety` のオラクルをユニットテストへ移した（#105）。`verification-changes` の手書きミュータント 111 件は、`src/core/analyze/verification-changes.test.ts` に移した（#106）。
-- オラクルの数が減るぶん、仕様の変化は Law のロックの差分だけでは見えにくくなる。ユニットテストの表の差分も、レビューで読む。
+- This ADR supplements the line ADR-0010 draws between "Oracles" and "Plain Vitest" with the criteria above. Even within analyze and validate, parts that fall under unit tests by the criteria above belong in unit tests. No other decisions in ADR-0010 change.
+- Using these criteria, we moved the `fixed-clock`, `constraint-signals`, and `render-safety` oracles to unit tests (#105). We moved the 111 handwritten mutants for `verification-changes` to `src/core/analyze/verification-changes.test.ts` (#106).
+- Because there are fewer oracles, specification changes become harder to see from the law lock-file diff alone. Read unit test table diffs during review as well.
