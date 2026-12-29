@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Behavvy: Kei-naga/behavvy#211 — Write the documents in English and move the Japanese ones to docs/ja</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --fg: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --fact-bg: #dbeafe;
+      --fact-fg: #1e40af;
+      --ai-bg: #ede9fe;
+      --ai-fg: #5b21b6;
+      --high: #dc2626;
+      --high-bg: #fef2f2;
+      --med: #d97706;
+      --med-bg: #fffbeb;
+      --low: #0284c7;
+      --low-bg: #f0f9ff;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --as-is-bg: #fff5f5;
+      --as-is-border: #fecaca;
+      --as-is-fg: #991b1b;
+      --to-be-bg: #f0fdf4;
+      --to-be-border: #bbf7d0;
+      --to-be-fg: #166534;
+      --flow-unchanged-fill: #f8fafc;
+      --flow-unchanged-stroke: #94a3b8;
+      --flow-added-fill: #ecfdf5;
+      --flow-added-stroke: #10b981;
+      --flow-changed-fill: #fffbeb;
+      --flow-changed-stroke: #f59e0b;
+      --flow-removed-fill: #fef2f2;
+      --flow-removed-stroke: #ef4444;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --card: #111827;
+        --surface: #1e293b;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #263247;
+        --border-strong: #3b4b66;
+        --accent: #60a5fa;
+        --accent-soft: #172554;
+        --fact-bg: #1e3a8a;
+        --fact-fg: #bfdbfe;
+        --ai-bg: #3b0764;
+        --ai-fg: #e9d5ff;
+        --high: #f87171;
+        --high-bg: #450a0a;
+        --med: #fbbf24;
+        --med-bg: #451a03;
+        --low: #38bdf8;
+        --low-bg: #082f49;
+        --ok: #34d399;
+        --ok-bg: #022c22;
+        --as-is-bg: #2a1215;
+        --as-is-border: #7f1d1d;
+        --as-is-fg: #fca5a5;
+        --to-be-bg: #0c261c;
+        --to-be-border: #14532d;
+        --to-be-fg: #86efac;
+        --flow-unchanged-fill: #1e293b;
+        --flow-unchanged-stroke: #64748b;
+        --flow-added-fill: #052e16;
+        --flow-added-stroke: #34d399;
+        --flow-changed-fill: #422006;
+        --flow-changed-stroke: #fbbf24;
+        --flow-removed-fill: #450a0a;
+        --flow-removed-stroke: #f87171;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --surface: #1e293b;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #263247;
+      --border-strong: #3b4b66;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --fact-bg: #1e3a8a;
+      --fact-fg: #bfdbfe;
+      --ai-bg: #3b0764;
+      --ai-fg: #e9d5ff;
+      --high: #f87171;
+      --high-bg: #450a0a;
+      --med: #fbbf24;
+      --med-bg: #451a03;
+      --low: #38bdf8;
+      --low-bg: #082f49;
+      --ok: #34d399;
+      --ok-bg: #022c22;
+      --as-is-bg: #2a1215;
+      --as-is-border: #7f1d1d;
+      --as-is-fg: #fca5a5;
+      --to-be-bg: #0c261c;
+      --to-be-border: #14532d;
+      --to-be-fg: #86efac;
+      --flow-unchanged-fill: #1e293b;
+      --flow-unchanged-stroke: #64748b;
+      --flow-added-fill: #052e16;
+      --flow-added-stroke: #34d399;
+      --flow-changed-fill: #422006;
+      --flow-changed-stroke: #fbbf24;
+      --flow-removed-fill: #450a0a;
+      --flow-removed-stroke: #f87171;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.55; }
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 56px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.87em; }
+    button { font: inherit; color: inherit; }
+
+    /* Header & Triage */
+    header.board-header { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .repo-ref { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .theme-btn { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 4px 10px; font-size: 0.8rem; cursor: pointer; }
+    .theme-btn:hover { border-color: var(--border-strong); }
+    header.board-header h1 { margin: 8px 0 6px; font-size: 1.45rem; letter-spacing: -0.01em; line-height: 1.3; }
+    .board-headline { margin: 6px 0 12px; font-size: 1rem; color: var(--fg); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; background: var(--surface); border-left: 3px solid var(--ai-fg); padding: 8px 12px; border-radius: 6px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.83rem; color: var(--muted); }
+    .triage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .kpi-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .kpi-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 1.15rem; font-weight: 700; }
+    .kpi-sub { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+    .kpi-ok { color: var(--ok); }
+    .kpi-warn { color: var(--med); }
+    .kpi-muted { color: var(--muted); }
+    .kpi-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Navigation Tabs */
+    .view-nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 0 0 16px; padding: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+    .view-tablist { display: flex; gap: 6px; flex-wrap: wrap; }
+    .view-tab { border: 1px solid transparent; background: transparent; padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 0.15s ease, color 0.15s ease; }
+    .view-tab:hover { color: var(--fg); background: var(--surface); }
+    .view-tab.is-active { background: var(--accent); color: #ffffff; }
+    .view-tab.is-active .tab-count { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+    .view-tab-all { margin-left: auto; }
+    .tab-count { font-size: 0.75rem; padding: 1px 6px; border-radius: 999px; background: var(--surface); color: var(--muted); }
+    .view-panel { display: grid; gap: 14px; animation: fadeIn 0.16s ease; }
+    html.js-ready .view-panel[hidden] { display: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .view-panel { animation: none; } .kpi-card { transition: none; } }
+
+    /* Cards & Badges */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+    .card-attention { border-color: var(--med); background: linear-gradient(180deg, var(--med-bg), var(--card) 90px); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .section-head h2 { margin: 0; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card h3 { margin: 14px 0 8px; font-size: 0.96rem; display: flex; align-items: center; gap: 6px; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.01em; }
+    .badge-fact { background: var(--fact-bg); color: var(--fact-fg); }
+    .badge-ai { background: var(--ai-bg); color: var(--ai-fg); }
+    .sev-pill { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.73rem; font-weight: 700; }
+    .sev-high { background: var(--high-bg); color: var(--high); border: 1px solid var(--high); }
+    .sev-medium { background: var(--med-bg); color: var(--med); border: 1px solid var(--med); }
+    .sev-low { background: var(--low-bg); color: var(--low); border: 1px solid var(--low); }
+    .kind-pill, .actor-pill, .status-pill, .reason-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .actor-pill { background: var(--accent-soft); border-color: var(--border-strong); color: var(--accent); }
+    .mini-pill { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 0.69rem; font-weight: 700; }
+    .mini-pill-priority { background: var(--accent-soft); color: var(--accent); }
+    .mini-pill-risk { background: var(--high-bg); color: var(--high); }
+    .banner-degraded { background: var(--med-bg); border: 1px solid var(--med); color: var(--fg); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; }
+    .calm-strip { background: var(--ok-bg); border: 1px solid var(--ok); color: var(--ok); border-radius: 10px; padding: 9px 14px; font-size: 0.88rem; font-weight: 600; }
+    .link-btn { border: none; background: transparent; color: var(--accent); font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 2px 4px; }
+    .link-btn:hover { text-decoration: underline; }
+    .file-link-btn { border: none; background: transparent; color: var(--accent); cursor: pointer; padding: 0; text-align: left; }
+    .file-link-btn:hover { text-decoration: underline; }
+
+    /* Attention List */
+    .attention-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .attention-item { padding: 8px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); font-size: 0.9rem; }
+    .attention-high { border-left: 4px solid var(--high); }
+    .attention-discrepancy { border-left: 4px solid var(--med); }
+
+    /* Summary Grid */
+    .summary-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .summary-block { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .summary-block-emphasis { border-color: var(--accent); background: var(--accent-soft); }
+    .summary-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .summary-block p { margin: 0; font-size: 0.93rem; }
+    .impact-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.78rem; margin-right: 6px; }
+    .impact-yes { background: var(--med-bg); color: var(--med); }
+    .impact-no { background: var(--ok-bg); color: var(--ok); }
+
+    /* As-Is -> To-Be */
+    .comparison-list { display: grid; gap: 12px; }
+    .comparison-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--surface); }
+    .comparison-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .comparison-topic { margin: 0; font-size: 0.98rem; color: var(--fg); }
+    .comparison-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: stretch; }
+    .comparison-pane { border-radius: 8px; padding: 10px 12px; border: 1px solid var(--border); border-left-width: 4px; }
+    .comparison-pane p { margin: 4px 0 0; font-size: 0.92rem; }
+    .comparison-pane-label { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em; }
+    .comparison-as-is { background: var(--as-is-bg); border-color: var(--as-is-border); }
+    .comparison-as-is .comparison-pane-label { color: var(--as-is-fg); }
+    .comparison-to-be { background: var(--to-be-bg); border-color: var(--to-be-border); }
+    .comparison-to-be .comparison-pane-label { color: var(--to-be-fg); }
+    .comparison-arrow { display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; color: var(--muted); padding: 0 2px; }
+
+    /* Evidence Chips */
+    .evidence { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .evidence-label { font-weight: 600; }
+    .evidence-chip { border: 1px solid var(--border); background: var(--card); border-radius: 6px; padding: 2px 7px; cursor: pointer; font-size: 0.78rem; color: var(--accent); transition: border-color 0.12s ease, background 0.12s ease; }
+    .evidence-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Must-Read */
+    .starting-point-preview-list, .starting-point-cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .starting-point-preview-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .starting-point-body { flex: 1; min-width: 0; }
+    .starting-point-top, .starting-point-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .starting-point-reason { margin: 4px 0 0; font-size: 0.91rem; }
+    .starting-point-card { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+
+    /* Verification & Constraints */
+    .verification { display: grid; gap: 6px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: 8px; background: var(--card); }
+    .verification-covered { border-left-color: var(--ok); }
+    .verification-uncovered { border-left-color: var(--med); }
+    .verification-weakened { border-left-color: var(--high); }
+    .verification .evidence { margin-top: 0; }
+    .verification-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 700; }
+    .verification-pill-covered { color: var(--ok); }
+    .verification-pill-uncovered { color: var(--med); }
+    .verification-pill-weakened { color: var(--high); }
+    .verification-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .verification-item { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .weakened-by { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+    .weakened-signal { display: inline-flex; align-items: center; gap: 4px; color: var(--high); }
+    .evidence-chip-static { cursor: default; color: var(--muted); border-style: dashed; }
+    .origin-tag { font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+    .area-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-strong); }
+    .hard-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; background: var(--high); color: #ffffff; }
+    .risk.risk-hard { border-color: var(--high); background: var(--high-bg); }
+
+    /* SVG Flow & Dependency Graph */
+    .flow-title { margin: 0 0 8px; font-size: 0.98rem; }
+    .flow-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-swatch { width: 12px; height: 12px; border-radius: 3px; border: 2px solid; display: inline-block; }
+    .swatch-unchanged { background: var(--flow-unchanged-fill); border-color: var(--flow-unchanged-stroke); }
+    .swatch-added { background: var(--flow-added-fill); border-color: var(--flow-added-stroke); }
+    .swatch-changed { background: var(--flow-changed-fill); border-color: var(--flow-changed-stroke); }
+    .swatch-removed { background: var(--flow-removed-fill); border-color: var(--flow-removed-stroke); }
+    .svg-viewport { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 8px; }
+    .board-svg { display: block; width: 100%; height: auto; max-height: 460px; }
+    .flow-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .flow-node.is-dimmed, .flow-edge.is-dimmed { opacity: 0.28; }
+    .flow-node.is-active .flow-node-rect { stroke-width: 3px; }
+    .flow-node-rect { stroke-width: 1.8px; }
+    .flow-status-unchanged { fill: var(--flow-unchanged-fill); stroke: var(--flow-unchanged-stroke); }
+    .flow-status-added { fill: var(--flow-added-fill); stroke: var(--flow-added-stroke); }
+    .flow-status-changed { fill: var(--flow-changed-fill); stroke: var(--flow-changed-stroke); }
+    .flow-status-removed { fill: var(--flow-removed-fill); stroke: var(--flow-removed-stroke); }
+    .flow-node-status { font-size: 10px; font-weight: 700; stroke: none; fill: var(--muted); }
+    .flow-node-status.flow-status-added { fill: var(--ok); }
+    .flow-node-status.flow-status-changed { fill: var(--med); }
+    .flow-node-status.flow-status-removed { fill: var(--high); }
+    .flow-node-evidence-count { font-size: 10px; fill: var(--accent); font-weight: 600; }
+    .flow-node-label { font-size: 12.5px; font-weight: 600; fill: var(--fg); }
+    .flow-edge-path { fill: none; stroke-width: 2px; transition: opacity 0.15s ease, stroke-width 0.15s ease; }
+    .flow-edge.is-active .flow-edge-path { stroke-width: 3px; }
+    .flow-edge-unchanged { stroke: var(--flow-unchanged-stroke); }
+    .flow-edge-added { stroke: var(--flow-added-stroke); }
+    .flow-edge-changed { stroke: var(--flow-changed-stroke); }
+    .flow-edge-removed { stroke: var(--flow-removed-stroke); stroke-dasharray: 5 3; }
+    .flow-arrow-unchanged { fill: var(--flow-unchanged-stroke); }
+    .flow-arrow-added { fill: var(--flow-added-stroke); }
+    .flow-arrow-changed { fill: var(--flow-changed-stroke); }
+    .flow-arrow-removed { fill: var(--flow-removed-stroke); }
+    .flow-edge-pill { fill: var(--card); stroke: var(--border); stroke-width: 1px; }
+    .flow-edge-label { font-size: 11px; fill: var(--muted); font-weight: 600; }
+    .seq-lifeline { stroke: var(--border-strong); stroke-width: 1.5px; stroke-dasharray: 5 4; }
+    .flow-inspector { margin-top: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .flow-detail-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .flow-detail-card p { margin: 6px 0 0; font-size: 0.9rem; }
+    .status-pill-added { color: var(--ok); border-color: var(--ok); background: var(--ok-bg); }
+    .status-pill-changed { color: var(--med); border-color: var(--med); background: var(--med-bg); }
+    .status-pill-removed { color: var(--high); border-color: var(--high); background: var(--high-bg); }
+    .flow-fallback-list { margin-top: 10px; font-size: 0.86rem; }
+    .dep-node { cursor: pointer; }
+    .dep-node-rect { stroke-width: 1.6px; }
+    .dep-node-changed .dep-node-rect { fill: var(--accent-soft); stroke: var(--accent); }
+    .dep-node-unchanged .dep-node-rect { fill: var(--surface); stroke: var(--border-strong); }
+    .dep-node-label { font-size: 12px; fill: var(--fg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .dep-edge-path { fill: none; stroke: var(--border-strong); stroke-width: 1.6px; }
+
+    /* Module Impact Grid */
+    .hint-text { font-size: 0.83rem; margin: 0 0 10px; }
+    .module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .module-tile { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; text-align: left; transition: border-color 0.15s ease; }
+    .module-tile:hover { border-color: var(--accent); }
+    .module-tile-risk { border-left: 4px solid var(--high); }
+    .module-tile-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; }
+    .module-tile-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); width: 100%; }
+    .module-churn-track { width: 100%; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .module-churn-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+    /* Filters, Tables & Diff Bars */
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .search-input { flex: 1 1 220px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--fg); font-size: 0.88rem; }
+    .filter-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .filter-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-right: 2px; }
+    .filter-btn { border: 1px solid var(--border); background: var(--surface); padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; color: var(--muted); }
+    .filter-btn.is-active { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
+    .active-dir-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 0.8rem; }
+    .chip-clear { border: none; background: transparent; color: var(--accent); cursor: pointer; font-weight: 700; padding: 0; }
+    .table-wrap { overflow-x: auto; }
+    .file-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .file-table th { text-align: left; font-size: 0.76rem; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border-strong); }
+    .file-table td { border-top: 1px solid var(--border); padding: 8px; vertical-align: top; }
+    .file-table tr.is-highlighted { animation: rowPulse 1.8s ease; }
+    @keyframes rowPulse { 0% { background: var(--accent-soft); } 70% { background: var(--accent-soft); } 100% { background: transparent; } }
+    .export-changes { list-style: none; margin: 4px 0 0; padding: 0; font-size: 0.8rem; color: var(--muted); overflow-wrap: anywhere; }
+    .file-status { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 0.74rem; font-weight: 600; background: var(--surface); border: 1px solid var(--border); }
+    .file-status-added { color: var(--ok); border-color: var(--ok); }
+    .file-status-deleted { color: var(--high); border-color: var(--high); }
+    .diff-stat { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; white-space: nowrap; }
+    .diff-add { color: var(--ok); font-weight: 600; }
+    .diff-del { color: var(--high); font-weight: 600; }
+    .diff-zero { color: var(--muted); }
+    .diff-bar { display: inline-flex; width: 42px; height: 6px; border-radius: 999px; overflow: hidden; background: var(--border); }
+    .diff-bar-add { background: var(--ok); height: 100%; }
+    .diff-bar-del { background: var(--high); height: 100%; }
+    .excluded-drawer { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .excluded-drawer summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    .excluded-list { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.85rem; }
+
+    /* Risks & Discrepancies */
+    .risk-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .risk { padding: 12px 14px; border: 1px solid var(--border); border-left: 4px solid var(--border); background: var(--surface); border-radius: 8px; }
+    .risk-high { border-left-color: var(--high); }
+    .risk-medium { border-left-color: var(--med); }
+    .risk-low { border-left-color: var(--low); }
+    .risk-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .risk-detail { margin: 6px 0 0; font-size: 0.9rem; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .discrepancy-col { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .discrepancy-col h3 { margin-top: 0; }
+    .discrepancy-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 0.9rem; }
+    .muted { color: var(--muted); }
+    .empty-notice { padding: 12px; text-align: center; }
+
+    @media (max-width: 760px) {
+      .triage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary-cards { grid-template-columns: 1fr; }
+      .comparison-grid { grid-template-columns: 1fr; }
+      .comparison-arrow { transform: rotate(90deg); padding: 2px 0; }
+      .view-tab-all { margin-left: 0; }
+    }
+    @media print {
+      .view-nav, .toolbar, .theme-btn { display: none !important; }
+      html.js-ready .view-panel[hidden] { display: grid !important; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="board-header" data-source="fact">
+      <div class="header-top">
+        <div class="repo-ref"><span class="badge badge-fact" data-source="fact">Fact</span> <code>Kei-naga/behavvy#211</code></div>
+        <button type="button" class="theme-btn" data-theme-toggle>Toggle theme</button>
+      </div>
+      <h1><a href="https://github.com/Kei-naga/behavvy/pull/211" rel="noopener noreferrer">Write the documents in English and move the Japanese ones to docs/ja</a></h1>
+      <p class="board-headline" data-source="ai"><span class="badge badge-ai" data-source="ai">AI Inference</span> <span>Every document outside docs/ja/ is now in English, and a test keeps it that way.</span></p>
+      <div class="meta">
+        <span>Range: <code>0a5b98f8ae51e50cd3a1052e76ba9ceb65531444…8324ce9c7af583b22c0f92a45cda03b1370247df</code></span>
+        <span>Generated: <code>2026-12-29T09:00:40.638Z</code></span>
+        <span>Generator: <code>manual / claude-code (claude-opus-5-6)</code></span>
+        <span>+1886 / -1551 (63/63)</span>
+      </div>
+      <div class="triage-grid" aria-label="Triage summary">
+    <button type="button" class="kpi-card" data-jump-view="overview">
+      <span class="kpi-label">User / Caller Impact</span>
+      <span class="kpi-value kpi-warn">Yes</span>
+    </button>
+    <button type="button" class="kpi-card" data-jump-view="risks">
+      <span class="kpi-label">Description Discrepancies</span>
+      <span class="kpi-value kpi-ok">0</span>
+    </button>
+    <button type="button" class="kpi-card" data-jump-view="checks">
+      <span class="kpi-label">Unverified Behavior Changes</span>
+      <span class="kpi-value kpi-warn">2 <span class="kpi-sub">/ 5</span></span>
+    </button>
+    <button type="button" class="kpi-card" data-jump-view="checks">
+      <span class="kpi-label">Spec &amp; Constraint Changes</span>
+      <span class="kpi-value kpi-ok">0</span>
+    </button>
+    <button type="button" class="kpi-card" data-jump-view="risks">
+      <span class="kpi-label">Risk Signals</span>
+      <span class="kpi-pills">
+          
+          <span class="sev-pill sev-medium">M 1</span>
+          <span class="sev-pill sev-low">L 1</span>
+        </span>
+    </button>
+    <button type="button" class="kpi-card" data-jump-view="reading">
+      <span class="kpi-label">Evidence Starting Points</span>
+      <span class="kpi-value">4 <span class="kpi-sub">/ 63</span></span>
+    </button>
+  </div>
+    </header>
+    
+    <nav class="view-nav" aria-label="Board view navigation">
+    <div class="view-tablist" role="tablist" aria-label="Board view navigation">
+      <button type="button" id="tab-overview" role="tab" class="view-tab is-active" aria-selected="true" aria-controls="panel-overview" tabindex="0" data-view-tab="overview">Overview</button>
+      <button type="button" id="tab-flow" role="tab" class="view-tab" aria-selected="false" aria-controls="panel-flow" tabindex="-1" data-view-tab="flow">Flow &amp; Map <span class="tab-count">1</span></button>
+      <button type="button" id="tab-checks" role="tab" class="view-tab" aria-selected="false" aria-controls="panel-checks" tabindex="-1" data-view-tab="checks">Checks &amp; Constraints <span class="tab-count">2</span></button>
+      <button type="button" id="tab-reading" role="tab" class="view-tab" aria-selected="false" aria-controls="panel-reading" tabindex="-1" data-view-tab="reading">Changed Files <span class="tab-count">63</span></button>
+      <button type="button" id="tab-risks" role="tab" class="view-tab" aria-selected="false" aria-controls="panel-risks" tabindex="-1" data-view-tab="risks">Risks &amp; Discrepancies <span class="tab-count">2</span></button>
+    </div>
+    <button type="button" class="view-tab view-tab-all" aria-pressed="false" aria-controls="panel-overview panel-flow panel-checks panel-reading panel-risks" data-view-all>All Views</button>
+  </nav>
+    <div class="view-panel" id="panel-overview" data-view-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="calm-strip" role="status">No high-severity risk signals or PR description discrepancies detected.</div>
+      <section class="card" id="summary" data-source="ai">
+  <div class="section-head">
+    <h2>Summary <span class="badge badge-ai" data-source="ai">AI Inference</span></h2>
+  </div>
+  <div class="summary-cards">
+    <div class="summary-block">
+      <div class="summary-label">Why</div>
+      <p>Behavvy is open source, but its concept document and ADRs were in Japanese. Contributors who do not read Japanese could not learn why the design is the way it is. The maintainer asked for English as the default, with the Japanese README and concept document kept under docs/ja/.</p>
+    </div>
+    <div class="summary-block">
+      <div class="summary-label">Approach</div>
+      <p>Translate the concept document and ADR-0001 to ADR-0048 in place, move the Japanese README and concept document to docs/ja/, record the one-time exception to the rule against rewriting accepted ADRs in ADR-0049, and check the document language in a test. Issue templates are added, and the contributor and security guides are updated for the published beta.</p>
+    </div>
+    <div class="summary-block summary-block-emphasis">
+      <div class="summary-label">What Changed (Behavior)</div>
+      <p>Readers get the concept and all design decisions in English. The Japanese README opens at a new path. Agents and contributors are told to write documents in English, and the acceptance tests fail on Japanese text in documents outside docs/ja/. The product&#39;s runtime code is unchanged.</p>
+    </div>
+    <div class="summary-block">
+      <div class="summary-label">User / Caller Impact</div>
+      <p><strong class="impact-tag impact-yes">Yes</strong> Contributors read English documents and get issue forms. Links to README.ja.md from outside the repository stop working. People who run Behavvy see no change in the tool.</p>
+    </div>
+  </div>
+  <div class="evidence"><span class="evidence-label">Evidence:</span> <button type="button" class="evidence-chip" data-jump-file="docs/adr/0049-write-documents-in-english.md"><code>docs/adr/0049-write-documents-in-english.md</code></button> <button type="button" class="evidence-chip" data-jump-file="AGENTS.md"><code>AGENTS.md:L96</code></button></div>
+</section>
+      <section class="card" id="as-is-to-be" data-source="ai">
+  <div class="section-head">
+    <h2>Before &amp; After (As-Is → To-Be) <span class="badge badge-ai" data-source="ai">AI Inference</span></h2>
+  </div>
+  <div class="comparison-list">
+    <article class="comparison-card" data-source="ai">
+      <div class="comparison-head">
+        <h3 class="comparison-topic">Language of the concept document and ADRs</h3>
+        <span class="actor-pill">Scope: Contributor</span>
+      </div>
+      <div class="comparison-grid">
+        <div class="comparison-pane comparison-as-is">
+          <div class="comparison-pane-label">Before (As-Is)</div>
+          <p>docs/CONCEPT.md and 48 ADRs were in Japanese only.</p>
+        </div>
+        <div class="comparison-arrow" aria-hidden="true">→</div>
+        <div class="comparison-pane comparison-to-be">
+          <div class="comparison-pane-label">After (To-Be)</div>
+          <p>They are in English at the same paths. The Japanese ADR text remains only in the Git history. This serves the purpose of making the design readable to all contributors.</p>
+        </div>
+      </div>
+      <div class="evidence"><span class="evidence-label">Evidence:</span> <button type="button" class="evidence-chip" data-jump-file="docs/CONCEPT.md"><code>docs/CONCEPT.md</code></button> <button type="button" class="evidence-chip" data-jump-file="docs/adr/0001-where-information-lives.md"><code>docs/adr/0001-where-information-lives.md</code></button> <button type="button" class="evidence-chip" data-jump-file="docs/adr/0049-write-documents-in-english.md"><code>docs/adr/0049-write-documents-in-english.md</code></button></div>
+      <div class="verification verification-covered" data-verification-status="covered">
+        <span class="verification-pill verification-pill-covered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI Inference</span> Verified</span>
+        <div class="evidence"><span class="evidence-label">Verified by:</span> <button type="button" class="evidence-chip" data-jump-file="tests/acceptance/harness/doc-references.test.ts" data-test-origin="changed"><code>tests/acceptance/harness/doc-references.test.ts:L269-L289</code> <span class="origin-tag">Changed in PR</span></button></div>
+        
+      </div>
+    </article>
+    <article class="comparison-card" data-source="ai">
+      <div class="comparison-head">
+        <h3 class="comparison-topic">Where the Japanese documents live</h3>
+        <span class="actor-pill">Scope: Japanese reader</span>
+      </div>
+      <div class="comparison-grid">
+        <div class="comparison-pane comparison-as-is">
+          <div class="comparison-pane-label">Before (As-Is)</div>
+          <p>The Japanese README was README.ja.md at the root, and the concept document existed only in Japanese at docs/CONCEPT.md.</p>
+        </div>
+        <div class="comparison-arrow" aria-hidden="true">→</div>
+        <div class="comparison-pane comparison-to-be">
+          <div class="comparison-pane-label">After (To-Be)</div>
+          <p>Both are in docs/ja/, linked to and from the English versions. The English versions are the source of truth. This serves the request to keep Japanese translations apart.</p>
+        </div>
+      </div>
+      <div class="evidence"><span class="evidence-label">Evidence:</span> <button type="button" class="evidence-chip" data-jump-file="docs/ja/README.md"><code>docs/ja/README.md</code></button> <button type="button" class="evidence-chip" data-jump-file="docs/ja/CONCEPT.md"><code>docs/ja/CONCEPT.md</code></button> <button type="button" class="evidence-chip" data-jump-file="README.md"><code>README.md</code></button></div>
+      <div class="verification verification-covered" data-verification-status="covered">
+        <span class="verification-pill verification-pill-covered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI Inference</span> Verified</span>
+        <div class="evidence"><span class="evidence-label">Verified by:</span> <button type="button" class="evidence-chip" data-jump-file="tests/acceptance/harness/readme.test.ts" data-test-origin="changed"><code>tests/acceptance/harness/readme.test.ts</code> <span class="origin-tag">Changed in PR</span></button> <button type="button" class="evidence-chip" data-jump-file="tests/acceptance/harness/doc-references.test.ts" data-test-origin="changed"><code>tests/acceptance/harness/doc-references.test.ts</code> <span class="origin-tag">Changed in PR</span></button></div>
+        
+      </div>
+    </article>
+    <article class="comparison-card" data-source="ai">
+      <div class="comparison-head">
+        <h3 class="comparison-topic">Rule for writing documents</h3>
+        <span class="actor-pill">Scope: Contributor or coding agent</span>
+      </div>
+      <div class="comparison-grid">
+        <div class="comparison-pane comparison-as-is">
+          <div class="comparison-pane-label">Before (As-Is)</div>
+          <p>AGENTS.md told agents to write docs/ in Japanese, and ADR headers had to use Japanese field names.</p>
+        </div>
+        <div class="comparison-arrow" aria-hidden="true">→</div>
+        <div class="comparison-pane comparison-to-be">
+          <div class="comparison-pane-label">After (To-Be)</div>
+          <p>Documents are written in English, ADR headers must use Status and Date, and a change to README.md or docs/CONCEPT.md also updates docs/ja/. This keeps the documents readable after this change.</p>
+        </div>
+      </div>
+      <div class="evidence"><span class="evidence-label">Evidence:</span> <button type="button" class="evidence-chip" data-jump-file="AGENTS.md"><code>AGENTS.md:L96</code></button> <button type="button" class="evidence-chip" data-jump-file="tests/support/doc-references.ts"><code>tests/support/doc-references.ts:L12-L13</code></button></div>
+      <div class="verification verification-covered" data-verification-status="covered">
+        <span class="verification-pill verification-pill-covered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI Inference</span> Verified</span>
+        <div class="evidence"><span class="evidence-label">Verified by:</span> <button type="button" class="evidence-chip" data-jump-file="tests/acceptance/harness/doc-references.test.ts" data-test-origin="changed"><code>tests/acceptance/harness/doc-references.test.ts</code> <span class="origin-tag">Changed in PR</span></button></div>
+        
+      </div>
+    </article>
+    <article class="comparison-card" data-source="ai">
+      <div class="comparison-head">
+        <h3 class="comparison-topic">Opening an issue</h3>
+        <span class="actor-pill">Scope: Issue reporter</span>
+      </div>
+      <div class="comparison-grid">
+        <div class="comparison-pane comparison-as-is">
+          <div class="comparison-pane-label">Before (As-Is)</div>
+          <p>GitHub offered a blank issue with no template.</p>
+        </div>
+        <div class="comparison-arrow" aria-hidden="true">→</div>
+        <div class="comparison-pane comparison-to-be">
+          <div class="comparison-pane-label">After (To-Be)</div>
+          <p>GitHub offers a bug report form, a feature request form, and a link to private vulnerability reporting; blank issues remain available. This serves the wider goal of preparing the repository for open source contributors.</p>
+        </div>
+      </div>
+      <div class="evidence"><span class="evidence-label">Evidence:</span> <button type="button" class="evidence-chip" data-jump-file=".github/ISSUE_TEMPLATE/bug_report.yml"><code>.github/ISSUE_TEMPLATE/bug_report.yml</code></button> <button type="button" class="evidence-chip" data-jump-file=".github/ISSUE_TEMPLATE/feature_request.yml"><code>.github/ISSUE_TEMPLATE/feature_request.yml</code></button> <button type="button" class="evidence-chip" data-jump-file=".github/ISSUE_TEMPLATE/config.yml"><code>.github/ISSUE_TEMPLATE/config.yml</code></button></div>
+      <div class="verification verification-uncovered" data-verification-status="uncovered">
+        <span class="verification-pill verification-pill-uncovered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI Inference</span> Unverified</span>
+        
+        
+      </div>
+    </article>
+    <article class="comparison-card" data-source="ai">
+      <div class="comparison-head">
+        <h3 class="comparison-topic">Supported versions in the security policy</h3>
+        <span class="actor-pill">Scope: Vulnerability reporter</span>
+      </div>
+      <div class="comparison-grid">
+        <div class="comparison-pane comparison-as-is">
+          <div class="comparison-pane-label">Before (As-Is)</div>
+          <p>Fixes went into main until the first release, although a beta was already published.</p>
+        </div>
+        <div class="comparison-arrow" aria-hidden="true">→</div>
+        <div class="comparison-pane comparison-to-be">
+          <div class="comparison-pane-label">After (To-Be)</div>
+          <p>While only betas are out, fixes go into the latest beta. This serves the documentation update, not the translation.</p>
+        </div>
+      </div>
+      <div class="evidence"><span class="evidence-label">Evidence:</span> <button type="button" class="evidence-chip" data-jump-file="SECURITY.md"><code>SECURITY.md:L19</code></button></div>
+      <div class="verification verification-uncovered" data-verification-status="uncovered">
+        <span class="verification-pill verification-pill-uncovered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI Inference</span> Unverified</span>
+        
+        
+      </div>
+    </article>
+  </div>
+</section>
+      <section class="card" id="starting-points-preview" data-source="ai">
+  <div class="section-head">
+    <h2>Evidence Starting Points <span class="badge badge-ai" data-source="ai">AI Inference</span></h2>
+    <button type="button" class="link-btn" data-jump-view="reading">View all files →</button>
+  </div>
+  <p class="muted hint-text">Files to open first as evidence of the behavior changes; not a reading order.</p>
+  <ul class="starting-point-preview-list">
+    <li class="starting-point-preview-item">
+      <div class="starting-point-body">
+        <div class="starting-point-top">
+          <button type="button" class="file-link-btn" data-jump-file="docs/adr/0049-write-documents-in-english.md"><code>docs/adr/0049-write-documents-in-english.md</code></button>
+          <span class="diff-stat"><span class="diff-add">+28</span><span class="diff-del">-0</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:100%"></span><span class="diff-bar-del" style="width:0%"></span></span></span>
+        </div>
+        <p class="starting-point-reason">The decision and its exception to ADR-0001.</p>
+      </div>
+    </li><li class="starting-point-preview-item">
+      <div class="starting-point-body">
+        <div class="starting-point-top">
+          <button type="button" class="file-link-btn" data-jump-file="AGENTS.md"><code>AGENTS.md</code></button>
+          <span class="diff-stat"><span class="diff-add">+1</span><span class="diff-del">-1</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span>
+        </div>
+        <p class="starting-point-reason">The new language rule agents follow.</p>
+      </div>
+    </li><li class="starting-point-preview-item">
+      <div class="starting-point-body">
+        <div class="starting-point-top">
+          <button type="button" class="file-link-btn" data-jump-file="tests/acceptance/harness/doc-references.test.ts"><code>tests/acceptance/harness/doc-references.test.ts</code></button>
+          <span class="diff-stat"><span class="diff-add">+25</span><span class="diff-del">-4</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:86%"></span><span class="diff-bar-del" style="width:14%"></span></span></span>
+        </div>
+        <p class="starting-point-reason">The check that documents outside docs/ja/ are in English.</p>
+      </div>
+    </li><li class="starting-point-preview-item">
+      <div class="starting-point-body">
+        <div class="starting-point-top">
+          <button type="button" class="file-link-btn" data-jump-file="docs/CONCEPT.md"><code>docs/CONCEPT.md</code></button>
+          <span class="diff-stat"><span class="diff-add">+122</span><span class="diff-del">-120</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span>
+        </div>
+        <p class="starting-point-reason">The translated statement of goals and principles.</p>
+      </div>
+    </li>
+  </ul>
+</section>
+    </div>
+    <div class="view-panel" id="panel-flow" data-view-panel="flow" role="tabpanel" aria-labelledby="tab-flow">
+      
+      <section class="card" id="change-map" data-source="fact">
+  <div class="section-head">
+    <h2>Change Map <span class="badge badge-fact" data-source="fact">Fact</span></h2>
+  </div>
+  <div class="dep-graph-block" data-source="fact">
+      <h3>Module Dependency Graph <span class="badge badge-fact" data-source="fact">Fact</span></h3>
+      <div class="svg-viewport"><svg class="board-svg dep-graph-svg" viewBox="0 0 746 820" role="img" aria-label="Module Dependency Graph">
+    <defs><marker id="dep-arrow-unchanged" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" class="flow-arrow flow-arrow-unchanged"/></marker><marker id="dep-arrow-added" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" class="flow-arrow flow-arrow-added"/></marker><marker id="dep-arrow-changed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" class="flow-arrow flow-arrow-changed"/></marker><marker id="dep-arrow-removed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" class="flow-arrow flow-arrow-removed"/></marker></defs>
+    <path d="M 214 366 C 241 366, 247 334, 274 334" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 366 C 241 366, 247 398, 274 398" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 366 C 241 366, 247 462, 274 462" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 430 C 241 430, 247 526, 274 526" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 494 C 241 494, 247 526, 274 526" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 558 C 241 558, 247 526, 274 526" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 622 C 241 622, 247 270, 274 270" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 622 C 241 622, 247 526, 274 526" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 686 C 241 686, 247 526, 274 526" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 750 C 241 750, 247 526, 274 526" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 468 526 C 495 526, 501 398, 528 398" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/>
+    <g class="dep-node dep-node-changed" data-filter-dir="." tabindex="0" role="button" aria-label=".">
+        <rect x="24" y="24" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="50" text-anchor="middle" class="dep-node-label">.</text>
+      </g><g class="dep-node dep-node-changed" data-filter-dir=".github/ISSUE_TEMPLATE" tabindex="0" role="button" aria-label=".github/ISSUE_TEMPLATE">
+        <rect x="24" y="88" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="114" text-anchor="middle" class="dep-node-label">.github/ISSUE_TEMPLATE</text>
+      </g><g class="dep-node dep-node-changed" data-filter-dir="docs" tabindex="0" role="button" aria-label="docs">
+        <rect x="24" y="152" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="178" text-anchor="middle" class="dep-node-label">docs</text>
+      </g><g class="dep-node dep-node-changed" data-filter-dir="docs/adr" tabindex="0" role="button" aria-label="docs/adr">
+        <rect x="24" y="216" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="242" text-anchor="middle" class="dep-node-label">docs/adr</text>
+      </g><g class="dep-node dep-node-changed" data-filter-dir="docs/ja" tabindex="0" role="button" aria-label="docs/ja">
+        <rect x="24" y="280" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="306" text-anchor="middle" class="dep-node-label">docs/ja</text>
+      </g><g class="dep-node dep-node-changed" data-filter-dir="oracles/validate" tabindex="0" role="button" aria-label="oracles/validate">
+        <rect x="24" y="344" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="370" text-anchor="middle" class="dep-node-label">oracles/validate</text>
+      </g><g class="dep-node dep-node-unchanged" data-filter-dir="src/core/analyze" tabindex="0" role="button" aria-label="src/core/analyze">
+        <rect x="278" y="248" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="373" y="274" text-anchor="middle" class="dep-node-label">src/core/analyze</text>
+      </g><g class="dep-node dep-node-unchanged" data-filter-dir="src/core/render" tabindex="0" role="button" aria-label="src/core/render">
+        <rect x="278" y="312" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="373" y="338" text-anchor="middle" class="dep-node-label">src/core/render</text>
+      </g><g class="dep-node dep-node-unchanged" data-filter-dir="src/core/schemas" tabindex="0" role="button" aria-label="src/core/schemas">
+        <rect x="278" y="376" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="373" y="402" text-anchor="middle" class="dep-node-label">src/core/schemas</text>
+      </g><g class="dep-node dep-node-unchanged" data-filter-dir="src/core/validate" tabindex="0" role="button" aria-label="src/core/validate">
+        <rect x="278" y="440" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="373" y="466" text-anchor="middle" class="dep-node-label">src/core/validate</text>
+      </g><g class="dep-node dep-node-unchanged" data-filter-dir="tests/acceptance/analyze" tabindex="0" role="button" aria-label="tests/acceptance/analyze">
+        <rect x="24" y="408" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="434" text-anchor="middle" class="dep-node-label">tests/acceptance/ana…</text>
+      </g><g class="dep-node dep-node-unchanged" data-filter-dir="tests/acceptance/cli" tabindex="0" role="button" aria-label="tests/acceptance/cli">
+        <rect x="24" y="472" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="498" text-anchor="middle" class="dep-node-label">tests/acceptance/cli</text>
+      </g><g class="dep-node dep-node-unchanged" data-filter-dir="tests/acceptance/collect" tabindex="0" role="button" aria-label="tests/acceptance/collect">
+        <rect x="24" y="536" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="562" text-anchor="middle" class="dep-node-label">tests/acceptance/col…</text>
+      </g><g class="dep-node dep-node-changed" data-filter-dir="tests/acceptance/harness" tabindex="0" role="button" aria-label="tests/acceptance/harness">
+        <rect x="24" y="600" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="626" text-anchor="middle" class="dep-node-label">tests/acceptance/har…</text>
+      </g><g class="dep-node dep-node-unchanged" data-filter-dir="tests/acceptance/mcp" tabindex="0" role="button" aria-label="tests/acceptance/mcp">
+        <rect x="24" y="664" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="690" text-anchor="middle" class="dep-node-label">tests/acceptance/mcp</text>
+      </g><g class="dep-node dep-node-unchanged" data-filter-dir="tests/acceptance/render" tabindex="0" role="button" aria-label="tests/acceptance/render">
+        <rect x="24" y="728" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="754" text-anchor="middle" class="dep-node-label">tests/acceptance/ren…</text>
+      </g><g class="dep-node dep-node-changed" data-filter-dir="tests/support" tabindex="0" role="button" aria-label="tests/support">
+        <rect x="278" y="504" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="373" y="530" text-anchor="middle" class="dep-node-label">tests/support</text>
+      </g><g class="dep-node dep-node-unchanged" data-filter-dir="tests/support/fakes" tabindex="0" role="button" aria-label="tests/support/fakes">
+        <rect x="532" y="376" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="627" y="402" text-anchor="middle" class="dep-node-label">tests/support/fakes</text>
+      </g>
+  </svg></div>
+    </div>
+  <h3>Changed Modules (by directory)</h3>
+  <p class="muted hint-text">Click a module tile to filter Changed Files to that directory.</p>
+      <div class="module-grid">
+        <button type="button" class="module-tile module-tile-risk" data-filter-dir="docs/adr">
+          <div class="module-tile-top">
+            <code>docs/adr</code>
+            <span class="mini-pill mini-pill-risk">Has risk</span>
+          </div>
+          <div class="module-tile-meta">
+            <span>49 files</span>
+            <span>+1435 / -1407</span>
+          </div>
+          <div class="module-churn-track" aria-hidden="true"><div class="module-churn-fill" style="width:100%"></div></div>
+        </button><button type="button" class="module-tile" data-filter-dir="docs">
+          <div class="module-tile-top">
+            <code>docs</code>
+            
+          </div>
+          <div class="module-tile-meta">
+            <span>1 files</span>
+            <span>+122 / -120</span>
+          </div>
+          <div class="module-churn-track" aria-hidden="true"><div class="module-churn-fill" style="width:9%"></div></div>
+        </button><button type="button" class="module-tile module-tile-risk" data-filter-dir="docs/ja">
+          <div class="module-tile-top">
+            <code>docs/ja</code>
+            <span class="mini-pill mini-pill-risk">Has risk</span>
+          </div>
+          <div class="module-tile-meta">
+            <span>2 files</span>
+            <span>+219 / -3</span>
+          </div>
+          <div class="module-churn-track" aria-hidden="true"><div class="module-churn-fill" style="width:8%"></div></div>
+        </button><button type="button" class="module-tile" data-filter-dir=".github/ISSUE_TEMPLATE">
+          <div class="module-tile-top">
+            <code>.github/ISSUE_TEMPLATE</code>
+            
+          </div>
+          <div class="module-tile-meta">
+            <span>3 files</span>
+            <span>+69 / -0</span>
+          </div>
+          <div class="module-churn-track" aria-hidden="true"><div class="module-churn-fill" style="width:8%"></div></div>
+        </button><button type="button" class="module-tile" data-filter-dir="tests/acceptance/harness">
+          <div class="module-tile-top">
+            <code>tests/acceptance/harness</code>
+            
+          </div>
+          <div class="module-tile-meta">
+            <span>2 files</span>
+            <span>+27 / -6</span>
+          </div>
+          <div class="module-churn-track" aria-hidden="true"><div class="module-churn-fill" style="width:8%"></div></div>
+        </button><button type="button" class="module-tile" data-filter-dir="tests/support">
+          <div class="module-tile-top">
+            <code>tests/support</code>
+            
+          </div>
+          <div class="module-tile-meta">
+            <span>1 files</span>
+            <span>+5 / -7</span>
+          </div>
+          <div class="module-churn-track" aria-hidden="true"><div class="module-churn-fill" style="width:8%"></div></div>
+        </button><button type="button" class="module-tile" data-filter-dir=".">
+          <div class="module-tile-top">
+            <code>.</code>
+            
+          </div>
+          <div class="module-tile-meta">
+            <span>4 files</span>
+            <span>+5 / -4</span>
+          </div>
+          <div class="module-churn-track" aria-hidden="true"><div class="module-churn-fill" style="width:8%"></div></div>
+        </button><button type="button" class="module-tile" data-filter-dir="oracles/validate">
+          <div class="module-tile-top">
+            <code>oracles/validate</code>
+            
+          </div>
+          <div class="module-tile-meta">
+            <span>1 files</span>
+            <span>+4 / -4</span>
+          </div>
+          <div class="module-churn-track" aria-hidden="true"><div class="module-churn-fill" style="width:8%"></div></div>
+        </button>
+      </div>
+</section>
+    </div>
+    <div class="view-panel" id="panel-checks" data-view-panel="checks" role="tabpanel" aria-labelledby="tab-checks">
+      <section class="card" id="verification" data-source="ai">
+  <div class="section-head">
+    <h2>Verification per Behavior Change <span class="badge badge-ai" data-source="ai">AI Inference</span></h2>
+  </div>
+  <ul class="verification-list"><li class="verification-item">
+      <strong class="comparison-topic">Language of the concept document and ADRs</strong>
+      <div class="verification verification-covered" data-verification-status="covered">
+        <span class="verification-pill verification-pill-covered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI Inference</span> Verified</span>
+        <div class="evidence"><span class="evidence-label">Verified by:</span> <button type="button" class="evidence-chip" data-jump-file="tests/acceptance/harness/doc-references.test.ts" data-test-origin="changed"><code>tests/acceptance/harness/doc-references.test.ts:L269-L289</code> <span class="origin-tag">Changed in PR</span></button></div>
+        
+      </div>
+    </li><li class="verification-item">
+      <strong class="comparison-topic">Where the Japanese documents live</strong>
+      <div class="verification verification-covered" data-verification-status="covered">
+        <span class="verification-pill verification-pill-covered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI Inference</span> Verified</span>
+        <div class="evidence"><span class="evidence-label">Verified by:</span> <button type="button" class="evidence-chip" data-jump-file="tests/acceptance/harness/readme.test.ts" data-test-origin="changed"><code>tests/acceptance/harness/readme.test.ts</code> <span class="origin-tag">Changed in PR</span></button> <button type="button" class="evidence-chip" data-jump-file="tests/acceptance/harness/doc-references.test.ts" data-test-origin="changed"><code>tests/acceptance/harness/doc-references.test.ts</code> <span class="origin-tag">Changed in PR</span></button></div>
+        
+      </div>
+    </li><li class="verification-item">
+      <strong class="comparison-topic">Rule for writing documents</strong>
+      <div class="verification verification-covered" data-verification-status="covered">
+        <span class="verification-pill verification-pill-covered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI Inference</span> Verified</span>
+        <div class="evidence"><span class="evidence-label">Verified by:</span> <button type="button" class="evidence-chip" data-jump-file="tests/acceptance/harness/doc-references.test.ts" data-test-origin="changed"><code>tests/acceptance/harness/doc-references.test.ts</code> <span class="origin-tag">Changed in PR</span></button></div>
+        
+      </div>
+    </li><li class="verification-item">
+      <strong class="comparison-topic">Opening an issue</strong>
+      <div class="verification verification-uncovered" data-verification-status="uncovered">
+        <span class="verification-pill verification-pill-uncovered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI Inference</span> Unverified</span>
+        
+        
+      </div>
+    </li><li class="verification-item">
+      <strong class="comparison-topic">Supported versions in the security policy</strong>
+      <div class="verification verification-uncovered" data-verification-status="uncovered">
+        <span class="verification-pill verification-pill-uncovered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI Inference</span> Unverified</span>
+        
+        
+      </div>
+    </li></ul>
+</section>
+      <section class="card" id="verification-changes" data-source="fact">
+  <div class="section-head">
+    <h2>Changes to Verification (0) <span class="badge badge-fact" data-source="fact">Fact</span></h2>
+  </div>
+  <p class="muted">No changes to verification detected.</p>
+</section>
+      <section class="card" id="constraint-changes" data-source="fact">
+  <div class="section-head">
+    <h2>Specification &amp; Constraint Changes (0) <span class="badge badge-fact" data-source="fact">Fact</span></h2>
+  </div>
+  <p class="muted">No specification or constraint changes detected.</p>
+</section>
+    </div>
+    <div class="view-panel" id="panel-reading" data-view-panel="reading" role="tabpanel" aria-labelledby="tab-reading">
+      <section class="card" id="reading-guide">
+  <div class="section-head">
+    <h2>Changed Files <span class="badge badge-fact" data-source="fact">Fact</span></h2>
+  </div>
+  <div class="subsection" id="starting-point" data-source="ai">
+  <h3>Evidence Starting Points <span class="badge badge-ai" data-source="ai">AI Inference</span></h3>
+  <p class="muted hint-text">Files to open first as evidence of the behavior changes; not a reading order.</p>
+  <ul class="starting-point-cards"><li class="starting-point-card" data-source="ai">
+              <div class="starting-point-card-head">
+                <button type="button" class="file-link-btn" data-jump-file="docs/adr/0049-write-documents-in-english.md"><code>docs/adr/0049-write-documents-in-english.md</code></button>
+                <span class="diff-stat"><span class="diff-add">+28</span><span class="diff-del">-0</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:100%"></span><span class="diff-bar-del" style="width:0%"></span></span></span>
+              </div>
+              <p class="starting-point-reason">The decision and its exception to ADR-0001.</p>
+              
+            </li><li class="starting-point-card" data-source="ai">
+              <div class="starting-point-card-head">
+                <button type="button" class="file-link-btn" data-jump-file="AGENTS.md"><code>AGENTS.md</code></button>
+                <span class="diff-stat"><span class="diff-add">+1</span><span class="diff-del">-1</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span>
+              </div>
+              <p class="starting-point-reason">The new language rule agents follow.</p>
+              
+            </li><li class="starting-point-card" data-source="ai">
+              <div class="starting-point-card-head">
+                <button type="button" class="file-link-btn" data-jump-file="tests/acceptance/harness/doc-references.test.ts"><code>tests/acceptance/harness/doc-references.test.ts</code></button>
+                <span class="diff-stat"><span class="diff-add">+25</span><span class="diff-del">-4</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:86%"></span><span class="diff-bar-del" style="width:14%"></span></span></span>
+              </div>
+              <p class="starting-point-reason">The check that documents outside docs/ja/ are in English.</p>
+              
+            </li><li class="starting-point-card" data-source="ai">
+              <div class="starting-point-card-head">
+                <button type="button" class="file-link-btn" data-jump-file="docs/CONCEPT.md"><code>docs/CONCEPT.md</code></button>
+                <span class="diff-stat"><span class="diff-add">+122</span><span class="diff-del">-120</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span>
+              </div>
+              <p class="starting-point-reason">The translated statement of goals and principles.</p>
+              
+            </li></ul>
+</div>
+  <div class="subsection" id="included-files">
+    <h3>Included Files (63)</h3>
+    <div class="toolbar">
+      <input type="search" class="search-input" data-file-search placeholder="Filter by file path or summary…" aria-label="Filter by file path or summary…">
+      <div class="filter-group" role="group">
+        <button type="button" class="filter-btn is-active" data-file-filter="all">All</button>
+        <button type="button" class="filter-btn" data-file-filter="starting-point">Starting points</button>
+        <button type="button" class="filter-btn" data-file-filter="risk">Has Risks</button>
+      </div>
+      <div class="active-dir-chip" data-active-dir-banner hidden>
+        <span>Directory: <code data-active-dir-label></code></span>
+        <button type="button" class="chip-clear" data-clear-dir>Clear ×</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="file-table">
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Status</th>
+            <th>Diff</th>
+            <th>Behavior &amp; Role Summary</th>
+          </tr>
+        </thead>
+        <tbody><tr data-file-row data-file-path=".github/ISSUE_TEMPLATE/bug_report.yml" data-file-dir=".github/ISSUE_TEMPLATE" data-file-summary="New bug report form." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>.github/ISSUE_TEMPLATE/bug_report.yml</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-added">added</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+42</span><span class="diff-del">-0</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:100%"></span><span class="diff-bar-del" style="width:0%"></span></span></span></td>
+        <td><span data-source="ai">New bug report form.</span></td>
+      </tr><tr data-file-row data-file-path=".github/ISSUE_TEMPLATE/config.yml" data-file-dir=".github/ISSUE_TEMPLATE" data-file-summary="Allows blank issues and links to private vulnerability reporting." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>.github/ISSUE_TEMPLATE/config.yml</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-added">added</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+5</span><span class="diff-del">-0</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:100%"></span><span class="diff-bar-del" style="width:0%"></span></span></span></td>
+        <td><span data-source="ai">Allows blank issues and links to private vulnerability reporting.</span></td>
+      </tr><tr data-file-row data-file-path=".github/ISSUE_TEMPLATE/feature_request.yml" data-file-dir=".github/ISSUE_TEMPLATE" data-file-summary="New feature request form." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>.github/ISSUE_TEMPLATE/feature_request.yml</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-added">added</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+22</span><span class="diff-del">-0</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:100%"></span><span class="diff-bar-del" style="width:0%"></span></span></span></td>
+        <td><span data-source="ai">New feature request form.</span></td>
+      </tr><tr data-file-row data-file-path="AGENTS.md" data-file-dir="." data-file-summary="Tells agents to write everything in English except docs/ja/." data-starting-point="true" data-has-risk="false">
+        <td>
+          <code>AGENTS.md</code>
+          <span class="mini-pill mini-pill-priority">Starting point</span>
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+1</span><span class="diff-del">-1</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">Tells agents to write everything in English except docs/ja/.</span></td>
+      </tr><tr data-file-row data-file-path="CONTRIBUTING.md" data-file-dir="." data-file-summary="States the document language, the beta status, and how to update translations." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>CONTRIBUTING.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+2</span><span class="diff-del">-1</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:67%"></span><span class="diff-bar-del" style="width:33%"></span></span></span></td>
+        <td><span data-source="ai">States the document language, the beta status, and how to update translations.</span></td>
+      </tr><tr data-file-row data-file-path="README.md" data-file-dir="." data-file-summary="Links to the Japanese README at its new path." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>README.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+1</span><span class="diff-del">-1</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">Links to the Japanese README at its new path.</span></td>
+      </tr><tr data-file-row data-file-path="SECURITY.md" data-file-dir="." data-file-summary="Names the latest beta as the supported version for now." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>SECURITY.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+1</span><span class="diff-del">-1</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">Names the latest beta as the supported version for now.</span></td>
+      </tr><tr data-file-row data-file-path="docs/CONCEPT.md" data-file-dir="docs" data-file-summary="The concept document, now in English." data-starting-point="true" data-has-risk="false">
+        <td>
+          <code>docs/CONCEPT.md</code>
+          <span class="mini-pill mini-pill-priority">Starting point</span>
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+122</span><span class="diff-del">-120</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">The concept document, now in English.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0001-where-information-lives.md" data-file-dir="docs/adr" data-file-summary="English translation: where information lives." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0001-where-information-lives.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+33</span><span class="diff-del">-33</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: where information lives.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0002-board-checks-behavior-against-purpose.md" data-file-dir="docs/adr" data-file-summary="English translation: the board checks behavior against purpose." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0002-board-checks-behavior-against-purpose.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+25</span><span class="diff-del">-25</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: the board checks behavior against purpose.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0003-untrusted-ai-output.md" data-file-dir="docs/adr" data-file-summary="English translation: AI output is untrusted." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0003-untrusted-ai-output.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+23</span><span class="diff-del">-23</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: AI output is untrusted.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0004-shared-core-and-packaging.md" data-file-dir="docs/adr" data-file-summary="English translation: shared core and packaging." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0004-shared-core-and-packaging.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+40</span><span class="diff-del">-40</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: shared core and packaging.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0005-deterministic-shallow-analysis.md" data-file-dir="docs/adr" data-file-summary="English translation: deterministic, shallow analysis." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0005-deterministic-shallow-analysis.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+33</span><span class="diff-del">-33</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: deterministic, shallow analysis.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0006-auto-generation-on-github-actions.md" data-file-dir="docs/adr" data-file-summary="English translation: automatic generation on GitHub Actions." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0006-auto-generation-on-github-actions.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+28</span><span class="diff-del">-28</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: automatic generation on GitHub Actions.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0007-team-server.md" data-file-dir="docs/adr" data-file-summary="English translation: the team server." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0007-team-server.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+25</span><span class="diff-del">-25</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: the team server.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0008-manual-generation-via-mcp.md" data-file-dir="docs/adr" data-file-summary="English translation: manual generation through MCP." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0008-manual-generation-via-mcp.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+29</span><span class="diff-del">-29</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: manual generation through MCP.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0009-llm-usage-and-terms.md" data-file-dir="docs/adr" data-file-summary="English translation: LLM usage and terms." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0009-llm-usage-and-terms.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+20</span><span class="diff-del">-20</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: LLM usage and terms.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0010-test-strategy.md" data-file-dir="docs/adr" data-file-summary="English translation: test strategy." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0010-test-strategy.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+31</span><span class="diff-del">-31</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: test strategy.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0011-oracle-first-development.md" data-file-dir="docs/adr" data-file-summary="English translation: oracle-first development." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0011-oracle-first-development.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+26</span><span class="diff-del">-26</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: oracle-first development.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0012-agent-harness.md" data-file-dir="docs/adr" data-file-summary="English translation: the agent harness." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0012-agent-harness.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+26</span><span class="diff-del">-26</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: the agent harness.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0013-require-adr-for-design-decisions.md" data-file-dir="docs/adr" data-file-summary="English translation: requiring ADRs for design decisions." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0013-require-adr-for-design-decisions.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+16</span><span class="diff-del">-16</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: requiring ADRs for design decisions.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0014-pre-pr-cross-model-review.md" data-file-dir="docs/adr" data-file-summary="English translation: cross-model review before a PR." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0014-pre-pr-cross-model-review.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+61</span><span class="diff-del">-61</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: cross-model review before a PR.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0015-safety-gate-worktrees-and-shell-variables.md" data-file-dir="docs/adr" data-file-summary="English translation: Safety Gate, worktrees and shell variables." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0015-safety-gate-worktrees-and-shell-variables.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+21</span><span class="diff-del">-21</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: Safety Gate, worktrees and shell variables.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0016-mapping-behavior-to-verification.md" data-file-dir="docs/adr" data-file-summary="English translation: mapping behavior to verification." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0016-mapping-behavior-to-verification.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+50</span><span class="diff-del">-50</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: mapping behavior to verification.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0017-approve-laws-through-a-lock-file.md" data-file-dir="docs/adr" data-file-summary="English translation: approving laws through a lock file." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0017-approve-laws-through-a-lock-file.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+26</span><span class="diff-del">-26</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: approving laws through a lock file.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0018-issue-prioritization-and-execution-order.md" data-file-dir="docs/adr" data-file-summary="English translation: issue priority and execution order." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0018-issue-prioritization-and-execution-order.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+22</span><span class="diff-del">-22</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: issue priority and execution order.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0019-agent-context-principles.md" data-file-dir="docs/adr" data-file-summary="English translation: principles for agent context." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0019-agent-context-principles.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+39</span><span class="diff-del">-39</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: principles for agent context.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0020-where-the-purpose-comes-from.md" data-file-dir="docs/adr" data-file-summary="English translation: where the purpose comes from." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0020-where-the-purpose-comes-from.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+18</span><span class="diff-del">-18</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: where the purpose comes from.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0021-oracle-or-unit-test.md" data-file-dir="docs/adr" data-file-summary="English translation: oracle or unit test." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0021-oracle-or-unit-test.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+41</span><span class="diff-del">-41</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: oracle or unit test.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0022-board-publishing-roadmap.md" data-file-dir="docs/adr" data-file-summary="English translation: board publishing roadmap." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0022-board-publishing-roadmap.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+44</span><span class="diff-del">-44</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: board publishing roadmap.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0023-local-dogfooding-loop.md" data-file-dir="docs/adr" data-file-summary="English translation: local dogfooding loop." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0023-local-dogfooding-loop.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+25</span><span class="diff-del">-25</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: local dogfooding loop.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0024-publish-board-via-mcp.md" data-file-dir="docs/adr" data-file-summary="English translation: publishing through MCP." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0024-publish-board-via-mcp.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+25</span><span class="diff-del">-25</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: publishing through MCP.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0025-public-api-surface-from-config.md" data-file-dir="docs/adr" data-file-summary="English translation: public API surface from configuration." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0025-public-api-surface-from-config.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+43</span><span class="diff-del">-43</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: public API surface from configuration.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0026-language-support-tiers.md" data-file-dir="docs/adr" data-file-summary="English translation: language support tiers." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0026-language-support-tiers.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+27</span><span class="diff-del">-27</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: language support tiers.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0027-export-changes-as-facts.md" data-file-dir="docs/adr" data-file-summary="English translation: export changes as facts." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0027-export-changes-as-facts.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+24</span><span class="diff-del">-24</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: export changes as facts.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0028-first-release-as-npm-mcp-server.md" data-file-dir="docs/adr" data-file-summary="English translation: first release as an npm MCP server." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0028-first-release-as-npm-mcp-server.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+41</span><span class="diff-del">-41</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: first release as an npm MCP server.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0029-name-the-product-behavvy.md" data-file-dir="docs/adr" data-file-summary="English translation: naming the product." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0029-name-the-product-behavvy.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+29</span><span class="diff-del">-29</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: naming the product.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0030-refuse-private-pages.md" data-file-dir="docs/adr" data-file-summary="English translation: refusing Pages for non-public repositories." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0030-refuse-private-pages.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+21</span><span class="diff-del">-21</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: refusing Pages for non-public repositories.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0031-scope-gap-runs-and-report-failures.md" data-file-dir="docs/adr" data-file-summary="English translation: scope of gap runs." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0031-scope-gap-runs-and-report-failures.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+20</span><span class="diff-del">-20</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: scope of gap runs.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0032-do-not-judge-relative-writes-after-cd.md" data-file-dir="docs/adr" data-file-summary="English translation: relative writes after cd." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0032-do-not-judge-relative-writes-after-cd.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+12</span><span class="diff-del">-12</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: relative writes after cd.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0033-support-policy-per-language.md" data-file-dir="docs/adr" data-file-summary="English translation: support policy per language." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0033-support-policy-per-language.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+22</span><span class="diff-del">-22</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: support policy per language.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0034-pr-create-hook-as-a-command.md" data-file-dir="docs/adr" data-file-summary="English translation: the PR-create hook as a command." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0034-pr-create-hook-as-a-command.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+20</span><span class="diff-del">-20</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: the PR-create hook as a command.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0035-publish-from-tags-with-approval.md" data-file-dir="docs/adr" data-file-summary="English translation: publishing from tags (superseded by ADR-0036)." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0035-publish-from-tags-with-approval.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+19</span><span class="diff-del">-19</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: publishing from tags (superseded by ADR-0036).</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0036-stage-on-npm-and-approve-there.md" data-file-dir="docs/adr" data-file-summary="English translation: staging and approval on npm." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0036-stage-on-npm-and-approve-there.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+23</span><span class="diff-del">-23</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: staging and approval on npm.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0037-readme-for-users.md" data-file-dir="docs/adr" data-file-summary="English translation: the README for users." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0037-readme-for-users.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+23</span><span class="diff-del">-23</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: the README for users.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0038-cli-publishes-only-to-the-pr-repository.md" data-file-dir="docs/adr" data-file-summary="English translation: the CLI publishes only to the PR&#39;s repository." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0038-cli-publishes-only-to-the-pr-repository.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+14</span><span class="diff-del">-14</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: the CLI publishes only to the PR&#39;s repository.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0039-inert-text-in-the-sticky-comment.md" data-file-dir="docs/adr" data-file-summary="English translation: inert text in the sticky comment." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0039-inert-text-in-the-sticky-comment.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+24</span><span class="diff-del">-24</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: inert text in the sticky comment.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0040-a-board-is-about-a-change.md" data-file-dir="docs/adr" data-file-summary="English translation: a board is about a change." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0040-a-board-is-about-a-change.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+21</span><span class="diff-del">-21</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: a board is about a change.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0041-one-change-from-start-to-publish.md" data-file-dir="docs/adr" data-file-summary="English translation: one change from start to publish." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0041-one-change-from-start-to-publish.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+39</span><span class="diff-del">-39</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: one change from start to publish.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0042-analysis-settings-from-the-base.md" data-file-dir="docs/adr" data-file-summary="English translation: analysis settings from the base." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0042-analysis-settings-from-the-base.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+25</span><span class="diff-del">-25</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: analysis settings from the base.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0043-signals-carry-values.md" data-file-dir="docs/adr" data-file-summary="English translation: signals carry values." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0043-signals-carry-values.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+21</span><span class="diff-del">-21</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: signals carry values.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0044-diffs-from-the-clone.md" data-file-dir="docs/adr" data-file-summary="English translation: diffs from the clone." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0044-diffs-from-the-clone.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+26</span><span class="diff-del">-26</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: diffs from the clone.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0045-ignore-and-tests-lists.md" data-file-dir="docs/adr" data-file-summary="English translation: ignore and tests lists." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0045-ignore-and-tests-lists.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+38</span><span class="diff-del">-38</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: ignore and tests lists.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0046-core-without-pull-requests-or-github.md" data-file-dir="docs/adr" data-file-summary="English translation: a core without PRs or GitHub." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0046-core-without-pull-requests-or-github.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+20</span><span class="diff-del">-20</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: a core without PRs or GitHub.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0047-one-board-per-change.md" data-file-dir="docs/adr" data-file-summary="English translation: one board per change." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0047-one-board-per-change.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+43</span><span class="diff-del">-43</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: one board per change.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0048-private-boards-as-actions-artifacts.md" data-file-dir="docs/adr" data-file-summary="English translation: private boards as Actions Artifacts." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>docs/adr/0048-private-boards-as-actions-artifacts.md</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+85</span><span class="diff-del">-85</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">English translation: private boards as Actions Artifacts.</span></td>
+      </tr><tr data-file-row data-file-path="docs/adr/0049-write-documents-in-english.md" data-file-dir="docs/adr" data-file-summary="New decision: English documents, Japanese translations in docs/ja/, and a one-time exception to ADR-0001." data-starting-point="true" data-has-risk="true">
+        <td>
+          <code>docs/adr/0049-write-documents-in-english.md</code>
+          <span class="mini-pill mini-pill-priority">Starting point</span>
+          <span class="mini-pill mini-pill-risk">Has risk</span>
+        </td>
+        <td><span class="file-status file-status-added">added</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+28</span><span class="diff-del">-0</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:100%"></span><span class="diff-bar-del" style="width:0%"></span></span></span></td>
+        <td><span data-source="ai">New decision: English documents, Japanese translations in docs/ja/, and a one-time exception to ADR-0001.</span></td>
+      </tr><tr data-file-row data-file-path="docs/ja/CONCEPT.md" data-file-dir="docs/ja" data-file-summary="The Japanese concept document at its new path, marked as a translation." data-starting-point="false" data-has-risk="true">
+        <td>
+          <code>docs/ja/CONCEPT.md</code>
+          
+          <span class="mini-pill mini-pill-risk">Has risk</span>
+        </td>
+        <td><span class="file-status file-status-added">added</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+216</span><span class="diff-del">-0</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:100%"></span><span class="diff-bar-del" style="width:0%"></span></span></span></td>
+        <td><span data-source="ai">The Japanese concept document at its new path, marked as a translation.</span></td>
+      </tr><tr data-file-row data-file-path="docs/ja/README.md" data-file-dir="docs/ja" data-file-summary="The Japanese README, moved from README.ja.md with its links adjusted." data-starting-point="false" data-has-risk="true">
+        <td>
+          <code>docs/ja/README.md</code>
+          
+          <span class="mini-pill mini-pill-risk">Has risk</span>
+        </td>
+        <td><span class="file-status file-status-renamed">renamed</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+3</span><span class="diff-del">-3</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">The Japanese README, moved from README.ja.md with its links adjusted.</span></td>
+      </tr><tr data-file-row data-file-path="oracles/validate/board-checks.oracle.test.ts" data-file-dir="oracles/validate" data-file-summary="A comment quotes the English ADR-0016; the laws are unchanged." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>oracles/validate/board-checks.oracle.test.ts</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+4</span><span class="diff-del">-4</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">A comment quotes the English ADR-0016; the laws are unchanged.</span></td>
+      </tr><tr data-file-row data-file-path="tests/acceptance/harness/doc-references.test.ts" data-file-dir="tests/acceptance/harness" data-file-summary="Expects English ADR headers and fails on Japanese in documents outside docs/ja/." data-starting-point="true" data-has-risk="false">
+        <td>
+          <code>tests/acceptance/harness/doc-references.test.ts</code>
+          <span class="mini-pill mini-pill-priority">Starting point</span>
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+25</span><span class="diff-del">-4</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:86%"></span><span class="diff-bar-del" style="width:14%"></span></span></span></td>
+        <td><span data-source="ai">Expects English ADR headers and fails on Japanese in documents outside docs/ja/.</span></td>
+      </tr><tr data-file-row data-file-path="tests/acceptance/harness/readme.test.ts" data-file-dir="tests/acceptance/harness" data-file-summary="Checks the Japanese README at its new path." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>tests/acceptance/harness/readme.test.ts</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+2</span><span class="diff-del">-2</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:50%"></span><span class="diff-bar-del" style="width:50%"></span></span></span></td>
+        <td><span data-source="ai">Checks the Japanese README at its new path.</span></td>
+      </tr><tr data-file-row data-file-path="tests/support/doc-references.ts" data-file-dir="tests/support" data-file-summary="Parses the Status and Date fields and no longer looks for README.ja.md at the root." data-starting-point="false" data-has-risk="false">
+        <td>
+          <code>tests/support/doc-references.ts</code>
+          
+          
+        </td>
+        <td><span class="file-status file-status-modified">modified</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+5</span><span class="diff-del">-7</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:42%"></span><span class="diff-bar-del" style="width:58%"></span></span></span></td>
+        <td><span data-source="ai">Parses the Status and Date fields and no longer looks for README.ja.md at the root.</span></td>
+      </tr></tbody>
+      </table>
+      <p class="muted empty-notice" data-file-empty hidden>No items match the active filter.</p>
+    </div>
+  </div>
+  <p class="muted">Excluded Files (Noise): 0</p>
+</section>
+    </div>
+    <div class="view-panel" id="panel-risks" data-view-panel="risks" role="tabpanel" aria-labelledby="tab-risks">
+      <section class="card" id="risks">
+  <div class="section-head">
+    <h2>Risk &amp; Side-Effect Signals (2)</h2>
+  </div>
+  <div class="toolbar">
+    <div class="filter-group" role="group" aria-label="Severity">
+      <span class="filter-label">Severity:</span>
+      <button type="button" class="filter-btn is-active" data-risk-severity-filter="all">All</button>
+      <button type="button" class="filter-btn" data-risk-severity-filter="high">High (0)</button>
+      <button type="button" class="filter-btn" data-risk-severity-filter="medium">Medium (1)</button>
+      <button type="button" class="filter-btn" data-risk-severity-filter="low">Low (1)</button>
+    </div>
+    <div class="filter-group" role="group" aria-label="Source">
+      <span class="filter-label">Source:</span>
+      <button type="button" class="filter-btn is-active" data-risk-source-filter="all">All</button>
+      <button type="button" class="filter-btn" data-risk-source-filter="fact">Fact (0)</button>
+      <button type="button" class="filter-btn" data-risk-source-filter="ai">AI Inference (2)</button>
+    </div>
+  </div>
+  <ul class="risk-list"><li class="risk risk-medium" data-risk-item data-severity="medium" data-source="ai">
+          <div class="risk-head">
+            <span class="badge badge-ai" data-source="ai">AI Inference</span>
+            <span class="sev-pill sev-medium">MEDIUM</span>
+            <span class="kind-pill">other</span>
+            <strong>Translations could differ in meaning from the originals</strong>
+          </div>
+          <p class="risk-detail">The ADRs are the authority the oracles cite. A model translated them and a second pass by the same model family compared all 49 documents. The authoring agent read the concept document and 8 ADRs side by side with the Japanese. No test checks meaning.</p>
+          <div class="evidence"><span class="evidence-label">Evidence:</span> <button type="button" class="evidence-chip" data-jump-file="docs/adr/0049-write-documents-in-english.md"><code>docs/adr/0049-write-documents-in-english.md</code></button></div>
+        </li><li class="risk risk-low" data-risk-item data-severity="low" data-source="ai">
+          <div class="risk-head">
+            <span class="badge badge-ai" data-source="ai">AI Inference</span>
+            <span class="sev-pill sev-low">LOW</span>
+            <span class="kind-pill">other</span>
+            <strong>The Japanese translations can fall behind</strong>
+          </div>
+          <p class="risk-detail">Tests compare the settings shown in both READMEs, but nothing compares the prose in docs/ja/ with the English versions.</p>
+          <div class="evidence"><span class="evidence-label">Evidence:</span> <button type="button" class="evidence-chip" data-jump-file="docs/ja/README.md"><code>docs/ja/README.md</code></button> <button type="button" class="evidence-chip" data-jump-file="docs/ja/CONCEPT.md"><code>docs/ja/CONCEPT.md</code></button></div>
+        </li></ul>
+  <p class="muted empty-notice" data-risk-empty hidden>No items match the active filter.</p>
+</section>
+      <section class="card" id="discrepancies" data-source="ai">
+  <div class="section-head">
+    <h2>Discrepancies with PR Description <span class="badge badge-ai" data-source="ai">AI Inference</span></h2>
+  </div>
+  <div class="two-col">
+    <div class="discrepancy-col">
+      <h3>Unexplained Changes (0)</h3>
+      <p class="muted">None</p>
+    </div>
+    <div class="discrepancy-col">
+      <h3>Unimplemented Claims (0)</h3>
+      <p class="muted">None</p>
+    </div>
+  </div>
+</section>
+    </div>
+  </main>
+  <script>(function () {
+  var root = document.documentElement;
+  root.classList.add("js-ready");
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"][data-view-tab]'));
+  var allBtn = document.querySelector("[data-view-all]");
+  var panels = Array.prototype.slice.call(document.querySelectorAll("[data-view-panel]"));
+  var currentView = "overview";
+  var lastTabView = "overview";
+
+  function activateView(viewId) {
+    var isAll = viewId === "all";
+    currentView = viewId;
+    if (!isAll) lastTabView = viewId;
+    tabs.forEach(function (tab, idx) {
+      var active = !isAll && tab.getAttribute("data-view-tab") === viewId;
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+      tab.setAttribute("tabindex", active || (isAll && idx === 0) ? "0" : "-1");
+      tab.classList.toggle("is-active", active);
+    });
+    if (allBtn) {
+      allBtn.setAttribute("aria-pressed", isAll ? "true" : "false");
+      allBtn.classList.toggle("is-active", isAll);
+    }
+    panels.forEach(function (panel) {
+      var panelId = panel.getAttribute("data-view-panel");
+      var show = isAll || panelId === viewId;
+      panel.hidden = !show;
+    });
+  }
+
+  tabs.forEach(function (tab, idx) {
+    tab.addEventListener("click", function () {
+      var target = tab.getAttribute("data-view-tab");
+      if (target) activateView(target);
+    });
+    tab.addEventListener("keydown", function (ev) {
+      if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
+      ev.preventDefault();
+      var nextIdx = (idx + (ev.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      var nextTab = tabs[nextIdx];
+      if (nextTab) {
+        nextTab.focus();
+        var target = nextTab.getAttribute("data-view-tab");
+        if (target) activateView(target);
+      }
+    });
+  });
+
+  if (allBtn) {
+    allBtn.addEventListener("click", function () {
+      activateView(currentView === "all" ? lastTabView : "all");
+    });
+  }
+
+  // Theme toggle
+  var themeBtn = document.querySelector("[data-theme-toggle]");
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var current = root.getAttribute("data-theme");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var next = current === "dark" ? "light" : current === "light" ? "dark" : prefersDark ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+    });
+  }
+
+  // File search & filters
+  var fileRows = Array.prototype.slice.call(document.querySelectorAll("[data-file-row]"));
+  var fileSearch = document.querySelector("[data-file-search]");
+  var fileFilterBtns = Array.prototype.slice.call(document.querySelectorAll("[data-file-filter]"));
+  var fileEmptyNotice = document.querySelector("[data-file-empty]");
+  var activeDirBanner = document.querySelector("[data-active-dir-banner]");
+  var activeDirLabel = document.querySelector("[data-active-dir-label]");
+  var clearDirBtn = document.querySelector("[data-clear-dir]");
+  var fileFilterState = { mode: "all", query: "", dir: "" };
+
+  function applyFileFilters() {
+    var visible = 0;
+    var q = fileFilterState.query.trim().toLowerCase();
+    fileRows.forEach(function (row) {
+      var path = (row.getAttribute("data-file-path") || "").toLowerCase();
+      var dir = row.getAttribute("data-file-dir") || "";
+      var summary = (row.getAttribute("data-file-summary") || "").toLowerCase();
+      var isStartingPoint = row.getAttribute("data-starting-point") === "true";
+      var hasRisk = row.getAttribute("data-has-risk") === "true";
+      var ok = true;
+      if (fileFilterState.mode === "starting-point" && !isStartingPoint) ok = false;
+      if (fileFilterState.mode === "risk" && !hasRisk) ok = false;
+      if (fileFilterState.dir && dir !== fileFilterState.dir) ok = false;
+      if (q && path.indexOf(q) === -1 && summary.indexOf(q) === -1) ok = false;
+      row.hidden = !ok;
+      if (ok) visible += 1;
+    });
+    if (fileEmptyNotice) fileEmptyNotice.hidden = visible > 0 || fileRows.length === 0;
+    if (activeDirBanner && activeDirLabel) {
+      activeDirBanner.hidden = !fileFilterState.dir;
+      activeDirLabel.textContent = fileFilterState.dir;
+    }
+    fileFilterBtns.forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-file-filter") === fileFilterState.mode);
+    });
+  }
+
+  fileFilterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      fileFilterState.mode = btn.getAttribute("data-file-filter") || "all";
+      applyFileFilters();
+    });
+  });
+
+  if (fileSearch) {
+    fileSearch.addEventListener("input", function () {
+      fileFilterState.query = fileSearch.value || "";
+      applyFileFilters();
+    });
+  }
+
+  if (clearDirBtn) {
+    clearDirBtn.addEventListener("click", function () {
+      fileFilterState.dir = "";
+      applyFileFilters();
+    });
+  }
+
+  // Risk filters
+  var riskItems = Array.prototype.slice.call(document.querySelectorAll("[data-risk-item]"));
+  var sevBtns = Array.prototype.slice.call(document.querySelectorAll("[data-risk-severity-filter]"));
+  var srcBtns = Array.prototype.slice.call(document.querySelectorAll("[data-risk-source-filter]"));
+  var riskEmptyNotice = document.querySelector("[data-risk-empty]");
+  var riskState = { severity: "all", source: "all" };
+
+  function applyRiskFilters() {
+    var visible = 0;
+    riskItems.forEach(function (item) {
+      var sev = item.getAttribute("data-severity");
+      var src = item.getAttribute("data-source");
+      var ok = (riskState.severity === "all" || sev === riskState.severity) &&
+               (riskState.source === "all" || src === riskState.source);
+      item.hidden = !ok;
+      if (ok) visible += 1;
+    });
+    if (riskEmptyNotice) riskEmptyNotice.hidden = visible > 0 || riskItems.length === 0;
+    sevBtns.forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-risk-severity-filter") === riskState.severity);
+    });
+    srcBtns.forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-risk-source-filter") === riskState.source);
+    });
+  }
+
+  sevBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      riskState.severity = btn.getAttribute("data-risk-severity-filter") || "all";
+      applyRiskFilters();
+    });
+  });
+
+  srcBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      riskState.source = btn.getAttribute("data-risk-source-filter") || "all";
+      applyRiskFilters();
+    });
+  });
+
+  // Jump helpers (view jump, file jump with pulse highlight, directory filter jump)
+  function jumpToFile(targetPath) {
+    activateView("reading");
+    fileFilterState.mode = "all";
+    fileFilterState.dir = "";
+    fileFilterState.query = "";
+    if (fileSearch) fileSearch.value = "";
+    applyFileFilters();
+    var matched = fileRows.find(function (row) {
+      return row.getAttribute("data-file-path") === targetPath;
+    });
+    if (matched) {
+      matched.classList.remove("is-highlighted");
+      void matched.offsetWidth;
+      matched.classList.add("is-highlighted");
+      matched.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  document.addEventListener("click", function (ev) {
+    var el = ev.target;
+    if (!(el instanceof Element)) return;
+    var jumpFileBtn = el.closest("[data-jump-file]");
+    if (jumpFileBtn) {
+      var targetPath = jumpFileBtn.getAttribute("data-jump-file");
+      if (targetPath) jumpToFile(targetPath);
+      return;
+    }
+    var dirBtn = el.closest("[data-filter-dir]");
+    if (dirBtn) {
+      var dir = dirBtn.getAttribute("data-filter-dir");
+      if (dir) {
+        activateView("reading");
+        fileFilterState.mode = "all";
+        fileFilterState.dir = dir;
+        applyFileFilters();
+      }
+      return;
+    }
+    var jumpViewBtn = el.closest("[data-jump-view]");
+    if (jumpViewBtn) {
+      var targetView = jumpViewBtn.getAttribute("data-jump-view");
+      if (targetView) activateView(targetView);
+    }
+  });
+
+  // SVG behaviorFlow node hover/focus/click inspector
+  var flowNodes = Array.prototype.slice.call(document.querySelectorAll(".behavior-flow-svg .flow-node"));
+  var flowEdges = Array.prototype.slice.call(document.querySelectorAll(".behavior-flow-svg .flow-edge"));
+  var nodeCards = Array.prototype.slice.call(document.querySelectorAll("[data-node-detail-card]"));
+  var flowHint = document.querySelector("[data-flow-inspector-hint]");
+
+  function focusFlowNode(nodeId) {
+    flowNodes.forEach(function (node) {
+      var id = node.getAttribute("data-node-id");
+      node.classList.toggle("is-active", id === nodeId);
+      node.classList.toggle("is-dimmed", Boolean(nodeId) && id !== nodeId);
+    });
+    flowEdges.forEach(function (edge) {
+      var linked = Boolean(nodeId) && (edge.getAttribute("data-from") === nodeId || edge.getAttribute("data-to") === nodeId);
+      edge.classList.toggle("is-active", linked);
+      edge.classList.toggle("is-dimmed", Boolean(nodeId) && !linked);
+    });
+    nodeCards.forEach(function (card) {
+      card.hidden = card.getAttribute("data-node-detail-card") !== nodeId;
+    });
+    if (flowHint) flowHint.hidden = Boolean(nodeId);
+  }
+
+  flowNodes.forEach(function (node) {
+    var id = node.getAttribute("data-node-id");
+    if (!id) return;
+    node.addEventListener("mouseenter", function () { focusFlowNode(id); });
+    node.addEventListener("focus", function () { focusFlowNode(id); });
+    node.addEventListener("click", function () { focusFlowNode(id); });
+    node.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        focusFlowNode(id);
+      }
+    });
+  });
+
+  // Initialize default view
+  activateView("overview");
+  applyFileFilters();
+  applyRiskFilters();
+})();</script>
+</body>
+</html>

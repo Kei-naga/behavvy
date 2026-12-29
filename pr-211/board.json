@@ -1,0 +1,1537 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T09:00:40.638Z",
+  "generation": {
+    "mode": "manual",
+    "generator": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "degraded": false,
+  "facts": {
+    "schemaVersion": 2,
+    "pr": {
+      "repo": "Kei-naga/behavvy",
+      "number": 211,
+      "title": "Write the documents in English and move the Japanese ones to docs/ja",
+      "body": "## Summary\n\nBehavvy is open source, but its concept document and ADRs were in Japanese, so contributors who do not read it could not learn why the design is the way it is. This pull request makes English the language of every document outside `docs/ja/`.\n\n- `docs/CONCEPT.md` and ADR-0001 through ADR-0048 are translated in place. Statuses and dates are unchanged.\n- `README.ja.md` moves to `docs/ja/README.md`, and the Japanese concept document to `docs/ja/CONCEPT.md`. Each links to its English version, which is the source of truth.\n- `AGENTS.md` and `CONTRIBUTING.md` state the new language rule. `CONTRIBUTING.md` and `SECURITY.md` now match the published beta.\n- New issue templates for bug reports and feature requests.\n\n## Behavior & Laws\n\n- Oracles / Laws: none changed. One oracle comment now quotes the English ADR-0016.\n- Acceptance tests: `doc-references.test.ts` expects the `Status` / `Date` header fields, and fails when a document outside `docs/ja/` contains Japanese. `readme.test.ts` reads the Japanese README at its new path.\n- `oracle-gaps` result (source, seed, remaining gaps): N/A, no owned code changed\n\n- [ ] This pull request changes `oracles/laws.lock.json` (law/behavior change — needs spec approval)\n- [x] This pull request does not change behavior (refactoring, docs, chore)\n\n## Design decisions\n\n- [ ] This pull request makes no design decision\n- [x] ADRs added or superseded: ADR-0049. It makes a one-time exception to ADR-0001's rule that the body of an accepted ADR is not rewritten. The Japanese originals stay in the Git history and decide if a translation disagrees with them.\n\n## Definition of Done\n\n- [x] The behavior and laws are approved and covered by oracles and/or acceptance tests\n- [x] `oracle-gaps` completed with 0 unresolved gaps on owned modules and passes `oracles-review` checks (or N/A)\n- [x] `npm run check` passes (including `lint:oracles` and `typecheck`)\n- [x] No `skip` / `only` / `test.fails` or disabled oracle lint rules remain\n- [x] Related documentation is updated\n\n## Notes for reviewers\n\n- Start with ADR-0049, then `AGENTS.md` and the tests. The other ADR diffs are translation only.\n- An AI agent wrote this. Gemini Helium (through agy) translated the documents. A script compared headings, lists, code spans, and ADR and issue numbers with the originals. A second Helium pass compared the meaning of all 49 documents, and Claude applied the findings that held up. Claude read only the concept document and 8 ADRs side by side with the Japanese; the rest rely on the agy pass.\n- Pre-PR agy review: 1 round, 0 findings.\n- Japanese that stays: the `language: ja` board labels and test data. Existing GitHub issues and label descriptions are not touched.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "url": "https://github.com/Kei-naga/behavvy/pull/211",
+      "author": "Kei-naga",
+      "baseSha": "0a5b98f8ae51e50cd3a1052e76ba9ceb65531444",
+      "headSha": "8324ce9c7af583b22c0f92a45cda03b1370247df"
+    },
+    "files": [
+      {
+        "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+        "status": "added",
+        "additions": 42,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 42
+          }
+        ]
+      },
+      {
+        "path": ".github/ISSUE_TEMPLATE/config.yml",
+        "status": "added",
+        "additions": 5,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 5
+          }
+        ]
+      },
+      {
+        "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+        "status": "added",
+        "additions": 22,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 22
+          }
+        ]
+      },
+      {
+        "path": "AGENTS.md",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 93,
+            "end": 97
+          }
+        ]
+      },
+      {
+        "path": "CONTRIBUTING.md",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 2,
+            "end": 8
+          },
+          {
+            "start": 59,
+            "end": 65
+          }
+        ]
+      },
+      {
+        "path": "README.md",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 6
+          }
+        ]
+      },
+      {
+        "path": "SECURITY.md",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 1,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 16,
+            "end": 19
+          }
+        ]
+      },
+      {
+        "path": "docs/CONCEPT.md",
+        "status": "modified",
+        "additions": 122,
+        "deletions": 120,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 216
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0001-where-information-lives.md",
+        "status": "modified",
+        "additions": 33,
+        "deletions": 33,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 40
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0002-board-checks-behavior-against-purpose.md",
+        "status": "modified",
+        "additions": 25,
+        "deletions": 25,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 32
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0003-untrusted-ai-output.md",
+        "status": "modified",
+        "additions": 23,
+        "deletions": 23,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 30
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0004-shared-core-and-packaging.md",
+        "status": "modified",
+        "additions": 40,
+        "deletions": 40,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 43
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0005-deterministic-shallow-analysis.md",
+        "status": "modified",
+        "additions": 33,
+        "deletions": 33,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 40
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0006-auto-generation-on-github-actions.md",
+        "status": "modified",
+        "additions": 28,
+        "deletions": 28,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 35
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0007-team-server.md",
+        "status": "modified",
+        "additions": 25,
+        "deletions": 25,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 32
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0008-manual-generation-via-mcp.md",
+        "status": "modified",
+        "additions": 29,
+        "deletions": 29,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 36
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0009-llm-usage-and-terms.md",
+        "status": "modified",
+        "additions": 20,
+        "deletions": 20,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 31
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0010-test-strategy.md",
+        "status": "modified",
+        "additions": 31,
+        "deletions": 31,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 38
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0011-oracle-first-development.md",
+        "status": "modified",
+        "additions": 26,
+        "deletions": 26,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 37
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0012-agent-harness.md",
+        "status": "modified",
+        "additions": 26,
+        "deletions": 26,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 33
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0013-require-adr-for-design-decisions.md",
+        "status": "modified",
+        "additions": 16,
+        "deletions": 16,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 23
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0014-pre-pr-cross-model-review.md",
+        "status": "modified",
+        "additions": 61,
+        "deletions": 61,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 74
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0015-safety-gate-worktrees-and-shell-variables.md",
+        "status": "modified",
+        "additions": 21,
+        "deletions": 21,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 29
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0016-mapping-behavior-to-verification.md",
+        "status": "modified",
+        "additions": 50,
+        "deletions": 50,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 50
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0017-approve-laws-through-a-lock-file.md",
+        "status": "modified",
+        "additions": 26,
+        "deletions": 26,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 35
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0018-issue-prioritization-and-execution-order.md",
+        "status": "modified",
+        "additions": 22,
+        "deletions": 22,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 31
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0019-agent-context-principles.md",
+        "status": "modified",
+        "additions": 39,
+        "deletions": 39,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 39
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0020-where-the-purpose-comes-from.md",
+        "status": "modified",
+        "additions": 18,
+        "deletions": 18,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 26
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0021-oracle-or-unit-test.md",
+        "status": "modified",
+        "additions": 41,
+        "deletions": 41,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 41
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0022-board-publishing-roadmap.md",
+        "status": "modified",
+        "additions": 44,
+        "deletions": 44,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 65
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0023-local-dogfooding-loop.md",
+        "status": "modified",
+        "additions": 25,
+        "deletions": 25,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 34
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0024-publish-board-via-mcp.md",
+        "status": "modified",
+        "additions": 25,
+        "deletions": 25,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 34
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0025-public-api-surface-from-config.md",
+        "status": "modified",
+        "additions": 43,
+        "deletions": 43,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 51
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0026-language-support-tiers.md",
+        "status": "modified",
+        "additions": 27,
+        "deletions": 27,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 35
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0027-export-changes-as-facts.md",
+        "status": "modified",
+        "additions": 24,
+        "deletions": 24,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 34
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0028-first-release-as-npm-mcp-server.md",
+        "status": "modified",
+        "additions": 41,
+        "deletions": 41,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 50
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0029-name-the-product-behavvy.md",
+        "status": "modified",
+        "additions": 29,
+        "deletions": 29,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 36
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0030-refuse-private-pages.md",
+        "status": "modified",
+        "additions": 21,
+        "deletions": 21,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 29
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0031-scope-gap-runs-and-report-failures.md",
+        "status": "modified",
+        "additions": 20,
+        "deletions": 20,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 28
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0032-do-not-judge-relative-writes-after-cd.md",
+        "status": "modified",
+        "additions": 12,
+        "deletions": 12,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 19
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0033-support-policy-per-language.md",
+        "status": "modified",
+        "additions": 22,
+        "deletions": 22,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 33
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0034-pr-create-hook-as-a-command.md",
+        "status": "modified",
+        "additions": 20,
+        "deletions": 20,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 28
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0035-publish-from-tags-with-approval.md",
+        "status": "modified",
+        "additions": 19,
+        "deletions": 19,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 27
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0036-stage-on-npm-and-approve-there.md",
+        "status": "modified",
+        "additions": 23,
+        "deletions": 23,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 32
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0037-readme-for-users.md",
+        "status": "modified",
+        "additions": 23,
+        "deletions": 23,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 31
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0038-cli-publishes-only-to-the-pr-repository.md",
+        "status": "modified",
+        "additions": 14,
+        "deletions": 14,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 21
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0039-inert-text-in-the-sticky-comment.md",
+        "status": "modified",
+        "additions": 24,
+        "deletions": 24,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 33
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0040-a-board-is-about-a-change.md",
+        "status": "modified",
+        "additions": 21,
+        "deletions": 21,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 29
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0041-one-change-from-start-to-publish.md",
+        "status": "modified",
+        "additions": 39,
+        "deletions": 39,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 39
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0042-analysis-settings-from-the-base.md",
+        "status": "modified",
+        "additions": 25,
+        "deletions": 25,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 34
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0043-signals-carry-values.md",
+        "status": "modified",
+        "additions": 21,
+        "deletions": 21,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 29
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0044-diffs-from-the-clone.md",
+        "status": "modified",
+        "additions": 26,
+        "deletions": 26,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 34
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0045-ignore-and-tests-lists.md",
+        "status": "modified",
+        "additions": 38,
+        "deletions": 38,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 38
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0046-core-without-pull-requests-or-github.md",
+        "status": "modified",
+        "additions": 20,
+        "deletions": 20,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 28
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0047-one-board-per-change.md",
+        "status": "modified",
+        "additions": 43,
+        "deletions": 43,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 43
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+        "status": "modified",
+        "additions": 85,
+        "deletions": 85,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 96
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0049-write-documents-in-english.md",
+        "status": "added",
+        "additions": 28,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 28
+          }
+        ]
+      },
+      {
+        "path": "docs/ja/CONCEPT.md",
+        "status": "added",
+        "additions": 216,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 216
+          }
+        ]
+      },
+      {
+        "path": "docs/ja/README.md",
+        "status": "renamed",
+        "previousPath": "README.ja.md",
+        "additions": 3,
+        "deletions": 3,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 12
+          },
+          {
+            "start": 174,
+            "end": 177
+          }
+        ]
+      },
+      {
+        "path": "oracles/validate/board-checks.oracle.test.ts",
+        "status": "modified",
+        "additions": 4,
+        "deletions": 4,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 31,
+            "end": 40
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/harness/doc-references.test.ts",
+        "status": "modified",
+        "additions": 25,
+        "deletions": 4,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 4
+          },
+          {
+            "start": 36,
+            "end": 42
+          },
+          {
+            "start": 232,
+            "end": 238
+          },
+          {
+            "start": 247,
+            "end": 253
+          },
+          {
+            "start": 266,
+            "end": 289
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/harness/readme.test.ts",
+        "status": "modified",
+        "additions": 2,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 42,
+            "end": 48
+          },
+          {
+            "start": 69,
+            "end": 75
+          }
+        ]
+      },
+      {
+        "path": "tests/support/doc-references.ts",
+        "status": "modified",
+        "additions": 5,
+        "deletions": 7,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 9,
+            "end": 16
+          },
+          {
+            "start": 38,
+            "end": 44
+          },
+          {
+            "start": 122,
+            "end": 134
+          }
+        ]
+      }
+    ],
+    "verificationFiles": [
+      "oracles/analyze/analyze-pr.oracle.test.ts",
+      "oracles/analyze/ci-deploy.oracle.test.ts",
+      "oracles/analyze/code-risks.oracle.test.ts",
+      "oracles/analyze/coverage.oracle.test.ts",
+      "oracles/analyze/dependency-graph.oracle.test.ts",
+      "oracles/analyze/export-changes.oracle.test.ts",
+      "oracles/analyze/file-handling.oracle.test.ts",
+      "oracles/analyze/module-dependency.oracle.test.ts",
+      "oracles/analyze/risk-file-roles.oracle.test.ts",
+      "oracles/analyze/schema-definition.oracle.test.ts",
+      "oracles/analyze/verification-changes.oracle.test.ts",
+      "oracles/publish/publish-board.oracle.test.ts",
+      "oracles/render/coverage.oracle.test.ts",
+      "oracles/render/exclusion.oracle.test.ts",
+      "oracles/render/export-changes.oracle.test.ts",
+      "oracles/validate/board-checks.oracle.test.ts",
+      "oracles/validate/validate-narrative.oracle.test.ts",
+      "src/cli/hooks/gh-pr-create.test.ts",
+      "src/cli/run-cli.test.ts",
+      "src/core/analyze/code-parser.test.ts",
+      "src/core/analyze/config.test.ts",
+      "src/core/analyze/constraint-signals.test.ts",
+      "src/core/analyze/file-roles.test.ts",
+      "src/core/analyze/glob.test.ts",
+      "src/core/analyze/languages.test.ts",
+      "src/core/analyze/risk-order.test.ts",
+      "src/core/analyze/verification-changes.test.ts",
+      "src/core/analyze/worktree.test.ts",
+      "src/core/ports/board-store.test.ts",
+      "src/core/ports/clock.test.ts",
+      "src/core/ports/scm.test.ts",
+      "src/core/publish/board-artifact.test.ts",
+      "src/core/publish/git-pages.test.ts",
+      "src/core/publish/sticky-comment.test.ts",
+      "src/core/publish/targets.test.ts",
+      "src/core/publish/workflow-file.test.ts",
+      "src/core/render/build-board.test.ts",
+      "src/core/render/render-flow-svg.test.ts",
+      "src/core/render/render-html.test.ts",
+      "src/core/render/sanitize.test.ts",
+      "src/core/render/signal-text.test.ts",
+      "src/core/scm/git-change.test.ts",
+      "src/core/scm/github.test.ts",
+      "src/core/validate/validate-narrative.test.ts",
+      "tests/acceptance/analyze/analyze-pr-deep.test.ts",
+      "tests/acceptance/analyze/analyze-pr.test.ts",
+      "tests/acceptance/analyze/base-settings.test.ts",
+      "tests/acceptance/cli/hook-pr-create.test.ts",
+      "tests/acceptance/cli/publish.test.ts",
+      "tests/acceptance/cli/run-cli.test.ts",
+      "tests/acceptance/collect/collect-pr.test.ts",
+      "tests/acceptance/harness/adr-lint-rules.test.ts",
+      "tests/acceptance/harness/adr-on-stop.test.ts",
+      "tests/acceptance/harness/agy-review-gate.test.ts",
+      "tests/acceptance/harness/antigravity-hooks.test.ts",
+      "tests/acceptance/harness/deterministic-execution.test.ts",
+      "tests/acceptance/harness/doc-references.test.ts",
+      "tests/acceptance/harness/oracle-gaps-report.test.ts",
+      "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+      "tests/acceptance/harness/oracle-laws.test.ts",
+      "tests/acceptance/harness/readme.test.ts",
+      "tests/acceptance/harness/safety-gate.test.ts",
+      "tests/acceptance/harness/session-start.test.ts",
+      "tests/acceptance/mcp/mcp-server.test.ts",
+      "tests/acceptance/mcp/mcp-stdio.test.ts",
+      "tests/acceptance/mcp/pinned-change.test.ts",
+      "tests/acceptance/mcp/publish-board.test.ts",
+      "tests/acceptance/render/render-board.snapshot.test.ts",
+      "tests/acceptance/render/render-board.test.ts",
+      "tests/contract/github-issue-comments.contract.test.ts",
+      "tests/contract/github-scm-client.contract.test.ts",
+      "tests/contract/schemas.contract.test.ts",
+      "tests/contract/validate-narrative.contract.test.ts",
+      "tests/support/builders/pr-builder.test.ts",
+      "tests/support/fakes/fixed-clock.test.ts",
+      "tests/support/world.test.ts"
+    ],
+    "risks": [],
+    "dependencyGraph": {
+      "modules": [
+        {
+          "id": ".",
+          "changed": true
+        },
+        {
+          "id": ".github/ISSUE_TEMPLATE",
+          "changed": true
+        },
+        {
+          "id": "docs",
+          "changed": true
+        },
+        {
+          "id": "docs/adr",
+          "changed": true
+        },
+        {
+          "id": "docs/ja",
+          "changed": true
+        },
+        {
+          "id": "oracles/validate",
+          "changed": true
+        },
+        {
+          "id": "src/core/analyze",
+          "changed": false
+        },
+        {
+          "id": "src/core/render",
+          "changed": false
+        },
+        {
+          "id": "src/core/schemas",
+          "changed": false
+        },
+        {
+          "id": "src/core/validate",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/analyze",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/cli",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/collect",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/harness",
+          "changed": true
+        },
+        {
+          "id": "tests/acceptance/mcp",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/render",
+          "changed": false
+        },
+        {
+          "id": "tests/support",
+          "changed": true
+        },
+        {
+          "id": "tests/support/fakes",
+          "changed": false
+        }
+      ],
+      "edges": [
+        {
+          "from": "oracles/validate",
+          "to": "src/core/render"
+        },
+        {
+          "from": "oracles/validate",
+          "to": "src/core/schemas"
+        },
+        {
+          "from": "oracles/validate",
+          "to": "src/core/validate"
+        },
+        {
+          "from": "tests/acceptance/analyze",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/cli",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/collect",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/harness",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "tests/acceptance/harness",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/mcp",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/acceptance/render",
+          "to": "tests/support"
+        },
+        {
+          "from": "tests/support",
+          "to": "tests/support/fakes"
+        }
+      ]
+    },
+    "stats": {
+      "totalFiles": 63,
+      "includedFiles": 63,
+      "excludedFiles": 0,
+      "totalAdditions": 1886,
+      "totalDeletions": 1551,
+      "truncated": false
+    }
+  },
+  "narrative": {
+    "schemaVersion": 2,
+    "summary": {
+      "headline": "Every document outside docs/ja/ is now in English, and a test keeps it that way.",
+      "why": "Behavvy is open source, but its concept document and ADRs were in Japanese. Contributors who do not read Japanese could not learn why the design is the way it is. The maintainer asked for English as the default, with the Japanese README and concept document kept under docs/ja/.",
+      "approach": "Translate the concept document and ADR-0001 to ADR-0048 in place, move the Japanese README and concept document to docs/ja/, record the one-time exception to the rule against rewriting accepted ADRs in ADR-0049, and check the document language in a test. Issue templates are added, and the contributor and security guides are updated for the published beta.",
+      "what": "Readers get the concept and all design decisions in English. The Japanese README opens at a new path. Agents and contributors are told to write documents in English, and the acceptance tests fail on Japanese text in documents outside docs/ja/. The product's runtime code is unchanged.",
+      "userImpact": {
+        "hasImpact": true,
+        "description": "Contributors read English documents and get issue forms. Links to README.ja.md from outside the repository stop working. People who run Behavvy see no change in the tool."
+      },
+      "evidence": [
+        {
+          "path": "docs/adr/0049-write-documents-in-english.md"
+        },
+        {
+          "path": "AGENTS.md",
+          "startLine": 96,
+          "endLine": 96
+        }
+      ]
+    },
+    "asIsToBe": [
+      {
+        "topic": "Language of the concept document and ADRs",
+        "actor": "Contributor",
+        "asIs": "docs/CONCEPT.md and 48 ADRs were in Japanese only.",
+        "toBe": "They are in English at the same paths. The Japanese ADR text remains only in the Git history. This serves the purpose of making the design readable to all contributors.",
+        "evidence": [
+          {
+            "path": "docs/CONCEPT.md"
+          },
+          {
+            "path": "docs/adr/0001-where-information-lives.md"
+          },
+          {
+            "path": "docs/adr/0049-write-documents-in-english.md"
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "tests/acceptance/harness/doc-references.test.ts",
+              "startLine": 269,
+              "endLine": 289
+            }
+          ]
+        }
+      },
+      {
+        "topic": "Where the Japanese documents live",
+        "actor": "Japanese reader",
+        "asIs": "The Japanese README was README.ja.md at the root, and the concept document existed only in Japanese at docs/CONCEPT.md.",
+        "toBe": "Both are in docs/ja/, linked to and from the English versions. The English versions are the source of truth. This serves the request to keep Japanese translations apart.",
+        "evidence": [
+          {
+            "path": "docs/ja/README.md"
+          },
+          {
+            "path": "docs/ja/CONCEPT.md"
+          },
+          {
+            "path": "README.md"
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "tests/acceptance/harness/readme.test.ts"
+            },
+            {
+              "path": "tests/acceptance/harness/doc-references.test.ts"
+            }
+          ]
+        }
+      },
+      {
+        "topic": "Rule for writing documents",
+        "actor": "Contributor or coding agent",
+        "asIs": "AGENTS.md told agents to write docs/ in Japanese, and ADR headers had to use Japanese field names.",
+        "toBe": "Documents are written in English, ADR headers must use Status and Date, and a change to README.md or docs/CONCEPT.md also updates docs/ja/. This keeps the documents readable after this change.",
+        "evidence": [
+          {
+            "path": "AGENTS.md",
+            "startLine": 96,
+            "endLine": 96
+          },
+          {
+            "path": "tests/support/doc-references.ts",
+            "startLine": 12,
+            "endLine": 13
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "tests/acceptance/harness/doc-references.test.ts"
+            }
+          ]
+        }
+      },
+      {
+        "topic": "Opening an issue",
+        "actor": "Issue reporter",
+        "asIs": "GitHub offered a blank issue with no template.",
+        "toBe": "GitHub offers a bug report form, a feature request form, and a link to private vulnerability reporting; blank issues remain available. This serves the wider goal of preparing the repository for open source contributors.",
+        "evidence": [
+          {
+            "path": ".github/ISSUE_TEMPLATE/bug_report.yml"
+          },
+          {
+            "path": ".github/ISSUE_TEMPLATE/feature_request.yml"
+          },
+          {
+            "path": ".github/ISSUE_TEMPLATE/config.yml"
+          }
+        ],
+        "verification": {
+          "status": "uncovered"
+        }
+      },
+      {
+        "topic": "Supported versions in the security policy",
+        "actor": "Vulnerability reporter",
+        "asIs": "Fixes went into main until the first release, although a beta was already published.",
+        "toBe": "While only betas are out, fixes go into the latest beta. This serves the documentation update, not the translation.",
+        "evidence": [
+          {
+            "path": "SECURITY.md",
+            "startLine": 19,
+            "endLine": 19
+          }
+        ],
+        "verification": {
+          "status": "uncovered"
+        }
+      }
+    ],
+    "discrepancies": {
+      "unexplainedChanges": [],
+      "unimplementedClaims": []
+    },
+    "readingGuide": {
+      "startingPoints": [
+        {
+          "path": "docs/adr/0049-write-documents-in-english.md",
+          "reason": "The decision and its exception to ADR-0001."
+        },
+        {
+          "path": "AGENTS.md",
+          "reason": "The new language rule agents follow."
+        },
+        {
+          "path": "tests/acceptance/harness/doc-references.test.ts",
+          "reason": "The check that documents outside docs/ja/ are in English."
+        },
+        {
+          "path": "docs/CONCEPT.md",
+          "reason": "The translated statement of goals and principles."
+        }
+      ],
+      "fileSummaries": [
+        {
+          "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+          "summary": "New bug report form."
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/config.yml",
+          "summary": "Allows blank issues and links to private vulnerability reporting."
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+          "summary": "New feature request form."
+        },
+        {
+          "path": "AGENTS.md",
+          "summary": "Tells agents to write everything in English except docs/ja/."
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "summary": "States the document language, the beta status, and how to update translations."
+        },
+        {
+          "path": "README.md",
+          "summary": "Links to the Japanese README at its new path."
+        },
+        {
+          "path": "SECURITY.md",
+          "summary": "Names the latest beta as the supported version for now."
+        },
+        {
+          "path": "docs/CONCEPT.md",
+          "summary": "The concept document, now in English."
+        },
+        {
+          "path": "docs/adr/0001-where-information-lives.md",
+          "summary": "English translation: where information lives."
+        },
+        {
+          "path": "docs/adr/0002-board-checks-behavior-against-purpose.md",
+          "summary": "English translation: the board checks behavior against purpose."
+        },
+        {
+          "path": "docs/adr/0003-untrusted-ai-output.md",
+          "summary": "English translation: AI output is untrusted."
+        },
+        {
+          "path": "docs/adr/0004-shared-core-and-packaging.md",
+          "summary": "English translation: shared core and packaging."
+        },
+        {
+          "path": "docs/adr/0005-deterministic-shallow-analysis.md",
+          "summary": "English translation: deterministic, shallow analysis."
+        },
+        {
+          "path": "docs/adr/0006-auto-generation-on-github-actions.md",
+          "summary": "English translation: automatic generation on GitHub Actions."
+        },
+        {
+          "path": "docs/adr/0007-team-server.md",
+          "summary": "English translation: the team server."
+        },
+        {
+          "path": "docs/adr/0008-manual-generation-via-mcp.md",
+          "summary": "English translation: manual generation through MCP."
+        },
+        {
+          "path": "docs/adr/0009-llm-usage-and-terms.md",
+          "summary": "English translation: LLM usage and terms."
+        },
+        {
+          "path": "docs/adr/0010-test-strategy.md",
+          "summary": "English translation: test strategy."
+        },
+        {
+          "path": "docs/adr/0011-oracle-first-development.md",
+          "summary": "English translation: oracle-first development."
+        },
+        {
+          "path": "docs/adr/0012-agent-harness.md",
+          "summary": "English translation: the agent harness."
+        },
+        {
+          "path": "docs/adr/0013-require-adr-for-design-decisions.md",
+          "summary": "English translation: requiring ADRs for design decisions."
+        },
+        {
+          "path": "docs/adr/0014-pre-pr-cross-model-review.md",
+          "summary": "English translation: cross-model review before a PR."
+        },
+        {
+          "path": "docs/adr/0015-safety-gate-worktrees-and-shell-variables.md",
+          "summary": "English translation: Safety Gate, worktrees and shell variables."
+        },
+        {
+          "path": "docs/adr/0016-mapping-behavior-to-verification.md",
+          "summary": "English translation: mapping behavior to verification."
+        },
+        {
+          "path": "docs/adr/0017-approve-laws-through-a-lock-file.md",
+          "summary": "English translation: approving laws through a lock file."
+        },
+        {
+          "path": "docs/adr/0018-issue-prioritization-and-execution-order.md",
+          "summary": "English translation: issue priority and execution order."
+        },
+        {
+          "path": "docs/adr/0019-agent-context-principles.md",
+          "summary": "English translation: principles for agent context."
+        },
+        {
+          "path": "docs/adr/0020-where-the-purpose-comes-from.md",
+          "summary": "English translation: where the purpose comes from."
+        },
+        {
+          "path": "docs/adr/0021-oracle-or-unit-test.md",
+          "summary": "English translation: oracle or unit test."
+        },
+        {
+          "path": "docs/adr/0022-board-publishing-roadmap.md",
+          "summary": "English translation: board publishing roadmap."
+        },
+        {
+          "path": "docs/adr/0023-local-dogfooding-loop.md",
+          "summary": "English translation: local dogfooding loop."
+        },
+        {
+          "path": "docs/adr/0024-publish-board-via-mcp.md",
+          "summary": "English translation: publishing through MCP."
+        },
+        {
+          "path": "docs/adr/0025-public-api-surface-from-config.md",
+          "summary": "English translation: public API surface from configuration."
+        },
+        {
+          "path": "docs/adr/0026-language-support-tiers.md",
+          "summary": "English translation: language support tiers."
+        },
+        {
+          "path": "docs/adr/0027-export-changes-as-facts.md",
+          "summary": "English translation: export changes as facts."
+        },
+        {
+          "path": "docs/adr/0028-first-release-as-npm-mcp-server.md",
+          "summary": "English translation: first release as an npm MCP server."
+        },
+        {
+          "path": "docs/adr/0029-name-the-product-behavvy.md",
+          "summary": "English translation: naming the product."
+        },
+        {
+          "path": "docs/adr/0030-refuse-private-pages.md",
+          "summary": "English translation: refusing Pages for non-public repositories."
+        },
+        {
+          "path": "docs/adr/0031-scope-gap-runs-and-report-failures.md",
+          "summary": "English translation: scope of gap runs."
+        },
+        {
+          "path": "docs/adr/0032-do-not-judge-relative-writes-after-cd.md",
+          "summary": "English translation: relative writes after cd."
+        },
+        {
+          "path": "docs/adr/0033-support-policy-per-language.md",
+          "summary": "English translation: support policy per language."
+        },
+        {
+          "path": "docs/adr/0034-pr-create-hook-as-a-command.md",
+          "summary": "English translation: the PR-create hook as a command."
+        },
+        {
+          "path": "docs/adr/0035-publish-from-tags-with-approval.md",
+          "summary": "English translation: publishing from tags (superseded by ADR-0036)."
+        },
+        {
+          "path": "docs/adr/0036-stage-on-npm-and-approve-there.md",
+          "summary": "English translation: staging and approval on npm."
+        },
+        {
+          "path": "docs/adr/0037-readme-for-users.md",
+          "summary": "English translation: the README for users."
+        },
+        {
+          "path": "docs/adr/0038-cli-publishes-only-to-the-pr-repository.md",
+          "summary": "English translation: the CLI publishes only to the PR's repository."
+        },
+        {
+          "path": "docs/adr/0039-inert-text-in-the-sticky-comment.md",
+          "summary": "English translation: inert text in the sticky comment."
+        },
+        {
+          "path": "docs/adr/0040-a-board-is-about-a-change.md",
+          "summary": "English translation: a board is about a change."
+        },
+        {
+          "path": "docs/adr/0041-one-change-from-start-to-publish.md",
+          "summary": "English translation: one change from start to publish."
+        },
+        {
+          "path": "docs/adr/0042-analysis-settings-from-the-base.md",
+          "summary": "English translation: analysis settings from the base."
+        },
+        {
+          "path": "docs/adr/0043-signals-carry-values.md",
+          "summary": "English translation: signals carry values."
+        },
+        {
+          "path": "docs/adr/0044-diffs-from-the-clone.md",
+          "summary": "English translation: diffs from the clone."
+        },
+        {
+          "path": "docs/adr/0045-ignore-and-tests-lists.md",
+          "summary": "English translation: ignore and tests lists."
+        },
+        {
+          "path": "docs/adr/0046-core-without-pull-requests-or-github.md",
+          "summary": "English translation: a core without PRs or GitHub."
+        },
+        {
+          "path": "docs/adr/0047-one-board-per-change.md",
+          "summary": "English translation: one board per change."
+        },
+        {
+          "path": "docs/adr/0048-private-boards-as-actions-artifacts.md",
+          "summary": "English translation: private boards as Actions Artifacts."
+        },
+        {
+          "path": "docs/adr/0049-write-documents-in-english.md",
+          "summary": "New decision: English documents, Japanese translations in docs/ja/, and a one-time exception to ADR-0001."
+        },
+        {
+          "path": "docs/ja/CONCEPT.md",
+          "summary": "The Japanese concept document at its new path, marked as a translation."
+        },
+        {
+          "path": "docs/ja/README.md",
+          "summary": "The Japanese README, moved from README.ja.md with its links adjusted."
+        },
+        {
+          "path": "oracles/validate/board-checks.oracle.test.ts",
+          "summary": "A comment quotes the English ADR-0016; the laws are unchanged."
+        },
+        {
+          "path": "tests/acceptance/harness/doc-references.test.ts",
+          "summary": "Expects English ADR headers and fails on Japanese in documents outside docs/ja/."
+        },
+        {
+          "path": "tests/acceptance/harness/readme.test.ts",
+          "summary": "Checks the Japanese README at its new path."
+        },
+        {
+          "path": "tests/support/doc-references.ts",
+          "summary": "Parses the Status and Date fields and no longer looks for README.ja.md at the root."
+        }
+      ]
+    },
+    "risks": [
+      {
+        "kind": "other",
+        "severity": "medium",
+        "title": "Translations could differ in meaning from the originals",
+        "detail": "The ADRs are the authority the oracles cite. A model translated them and a second pass by the same model family compared all 49 documents. The authoring agent read the concept document and 8 ADRs side by side with the Japanese. No test checks meaning.",
+        "evidence": [
+          {
+            "path": "docs/adr/0049-write-documents-in-english.md"
+          }
+        ]
+      },
+      {
+        "kind": "other",
+        "severity": "low",
+        "title": "The Japanese translations can fall behind",
+        "detail": "Tests compare the settings shown in both READMEs, but nothing compares the prose in docs/ja/ with the English versions.",
+        "evidence": [
+          {
+            "path": "docs/ja/README.md"
+          },
+          {
+            "path": "docs/ja/CONCEPT.md"
+          }
+        ]
+      }
+    ]
+  }
+}
