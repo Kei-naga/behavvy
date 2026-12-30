@@ -10,7 +10,7 @@ const directories = new Set<string>();
 let made = 0;
 
 const inside = (dir: string) => {
-  const prefix = path.join(dir, path.sep);
+  const prefix = path.join(path.resolve(dir), path.sep);
   return (name: string): boolean => name.startsWith(prefix);
 };
 
@@ -34,7 +34,10 @@ export async function mkdtemp(prefix: string): Promise<string> {
   return dir;
 }
 
-export async function mkdir(dir: string, { recursive }: { recursive: true }): Promise<void> {
+export async function mkdir(
+  dir: string,
+  { recursive = false }: { recursive?: boolean } = {},
+): Promise<void> {
   if (!recursive) throw new Error("The files in memory only know a recursive mkdir.");
   for (let at = path.resolve(dir); !directories.has(at); at = path.dirname(at)) {
     if (at === path.dirname(at)) return;
