@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T03:56:36.418Z",
+  "generation": {
+    "mode": "manual",
+    "generator": "mcp-client",
+    "model": "claude-opus-5-6"
+  },
+  "degraded": false,
+  "facts": {
+    "schemaVersion": 2,
+    "pr": {
+      "repo": "Kei-naga/behavvy",
+      "number": 213,
+      "title": "Keep the files of the publish oracle in memory",
+      "body": "## Summary\n\n`publish-board.oracle.test.ts` is one of the slowest oracles, and the gap check runs it again for each mutant. One run drives 431 histories with 1,370 operations and opens about 500 real worktree directories. In a CPU profile on Windows, about three quarters of the time was reading those files.\n\nThe files of those worktrees are now held in memory (`oracles/publish/memory-fs.ts`), as the fake remote already was. One run of the oracle on Windows went from 10.3 s to 0.7 s. The Linux runner reads files faster (this oracle takes 2.5 to 3.4 s there), so expect a smaller gain in CI. The full `oracle-gaps` run of this pull request shows it.\n\nRelated to #95.\n\n## Behavior & Laws\n\n- Oracles / Laws: the four laws of `publish-board.oracle.test.ts` are reused as they are. The histories, run counts, model, checks and calibrations did not change. Only the driver's files did.\n- Acceptance tests: none changed\n- `oracle-gaps` result (source, seed, remaining gaps): `board-workflow.ts`, `publish-board.ts` and `visibility.ts` in `src/core/publish/`, seed 42: 176 mutants, 176 killed, 0 gaps\n\n- [ ] This pull request changes `oracles/laws.lock.json` (law/behavior change — needs spec approval)\n- [x] This pull request does not change behavior (refactoring, docs, chore)\n\n## Design decisions\n\n- [x] This pull request makes no design decision\n- [ ] ADRs added or superseded:\n\n## Definition of Done\n\n- [x] The behavior and laws are approved and covered by oracles and/or acceptance tests\n- [x] `oracle-gaps` completed with 0 unresolved gaps on owned modules and passes `oracles-review` checks (or N/A)\n- [x] `npm run check` passes (including `lint:oracles` and `typecheck`)\n- [x] No `skip` / `only` / `test.fails` or disabled oracle lint rules remain\n- [x] Related documentation is updated\n\n## Notes for reviewers\n\n- **What this oracle no longer covers:** writing through a real file system. `git-pages.test.ts`, `targets.test.ts`, and the CLI and MCP acceptance tests publish to Pages and to `behavvy-boards` through real files and real git.\n- The memory has only the five functions that publishing uses. Production that starts to use another one fails in the oracle and does not reach the disk.\n- A script ran the same 17 operations against the memory and against `node:fs/promises`, including writing without a directory and removing a missing file. The results and error codes were the same.\n- agy review: 1 round, 2 low findings, both fixed: `mkdir` without options, and an unresolved path in `readTree`.\n- An AI agent wrote this change.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "url": "https://github.com/Kei-naga/behavvy/pull/213",
+      "author": "Kei-naga",
+      "baseSha": "3547e576288ddb3927c1a87194fb66d26d073df5",
+      "headSha": "0ab1f32aa86c3649f855cb7a0bb8182364f33c43"
+    },
+    "files": [
+      {
+        "path": "oracles/publish/fake-remote.ts",
+        "status": "modified",
+        "additions": 13,
+        "deletions": 24,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 10
+          },
+          {
+            "start": 26,
+            "end": 36
+          },
+          {
+            "start": 83,
+            "end": 94
+          },
+          {
+            "start": 114,
+            "end": 123
+          },
+          {
+            "start": 136,
+            "end": 147
+          }
+        ]
+      },
+      {
+        "path": "oracles/publish/memory-fs.ts",
+        "status": "added",
+        "additions": 75,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 75
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "mkdir",
+            "mkdtemp",
+            "readFile",
+            "readTree",
+            "rm",
+            "writeFile"
+          ]
+        }
+      },
+      {
+        "path": "oracles/publish/publish-board.oracle.test.ts",
+        "status": "modified",
+        "additions": 9,
+        "deletions": 2,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 33,
+            "end": 50
+          },
+          {
+            "start": 54,
+            "end": 63
+          }
+        ]
+      }
+    ],
+    "verificationFiles": [
+      "oracles/analyze/analyze-pr.oracle.test.ts",
+      "oracles/analyze/ci-deploy.oracle.test.ts",
+      "oracles/analyze/code-risks.oracle.test.ts",
+      "oracles/analyze/coverage.oracle.test.ts",
+      "oracles/analyze/dependency-graph.oracle.test.ts",
+      "oracles/analyze/export-changes.oracle.test.ts",
+      "oracles/analyze/file-handling.oracle.test.ts",
+      "oracles/analyze/module-dependency.oracle.test.ts",
+      "oracles/analyze/risk-file-roles.oracle.test.ts",
+      "oracles/analyze/schema-definition.oracle.test.ts",
+      "oracles/analyze/verification-changes.oracle.test.ts",
+      "oracles/publish/publish-board.oracle.test.ts",
+      "oracles/render/coverage.oracle.test.ts",
+      "oracles/render/exclusion.oracle.test.ts",
+      "oracles/render/export-changes.oracle.test.ts",
+      "oracles/validate/board-checks.oracle.test.ts",
+      "oracles/validate/validate-narrative.oracle.test.ts",
+      "src/cli/hooks/gh-pr-create.test.ts",
+      "src/cli/run-cli.test.ts",
+      "src/core/analyze/code-parser.test.ts",
+      "src/core/analyze/config.test.ts",
+      "src/core/analyze/constraint-signals.test.ts",
+      "src/core/analyze/file-roles.test.ts",
+      "src/core/analyze/glob.test.ts",
+      "src/core/analyze/languages.test.ts",
+      "src/core/analyze/risk-order.test.ts",
+      "src/core/analyze/verification-changes.test.ts",
+      "src/core/analyze/worktree.test.ts",
+      "src/core/ports/board-store.test.ts",
+      "src/core/ports/clock.test.ts",
+      "src/core/ports/scm.test.ts",
+      "src/core/publish/board-artifact.test.ts",
+      "src/core/publish/git-pages.test.ts",
+      "src/core/publish/sticky-comment.test.ts",
+      "src/core/publish/targets.test.ts",
+      "src/core/publish/workflow-file.test.ts",
+      "src/core/render/build-board.test.ts",
+      "src/core/render/render-flow-svg.test.ts",
+      "src/core/render/render-html.test.ts",
+      "src/core/render/sanitize.test.ts",
+      "src/core/render/signal-text.test.ts",
+      "src/core/scm/git-change.test.ts",
+      "src/core/scm/github.test.ts",
+      "src/core/validate/validate-narrative.test.ts",
+      "tests/acceptance/analyze/analyze-pr-deep.test.ts",
+      "tests/acceptance/analyze/analyze-pr.test.ts",
+      "tests/acceptance/analyze/base-settings.test.ts",
+      "tests/acceptance/cli/hook-pr-create.test.ts",
+      "tests/acceptance/cli/publish.test.ts",
+      "tests/acceptance/cli/run-cli.test.ts",
+      "tests/acceptance/collect/collect-pr.test.ts",
+      "tests/acceptance/harness/adr-lint-rules.test.ts",
+      "tests/acceptance/harness/adr-on-stop.test.ts",
+      "tests/acceptance/harness/agy-review-gate.test.ts",
+      "tests/acceptance/harness/antigravity-hooks.test.ts",
+      "tests/acceptance/harness/deterministic-execution.test.ts",
+      "tests/acceptance/harness/doc-references.test.ts",
+      "tests/acceptance/harness/oracle-gaps-report.test.ts",
+      "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+      "tests/acceptance/harness/oracle-laws.test.ts",
+      "tests/acceptance/harness/readme.test.ts",
+      "tests/acceptance/harness/safety-gate.test.ts",
+      "tests/acceptance/harness/session-start.test.ts",
+      "tests/acceptance/mcp/mcp-server.test.ts",
+      "tests/acceptance/mcp/mcp-stdio.test.ts",
+      "tests/acceptance/mcp/pinned-change.test.ts",
+      "tests/acceptance/mcp/publish-board.test.ts",
+      "tests/acceptance/render/render-board.snapshot.test.ts",
+      "tests/acceptance/render/render-board.test.ts",
+      "tests/contract/github-issue-comments.contract.test.ts",
+      "tests/contract/github-scm-client.contract.test.ts",
+      "tests/contract/schemas.contract.test.ts",
+      "tests/contract/validate-narrative.contract.test.ts",
+      "tests/support/builders/pr-builder.test.ts",
+      "tests/support/fakes/fixed-clock.test.ts",
+      "tests/support/world.test.ts"
+    ],
+    "risks": [],
+    "dependencyGraph": {
+      "modules": [
+        {
+          "id": "oracles/publish",
+          "changed": true
+        },
+        {
+          "id": "src/core",
+          "changed": false
+        }
+      ],
+      "edges": [
+        {
+          "from": "oracles/publish",
+          "to": "src/core"
+        }
+      ]
+    },
+    "stats": {
+      "totalFiles": 3,
+      "includedFiles": 3,
+      "excludedFiles": 0,
+      "totalAdditions": 97,
+      "totalDeletions": 26,
+      "truncated": false
+    }
+  },
+  "narrative": {
+    "schemaVersion": 2,
+    "summary": {
+      "headline": "The publish oracle checks the same laws on files held in memory instead of on real temporary directories.",
+      "why": "Full oracle-gaps runs in CI take 17 to 27 minutes, and the gap check runs an oracle again for each mutant. The publish oracle opened about 500 real directories in each run, and on Windows about three quarters of its time was reading files. The aim is to shorten the gap check without weakening the oracle.",
+      "approach": "Replace node:fs/promises in this one test file with an in-memory module, and let the fake git remote use the same files.",
+      "what": "A new memory-fs.ts provides the five file functions publishing uses and a way to list a directory. fake-remote.ts reads and writes through it, and the oracle mocks node:fs/promises with it.",
+      "userImpact": {
+        "hasImpact": false,
+        "description": "Production code does not change. Contributors wait less for the oracle and the gap check."
+      },
+      "evidence": [
+        {
+          "path": "oracles/publish/memory-fs.ts"
+        },
+        {
+          "path": "oracles/publish/fake-remote.ts"
+        },
+        {
+          "path": "oracles/publish/publish-board.oracle.test.ts"
+        }
+      ]
+    },
+    "asIsToBe": [
+      {
+        "topic": "Where the oracle's worktrees live",
+        "actor": "Contributor running the oracle or the gap check",
+        "asIs": "Production and the fake remote wrote, listed and removed files in real temporary directories. One run on Windows took about 10 seconds.",
+        "toBe": "They use files in memory, and one run on Windows takes about 0.7 seconds. Serves the aim of shortening the gap check; the gain in CI is not measured yet.",
+        "evidence": [
+          {
+            "path": "oracles/publish/memory-fs.ts"
+          },
+          {
+            "path": "oracles/publish/fake-remote.ts"
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "oracles/publish/publish-board.oracle.test.ts"
+            }
+          ]
+        }
+      },
+      {
+        "topic": "Publishing code that uses another file function",
+        "actor": "Contributor changing the publishing code",
+        "asIs": "Any function of node:fs/promises worked in the oracle, on the real disk.",
+        "toBe": "A function the memory does not have fails in the oracle until it is added. Serves the purpose by keeping the oracle off the disk.",
+        "evidence": [
+          {
+            "path": "oracles/publish/publish-board.oracle.test.ts"
+          },
+          {
+            "path": "oracles/publish/memory-fs.ts"
+          }
+        ],
+        "verification": {
+          "status": "uncovered"
+        }
+      }
+    ],
+    "discrepancies": {
+      "unexplainedChanges": [],
+      "unimplementedClaims": []
+    },
+    "readingGuide": {
+      "startingPoints": [
+        {
+          "path": "oracles/publish/memory-fs.ts",
+          "reason": "Decides how closely the files in memory follow real ones, such as failing when the directory is missing."
+        },
+        {
+          "path": "oracles/publish/fake-remote.ts",
+          "reason": "Shows that each git command does the same as before on the new files."
+        },
+        {
+          "path": "oracles/publish/publish-board.oracle.test.ts",
+          "reason": "Shows that only the mock and the prose changed, and not the laws, histories, model or checks."
+        }
+      ],
+      "fileSummaries": [
+        {
+          "path": "oracles/publish/memory-fs.ts",
+          "summary": "Holds files and directories in memory behind mkdtemp, mkdir, readFile, writeFile and rm."
+        },
+        {
+          "path": "oracles/publish/fake-remote.ts",
+          "summary": "The fake git commands read and write worktrees through the files in memory."
+        },
+        {
+          "path": "oracles/publish/publish-board.oracle.test.ts",
+          "summary": "Mocks node:fs/promises with the files in memory and names real files as outside its limits."
+        }
+      ]
+    },
+    "risks": [
+      {
+        "kind": "other",
+        "severity": "low",
+        "title": "This oracle no longer writes to a real file system",
+        "detail": "A difference between the memory and a real disk would go unnoticed here. A script compared 17 operations and found the same results and error codes, but it is not part of the repository. Tests beside the sources and in tests/acceptance publish through real files and real git.",
+        "evidence": [
+          {
+            "path": "oracles/publish/memory-fs.ts"
+          }
+        ]
+      }
+    ]
+  }
+}
