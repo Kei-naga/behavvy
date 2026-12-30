@@ -33,15 +33,18 @@
  *
  * The model keeps the boards on Pages and one record of `behavvy-boards`. It never sees the text of
  * a workflow: it names the runner, and the driver parses the YAML into the trigger, permissions,
- * runner, and steps that the ADR promises. Git is a fake that keeps the remote in memory.
+ * runner, and steps that the ADR promises. Git is a fake that keeps the remote in memory, and so are
+ * the files of its worktrees.
  *
  * Limits: up to four operations with two boards of one repository; one lost race per operation. A
  * clone of a fork (ADR-0038) and a moved head (ADR-0047) refuse every publish. Waiting for the
- * Artifact, the messages, and git itself belong to the tests beside the sources.
+ * Artifact, the messages, git itself, and real files belong to the tests beside the sources and in
+ * `tests/acceptance/`.
  */
 
 import { differs, type Observation, oracleProperty, pass, violation } from "@tanstack/oracles";
 import fc from "fast-check";
+import { vi } from "vitest";
 import { parse } from "yaml";
 import {
   type Board,
@@ -50,6 +53,10 @@ import {
   publishBoard,
 } from "../../src/core/index.js";
 import { CLONE, FakeRemote, type Files } from "./fake-remote.js";
+
+// Only the functions the memory has: production that starts to use another one fails here, and does
+// not reach the disk.
+vi.mock("node:fs/promises", () => import("./memory-fs.js"));
 
 const DECISION =
   "docs/adr/0048-private-boards-as-actions-artifacts.md; issue #204; Decision by Kei-naga (GitHub Kei-naga), 2026-12-27";
