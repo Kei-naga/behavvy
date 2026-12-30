@@ -9,6 +9,7 @@ import { discoverOwnedSources } from "./owned-sources.mjs";
 const FILES = [
   "scripts/run-gaps.mjs",
   "scripts/owned-sources.mjs",
+  "scripts/gap-shards.mjs",
   "vitest.oracle.config.ts",
   "tsconfig.json",
   ".github/workflows/oracle-gaps.yml",

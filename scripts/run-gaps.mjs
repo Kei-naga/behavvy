@@ -1,7 +1,9 @@
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import os from "node:os";
 import path from "node:path";
+import { mutantsOf, shardOf } from "./gap-shards.mjs";
 import { discoverOwnedSources } from "./owned-sources.mjs";
 
 const require = createRequire(import.meta.url);
@@ -16,17 +18,34 @@ function hasJsonFiles(dir) {
 }
 
 const passthroughArgs = process.argv.slice(2);
+// Only this script knows --shard, so it is not passed on.
+const shardAt = passthroughArgs.findIndex((arg) => /^--shard(=|$)/.test(arg));
+const [shardFlag, shardValue] =
+  shardAt < 0
+    ? []
+    : passthroughArgs.splice(shardAt, passthroughArgs[shardAt] === "--shard" ? 2 : 1);
+const shard = shardFlag && (shardValue ?? shardFlag.slice("--shard=".length));
 const hasFlag = (name) =>
   passthroughArgs.some((arg) => arg === `--${name}` || arg.startsWith(`--${name}=`));
 
+if (shard !== undefined && (hasFlag("source") || hasFlag("mutants"))) {
+  console.error(
+    "--shard splits the full run, so it cannot be combined with --source or --mutants.",
+  );
+  process.exit(1);
+}
+
 const args = ["--package", ".", "--config", "vitest.oracle.config.ts"];
 
+let owned = [];
+let sources = [];
 if (!hasFlag("source")) {
-  const sources = discoverOwnedSources(path.resolve("oracles"));
-  if (sources.length === 0) {
+  owned = discoverOwnedSources(path.resolve("oracles"));
+  if (owned.length === 0) {
     console.error("No owned sources declared in oracles/**/*oracle*.test.ts.");
     process.exit(1);
   }
+  sources = shard === undefined ? owned : shardOf(owned, shard, process.cwd());
   args.push("--source", sources.join(","));
 }
 
@@ -36,7 +55,15 @@ if (!hasFlag("seed")) {
 
 const defaultMutantsDir = path.resolve("oracles/mutants");
 if (!hasFlag("mutants") && hasJsonFiles(defaultMutantsDir)) {
-  args.push("--mutants", "oracles/mutants");
+  if (shard === undefined) {
+    args.push("--mutants", "oracles/mutants");
+  } else {
+    const mutants = mutantsOf(sources, owned, defaultMutantsDir);
+    const dir = mkdtempSync(path.join(os.tmpdir(), "behavvy-gap-mutants-"));
+    process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
+    writeFileSync(path.join(dir, "shard.json"), JSON.stringify(mutants));
+    args.push("--mutants", dir);
+  }
 }
 
 args.push(...passthroughArgs);

@@ -1,14 +1,15 @@
 // Keeps one GitHub issue open while oracle-gaps fails on main, and closes it when the check passes.
-//   node scripts/report-gaps.mjs <job result> <log file>
+//   node scripts/report-gaps.mjs <job result> <log file>...
 import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const TITLE = "oracle-gaps fails on main";
 const AUTHOR = "github-actions[bot]";
 const PAGE_SIZE = 100;
 const LOG_LINES = 50;
-// GitHub refuses an issue body over 65,536 characters.
-const LOG_CHARS = 20_000;
+// Shared by all logs, since GitHub refuses an issue body over 65,536 characters.
+const LOG_CHARS = 60_000;
 
 function client(env, fetch) {
   return async (method, route, body) => {
@@ -48,18 +49,25 @@ async function lastPassingCommit(api) {
   return runs.find((run) => run.event !== "pull_request")?.head_sha;
 }
 
-function excerpt(logPath) {
-  if (!existsSync(logPath)) return "The run left no log of the check. See the run.";
+function excerpt(logPath, chars) {
   const lines = readFileSync(logPath, "utf8").trimEnd().split(/\r?\n/);
   const gaps = lines.filter((line) => line.startsWith("oracle-gaps: gap "));
   const [heading, shown] =
     gaps.length > 0
       ? [`Gaps (at most ${LOG_LINES} lines shown):`, gaps.slice(0, LOG_LINES)]
       : ["No gap was named. The end of the log:", lines.slice(-LOG_LINES)];
-  return `${heading}\n\n~~~~text\n${shown.join("\n").slice(0, LOG_CHARS)}\n~~~~`;
+  return `${heading}\n\n~~~~text\n${shown.join("\n").slice(0, chars)}\n~~~~`;
 }
 
-function failureText({ repoUrl, runUrl, commit, passing, logPath }) {
+function excerpts(logPaths) {
+  const logs = logPaths.filter((logPath) => existsSync(logPath));
+  if (logs.length === 0) return ["The run left no log of the check. See the run."];
+  return logs.map(
+    (log) => `\`${path.basename(log)}\`: ${excerpt(log, Math.floor(LOG_CHARS / logs.length))}`,
+  );
+}
+
+function failureText({ repoUrl, runUrl, commit, passing, logPaths }) {
   return [
     `The full \`oracle-gaps\` run failed: ${runUrl}`,
     [
@@ -68,19 +76,19 @@ function failureText({ repoUrl, runUrl, commit, passing, logPath }) {
         ? `- Changes since the last passing full run: ${repoUrl}/compare/${passing}...${commit}`
         : "- No earlier full run passed.",
     ].join("\n"),
-    excerpt(logPath),
+    ...excerpts(logPaths),
     "This issue closes by itself when a full run on main passes.",
   ].join("\n\n");
 }
 
-export async function reportGaps({ result, logPath, env, fetch }) {
+export async function reportGaps({ result, logPaths, env, fetch }) {
   const api = client(env, fetch);
   const commit = env.GITHUB_SHA;
   const repoUrl = `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}`;
   const runUrl = `${repoUrl}/actions/runs/${env.GITHUB_RUN_ID}`;
   if (result === "failure") {
     const passing = await lastPassingCommit(api);
-    const body = failureText({ repoUrl, runUrl, commit, passing, logPath });
+    const body = failureText({ repoUrl, runUrl, commit, passing, logPaths });
     const [report] = await openReports(api);
     if (report) await api("POST", `/issues/${report.number}/comments`, { body });
     else await api("POST", "/issues", { title: TITLE, body });
@@ -95,6 +103,6 @@ export async function reportGaps({ result, logPath, env, fetch }) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [result, logPath] = process.argv.slice(2);
-  await reportGaps({ result, logPath, env: process.env, fetch });
+  const [result, ...logPaths] = process.argv.slice(2);
+  await reportGaps({ result, logPaths, env: process.env, fetch });
 }
