@@ -1,10 +1,10 @@
 /**
  * A GitHub remote held in memory, and the git commands that Behavvy publishes with. Worktrees are
- * real directories, since production writes the published files there itself.
+ * directories of `memory-fs.ts`, where production writes the published files itself.
  */
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { GitRunner } from "../../src/core/index.js";
+import { mkdir, readTree, rm, writeFile } from "./memory-fs.js";
 
 export type Files = Readonly<Record<string, string>>;
 
@@ -26,22 +26,11 @@ export const CLONE = "clone";
 // What an orphan branch must not carry into the published tree.
 const SOURCE: Tip = { commit: "source", files: { "src/app.ts": "export {};\n" } };
 
-function readFiles(dir: string): Files {
-  return Object.fromEntries(
-    readdirSync(dir, { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => {
-        const file = path.join(entry.parentPath, entry.name);
-        return [path.relative(dir, file).replaceAll("\\", "/"), readFileSync(file, "utf8")];
-      }),
-  );
-}
-
-function writeFiles(dir: string, files: Files): void {
+async function writeTree(dir: string, files: Files): Promise<void> {
   for (const [name, text] of Object.entries(files)) {
     const file = path.join(dir, name);
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, text, "utf8");
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, text);
   }
 }
 
@@ -94,12 +83,12 @@ export class FakeRemote {
     return this.commits.toString(16).padStart(40, "0");
   }
 
-  private run(
+  private async run(
     args: ReadonlyArray<string>,
     cwd: string,
     remotes: Readonly<Record<string, string>>,
     worktrees: Map<string, Worktree>,
-  ): string {
+  ): Promise<string> {
     const [command, ...rest] = args;
     const last = rest.at(-1) ?? "";
     if (["config", "ls-remote", "worktree"].includes(command ?? "") && cwd !== CLONE) {
@@ -125,10 +114,10 @@ export class FakeRemote {
     }
     const tree = worktrees.get(cwd);
     if (tree === undefined) throw new Error(`git ${args.join(" ")}: not a worktree: ${cwd}`);
-    const reset = (tip: Tip | undefined): string => {
+    const reset = async (tip: Tip | undefined): Promise<string> => {
       if (tip === undefined) throw new Error("git checkout: nothing was fetched");
-      for (const name of Object.keys(tree.index)) rmSync(path.join(cwd, name), { force: true });
-      writeFiles(cwd, tip.files);
+      for (const name of Object.keys(tree.index)) await rm(path.join(cwd, name), { force: true });
+      await writeTree(cwd, tip.files);
       tree.head = tip;
       tree.index = tip.files;
       return "";
@@ -147,12 +136,12 @@ export class FakeRemote {
         tree.index = {};
         return "";
       case "clean":
-        for (const name of Object.keys(readFiles(cwd))) {
-          if (tree.index[name] === undefined) rmSync(path.join(cwd, name));
+        for (const name of Object.keys(readTree(cwd))) {
+          if (tree.index[name] === undefined) await rm(path.join(cwd, name));
         }
         return "";
       case "add":
-        tree.index = readFiles(cwd);
+        tree.index = readTree(cwd);
         return "";
       case "status":
         return sameFiles(tree.index, tree.head?.files ?? {}) ? "" : " M files\n";
