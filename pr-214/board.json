@@ -1,0 +1,508 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T05:03:19.506Z",
+  "generation": {
+    "mode": "manual",
+    "generator": "mcp-client",
+    "model": "claude-opus-5-6"
+  },
+  "degraded": false,
+  "facts": {
+    "schemaVersion": 2,
+    "pr": {
+      "repo": "Kei-naga/behavvy",
+      "number": 214,
+      "title": "Split full oracle-gaps runs over three jobs",
+      "body": "## Summary\n\nA full `oracle-gaps` run takes 16 to 27 minutes in CI. The work is spread over 1,560 mutants in 15 owned files, so making a single oracle lighter did not help (#213). This pull request splits the run over three parallel jobs. The time it saves is not measured yet; the run of this pull request will show it.\n\n**Stacked on #212.** ADR-0050 there left this split for later. Merge #212 first.\n\n- `npm run test:gaps -- --shard 1/3` checks one third of the owned files. Each job works out the split from the `owns` declarations and the file sizes, so nobody keeps a list.\n- A split that could leave something unchecked fails: an empty shard, or an authored mutant of a file that no oracle owns.\n- The nightly failure issue shows the log of every failed job.\n\n## Behavior & Laws\n\n- Oracles / Laws: none changed\n- Acceptance tests: `oracle-gaps-shards.test.ts` (new), `oracle-gaps-report.test.ts`, `oracle-gaps-scope.test.ts`\n- `oracle-gaps` result (source, seed, remaining gaps): no oracle or owned code changed. Shard 2/3 run locally with seed 42: 489 mutants, 489 killed, 0 gaps. CI runs all three.\n\n- [ ] This pull request changes `oracles/laws.lock.json` (law/behavior change — needs spec approval)\n- [x] This pull request does not change behavior (refactoring, docs, chore)\n\n## Design decisions\n\n- [ ] This pull request makes no design decision\n- [x] ADRs added or superseded: ADR-0051 added\n\n## Definition of Done\n\n- [x] The behavior and laws are approved and covered by oracles and/or acceptance tests\n- [x] `oracle-gaps` completed with 0 unresolved gaps on owned modules and passes `oracles-review` checks (or N/A)\n- [x] `npm run check` passes (including `lint:oracles` and `typecheck`)\n- [x] No `skip` / `only` / `test.fails` or disabled oracle lint rules remain\n- [x] Related documentation is updated\n\n## Notes for reviewers\n\n- **Check that nothing is lost:** the mutant counts of the three jobs should add up to the 1,560 of the last full run.\n- Three jobs, not four: `analyze-pr.ts` alone is about a third of the work on mutants and cannot be split further, so it decides the longest job.\n- The check is now three jobs named `oracle-gaps (1)` to `(3)`. Only `check` is a required status on main, so no branch rule changes.\n- The merged failure report is tested against a fake GitHub. Passing logs between the jobs runs only on main, so it has not run for real.\n- agy review: 1 round, 0 findings.\n- An AI agent wrote this change.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "url": "https://github.com/Kei-naga/behavvy/pull/214",
+      "author": "Kei-naga",
+      "baseSha": "3c98fed9b52fd95000af1a5a2e33a0437152a866",
+      "headSha": "7bb513b4fc430b904cd260955086ca81495979ef"
+    },
+    "files": [
+      {
+        "path": ".github/workflows/oracle-gaps.yml",
+        "status": "modified",
+        "additions": 11,
+        "deletions": 6,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 16,
+            "end": 25
+          },
+          {
+            "start": 36,
+            "end": 47
+          },
+          {
+            "start": 59,
+            "end": 70
+          }
+        ]
+      },
+      {
+        "path": "docs/adr/0051-split-full-gap-runs-over-jobs.md",
+        "status": "added",
+        "additions": 26,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 26
+          }
+        ]
+      },
+      {
+        "path": "scripts/gap-shards.mjs",
+        "status": "added",
+        "additions": 39,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 39
+          }
+        ],
+        "exportChanges": {
+          "removed": [],
+          "changed": [],
+          "added": [
+            "mutantsOf",
+            "shardOf"
+          ]
+        }
+      },
+      {
+        "path": "scripts/gaps-affected.mjs",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 9,
+            "end": 15
+          }
+        ]
+      },
+      {
+        "path": "scripts/report-gaps.mjs",
+        "status": "modified",
+        "additions": 20,
+        "deletions": 12,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 15
+          },
+          {
+            "start": 49,
+            "end": 73
+          },
+          {
+            "start": 76,
+            "end": 94
+          },
+          {
+            "start": 103,
+            "end": 108
+          }
+        ]
+      },
+      {
+        "path": "scripts/run-gaps.mjs",
+        "status": "modified",
+        "additions": 31,
+        "deletions": 4,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 9
+          },
+          {
+            "start": 18,
+            "end": 51
+          },
+          {
+            "start": 55,
+            "end": 69
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/harness/oracle-gaps-report.test.ts",
+        "status": "modified",
+        "additions": 18,
+        "deletions": 5,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 77,
+            "end": 92
+          },
+          {
+            "start": 132,
+            "end": 149
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+        "status": "modified",
+        "additions": 1,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 60,
+            "end": 66
+          }
+        ]
+      },
+      {
+        "path": "tests/acceptance/harness/oracle-gaps-shards.test.ts",
+        "status": "added",
+        "additions": 85,
+        "deletions": 0,
+        "classification": "included",
+        "changedLineRanges": [
+          {
+            "start": 1,
+            "end": 85
+          }
+        ]
+      }
+    ],
+    "verificationFiles": [
+      "oracles/analyze/analyze-pr.oracle.test.ts",
+      "oracles/analyze/ci-deploy.oracle.test.ts",
+      "oracles/analyze/code-risks.oracle.test.ts",
+      "oracles/analyze/coverage.oracle.test.ts",
+      "oracles/analyze/dependency-graph.oracle.test.ts",
+      "oracles/analyze/export-changes.oracle.test.ts",
+      "oracles/analyze/file-handling.oracle.test.ts",
+      "oracles/analyze/module-dependency.oracle.test.ts",
+      "oracles/analyze/risk-file-roles.oracle.test.ts",
+      "oracles/analyze/schema-definition.oracle.test.ts",
+      "oracles/analyze/verification-changes.oracle.test.ts",
+      "oracles/publish/publish-board.oracle.test.ts",
+      "oracles/render/coverage.oracle.test.ts",
+      "oracles/render/exclusion.oracle.test.ts",
+      "oracles/render/export-changes.oracle.test.ts",
+      "oracles/validate/board-checks.oracle.test.ts",
+      "oracles/validate/validate-narrative.oracle.test.ts",
+      "src/cli/hooks/gh-pr-create.test.ts",
+      "src/cli/run-cli.test.ts",
+      "src/core/analyze/code-parser.test.ts",
+      "src/core/analyze/config.test.ts",
+      "src/core/analyze/constraint-signals.test.ts",
+      "src/core/analyze/file-roles.test.ts",
+      "src/core/analyze/glob.test.ts",
+      "src/core/analyze/languages.test.ts",
+      "src/core/analyze/risk-order.test.ts",
+      "src/core/analyze/verification-changes.test.ts",
+      "src/core/analyze/worktree.test.ts",
+      "src/core/ports/board-store.test.ts",
+      "src/core/ports/clock.test.ts",
+      "src/core/ports/scm.test.ts",
+      "src/core/publish/board-artifact.test.ts",
+      "src/core/publish/git-pages.test.ts",
+      "src/core/publish/sticky-comment.test.ts",
+      "src/core/publish/targets.test.ts",
+      "src/core/publish/workflow-file.test.ts",
+      "src/core/render/build-board.test.ts",
+      "src/core/render/render-flow-svg.test.ts",
+      "src/core/render/render-html.test.ts",
+      "src/core/render/sanitize.test.ts",
+      "src/core/render/signal-text.test.ts",
+      "src/core/scm/git-change.test.ts",
+      "src/core/scm/github.test.ts",
+      "src/core/validate/validate-narrative.test.ts",
+      "tests/acceptance/analyze/analyze-pr-deep.test.ts",
+      "tests/acceptance/analyze/analyze-pr.test.ts",
+      "tests/acceptance/analyze/base-settings.test.ts",
+      "tests/acceptance/cli/hook-pr-create.test.ts",
+      "tests/acceptance/cli/publish.test.ts",
+      "tests/acceptance/cli/run-cli.test.ts",
+      "tests/acceptance/collect/collect-pr.test.ts",
+      "tests/acceptance/harness/adr-lint-rules.test.ts",
+      "tests/acceptance/harness/adr-on-stop.test.ts",
+      "tests/acceptance/harness/agy-review-gate.test.ts",
+      "tests/acceptance/harness/antigravity-hooks.test.ts",
+      "tests/acceptance/harness/deterministic-execution.test.ts",
+      "tests/acceptance/harness/doc-references.test.ts",
+      "tests/acceptance/harness/oracle-gaps-report.test.ts",
+      "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+      "tests/acceptance/harness/oracle-gaps-shards.test.ts",
+      "tests/acceptance/harness/oracle-laws.test.ts",
+      "tests/acceptance/harness/readme.test.ts",
+      "tests/acceptance/harness/safety-gate.test.ts",
+      "tests/acceptance/harness/session-start.test.ts",
+      "tests/acceptance/mcp/mcp-server.test.ts",
+      "tests/acceptance/mcp/mcp-stdio.test.ts",
+      "tests/acceptance/mcp/pinned-change.test.ts",
+      "tests/acceptance/mcp/publish-board.test.ts",
+      "tests/acceptance/render/render-board.snapshot.test.ts",
+      "tests/acceptance/render/render-board.test.ts",
+      "tests/contract/github-issue-comments.contract.test.ts",
+      "tests/contract/github-scm-client.contract.test.ts",
+      "tests/contract/schemas.contract.test.ts",
+      "tests/contract/validate-narrative.contract.test.ts",
+      "tests/support/builders/pr-builder.test.ts",
+      "tests/support/fakes/fixed-clock.test.ts",
+      "tests/support/world.test.ts"
+    ],
+    "risks": [
+      {
+        "kind": "ci-deploy",
+        "severity": "high",
+        "title": "CI or deployment configuration changed (1 file)",
+        "evidence": [
+          {
+            "path": ".github/workflows/oracle-gaps.yml"
+          }
+        ],
+        "constraint": "ci-deploy",
+        "hardToReverse": false
+      },
+      {
+        "kind": "config-env",
+        "severity": "medium",
+        "title": "Environment or configuration changed: scripts/report-gaps.mjs",
+        "evidence": [
+          {
+            "path": "scripts/report-gaps.mjs"
+          }
+        ],
+        "constraint": "config",
+        "hardToReverse": false
+      }
+    ],
+    "dependencyGraph": {
+      "modules": [
+        {
+          "id": ".claude/hooks",
+          "changed": false
+        },
+        {
+          "id": ".github/workflows",
+          "changed": true
+        },
+        {
+          "id": "docs/adr",
+          "changed": true
+        },
+        {
+          "id": "scripts",
+          "changed": true
+        },
+        {
+          "id": "src/core/analyze",
+          "changed": false
+        },
+        {
+          "id": "tests/acceptance/harness",
+          "changed": true
+        },
+        {
+          "id": "tests/support",
+          "changed": false
+        }
+      ],
+      "edges": [
+        {
+          "from": ".claude/hooks",
+          "to": "scripts"
+        },
+        {
+          "from": "tests/acceptance/harness",
+          "to": "src/core/analyze"
+        },
+        {
+          "from": "tests/acceptance/harness",
+          "to": "tests/support"
+        }
+      ]
+    },
+    "stats": {
+      "totalFiles": 9,
+      "includedFiles": 9,
+      "excludedFiles": 0,
+      "totalAdditions": 232,
+      "totalDeletions": 27,
+      "truncated": false
+    }
+  },
+  "narrative": {
+    "schemaVersion": 2,
+    "summary": {
+      "headline": "A full oracle-gaps run in CI is split over three parallel jobs, each checking some of the owned files.",
+      "why": "A full oracle-gaps run takes 16 to 27 minutes in CI. More parallelism on one runner and a lighter publish oracle did not shorten it, because the work is spread over 1,560 mutants in 15 owned files. The aim is to shorten the wait without checking less.",
+      "approach": "Add a --shard option to the gap check script. Each job derives the same split from the owns declarations and the file sizes, and takes its own part.",
+      "what": "gap-shards.mjs computes the split and selects the authored mutants, run-gaps.mjs accepts --shard, the workflow runs three jobs, and the nightly report joins the logs of the failed ones.",
+      "userImpact": {
+        "hasImpact": false,
+        "description": "Users of Behavvy see no change. Contributors see three oracle-gaps checks on a pull request instead of one."
+      },
+      "evidence": [
+        {
+          "path": ".github/workflows/oracle-gaps.yml"
+        },
+        {
+          "path": "scripts/gap-shards.mjs"
+        },
+        {
+          "path": "scripts/run-gaps.mjs"
+        }
+      ]
+    },
+    "asIsToBe": [
+      {
+        "topic": "How a full run is carried out in CI",
+        "actor": "Contributor waiting for CI",
+        "asIs": "One job checked all owned files, one after another, and took 16 to 27 minutes.",
+        "toBe": "Three jobs run at the same time, each on its own part of the owned files. Serves the aim of a shorter wait; the time saved was not measured when this board was written.",
+        "evidence": [
+          {
+            "path": ".github/workflows/oracle-gaps.yml"
+          },
+          {
+            "path": "scripts/run-gaps.mjs"
+          }
+        ],
+        "verification": {
+          "status": "uncovered"
+        }
+      },
+      {
+        "topic": "Every owned file and authored mutant belongs to one job",
+        "actor": "Maintainer relying on the check",
+        "asIs": "There was no split, so one run took every file and mutant.",
+        "toBe": "Each owned file goes to exactly one job. The run fails if a job would be empty or if an authored mutant belongs to a file no oracle owns. Serves the condition of not checking less.",
+        "evidence": [
+          {
+            "path": "scripts/gap-shards.mjs"
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "tests/acceptance/harness/oracle-gaps-shards.test.ts"
+            }
+          ]
+        }
+      },
+      {
+        "topic": "The issue for a failed nightly run",
+        "actor": "Maintainer",
+        "asIs": "The issue showed the gaps or the end of the log of the one job.",
+        "toBe": "The issue shows them for every failed job that left a log, under the name of the log. Serves the split by keeping all failures visible.",
+        "evidence": [
+          {
+            "path": "scripts/report-gaps.mjs"
+          }
+        ],
+        "verification": {
+          "status": "covered",
+          "evidence": [
+            {
+              "path": "tests/acceptance/harness/oracle-gaps-report.test.ts"
+            }
+          ]
+        }
+      }
+    ],
+    "discrepancies": {
+      "unexplainedChanges": [],
+      "unimplementedClaims": []
+    },
+    "readingGuide": {
+      "startingPoints": [
+        {
+          "path": "scripts/gap-shards.mjs",
+          "reason": "Decides which job checks which file, and when a split is refused."
+        },
+        {
+          "path": "scripts/run-gaps.mjs",
+          "reason": "Shows how --shard narrows the files and mutants passed to the gap check."
+        },
+        {
+          "path": ".github/workflows/oracle-gaps.yml",
+          "reason": "Shows the three jobs and how their logs reach the report."
+        },
+        {
+          "path": "scripts/report-gaps.mjs",
+          "reason": "Shows how several logs become one issue within GitHub's size limit."
+        }
+      ],
+      "fileSummaries": [
+        {
+          "path": ".github/workflows/oracle-gaps.yml",
+          "summary": "Runs three jobs that do not cancel each other, and hands the logs of the failed ones to the report."
+        },
+        {
+          "path": "docs/adr/0051-split-full-gap-runs-over-jobs.md",
+          "summary": "Records why there are three jobs, how the split is found, and the alternatives."
+        },
+        {
+          "path": "scripts/gap-shards.mjs",
+          "summary": "Computes the files and authored mutants of a shard and refuses a split that would leave something out."
+        },
+        {
+          "path": "scripts/gaps-affected.mjs",
+          "summary": "A change to the split script now also starts a full run on a pull request."
+        },
+        {
+          "path": "scripts/report-gaps.mjs",
+          "summary": "Accepts several logs and shows each in the issue, sharing one size limit."
+        },
+        {
+          "path": "scripts/run-gaps.mjs",
+          "summary": "Accepts --shard and refuses it together with --source or --mutants."
+        },
+        {
+          "path": "tests/acceptance/harness/oracle-gaps-report.test.ts",
+          "summary": "Covers an issue with two failed jobs and the size limit with three logs."
+        },
+        {
+          "path": "tests/acceptance/harness/oracle-gaps-scope.test.ts",
+          "summary": "Covers that a change to the split script starts a full run."
+        },
+        {
+          "path": "tests/acceptance/harness/oracle-gaps-shards.test.ts",
+          "summary": "Covers that shards cover every file once, are stable, and are refused when invalid."
+        }
+      ]
+    },
+    "risks": [
+      {
+        "kind": "other",
+        "severity": "medium",
+        "title": "Passing the logs between jobs has not run for real",
+        "detail": "Uploading and joining the logs happens only when a run on main fails. The tests cover the report script against a fake GitHub, but not the workflow steps.",
+        "evidence": [
+          {
+            "path": ".github/workflows/oracle-gaps.yml"
+          }
+        ]
+      },
+      {
+        "kind": "performance",
+        "severity": "low",
+        "title": "The total machine time grows",
+        "detail": "Each job repeats the setup and the unmutated run of its oracles. The longest job is decided by analyze-pr.ts, which cannot be divided.",
+        "evidence": [
+          {
+            "path": "docs/adr/0051-split-full-gap-runs-over-jobs.md"
+          }
+        ]
+      }
+    ]
+  }
+}
