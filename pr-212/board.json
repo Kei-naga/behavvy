@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T14:19:54.283Z",
+  "generatedAt": "2026-12-30T03:31:36.980Z",
   "generation": {
     "mode": "manual",
     "generator": "mcp-client",
@@ -12,37 +12,24 @@
     "pr": {
       "repo": "Kei-naga/behavvy",
       "number": 212,
-      "title": "Skip oracle-gaps for releases and test helpers, and use every core",
-      "body": "## Summary\n\nFull `oracle-gaps` runs take 17 to 27 minutes again. Of the latest 100 runs, 34 PR runs took more than about 7 minutes, and at least 17 of them could not have found anything: 13 were started only by `tests/support/`, which no oracle imports, and 4 only by the version number of a release.\n\n- A change under `tests/` starts a full run only while an oracle imports from `tests/`.\n- A change to `package.json` or `package-lock.json` starts one unless only Behavvy's own version changed.\n- In CI the check runs as many mutants at a time as the runner has cores. The default left two cores free.\n\nRelated to #95.\n\n## Behavior & Laws\n\n- Oracles / Laws: none changed\n- Acceptance tests: `tests/acceptance/harness/oracle-gaps-scope.test.ts`\n- `oracle-gaps` result (source, seed, remaining gaps): `src/core/validate/validate-narrative.ts`, seed 42, 0 gaps with both 2 and 4 contexts. This pull request changes the workflow, so its own CI does the full run.\n\n- [ ] This pull request changes `oracles/laws.lock.json` (law/behavior change — needs spec approval)\n- [x] This pull request does not change behavior (refactoring, docs, chore)\n\n## Design decisions\n\n- [ ] This pull request makes no design decision\n- [x] ADRs added or superseded: ADR-0050, which narrows the PR scope of ADR-0031\n\n## Definition of Done\n\n- [x] The behavior and laws are approved and covered by oracles and/or acceptance tests\n- [x] `oracle-gaps` completed with 0 unresolved gaps on owned modules and passes `oracles-review` checks (or N/A): N/A, no oracle or owned module changed\n- [x] `npm run check` passes (including `lint:oracles` and `typecheck`)\n- [x] No `skip` / `only` / `test.fails` or disabled oracle lint rules remain\n- [x] Related documentation is updated\n\n## Notes for reviewers\n\n- Run against past commits, the new scope skips the three beta releases and still runs for the license and npm packaging changes.\n- With 4 contexts instead of 2, the check of `validate-narrative.ts` went from 169 s to 121 s on a 20-core machine. The gain on the CI runner is not measured yet; compare this pull request's `oracle-gaps` job with the 17 to 27 minutes above.\n- agy review: 1 round, 0 findings.\n- An AI agent wrote this change.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+      "title": "Skip oracle-gaps for releases and test helpers",
+      "body": "## Summary\n\nFull `oracle-gaps` runs take 17 to 27 minutes again. Of the latest 100 runs, 34 PR runs took more than about 7 minutes, and at least 17 of them could not have found anything: 13 were started only by `tests/support/`, which no oracle imports, and 4 only by the version number of a release.\n\n- A change under `tests/` starts a full run only while an oracle imports from `tests/`.\n- A change to `package.json` or `package-lock.json` starts one unless only Behavvy's own version changed.\n\nRelated to #95.\n\n## Behavior & Laws\n\n- Oracles / Laws: none changed\n- Acceptance tests: `tests/acceptance/harness/oracle-gaps-scope.test.ts`\n- `oracle-gaps` result (source, seed, remaining gaps): N/A, no oracle or owned module changed. The full run in CI on the first commit had 0 gaps.\n\n- [ ] This pull request changes `oracles/laws.lock.json` (law/behavior change — needs spec approval)\n- [x] This pull request does not change behavior (refactoring, docs, chore)\n\n## Design decisions\n\n- [ ] This pull request makes no design decision\n- [x] ADRs added or superseded: ADR-0050, which narrows the PR scope of ADR-0031\n\n## Definition of Done\n\n- [x] The behavior and laws are approved and covered by oracles and/or acceptance tests\n- [x] `oracle-gaps` completed with 0 unresolved gaps on owned modules and passes `oracles-review` checks (or N/A): N/A, no oracle or owned module changed\n- [x] `npm run check` passes (including `lint:oracles` and `typecheck`)\n- [x] No `skip` / `only` / `test.fails` or disabled oracle lint rules remain\n- [x] Related documentation is updated\n\n## Notes for reviewers\n\n- Run against past commits, the new scope skips the three beta releases and still runs for the license and npm packaging changes.\n- An earlier commit ran four mutants at a time instead of two. Its full run took 20 minutes, against 16 and 17 for two default runs within a day of it, so the change was taken out. ADR-0050 records this.\n- agy review: 2 rounds, 0 findings.\n- An AI agent wrote this change.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
       "url": "https://github.com/Kei-naga/behavvy/pull/212",
       "author": "Kei-naga",
       "baseSha": "3547e576288ddb3927c1a87194fb66d26d073df5",
-      "headSha": "08fcfaf12d6371042ec64699239054e55440b3f3"
+      "headSha": "3c98fed9b52fd95000af1a5a2e33a0437152a866"
     },
     "files": [
       {
-        "path": ".github/workflows/oracle-gaps.yml",
-        "status": "modified",
-        "additions": 2,
-        "deletions": 1,
-        "classification": "included",
-        "changedLineRanges": [
-          {
-            "start": 32,
-            "end": 39
-          }
-        ]
-      },
-      {
         "path": "docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md",
         "status": "added",
-        "additions": 28,
+        "additions": 26,
         "deletions": 0,
         "classification": "included",
         "changedLineRanges": [
           {
             "start": 1,
-            "end": 28
+            "end": 26
           }
         ]
       },
@@ -163,29 +150,12 @@
       "tests/support/fakes/fixed-clock.test.ts",
       "tests/support/world.test.ts"
     ],
-    "risks": [
-      {
-        "kind": "ci-deploy",
-        "severity": "high",
-        "title": "CI or deployment configuration changed (1 file)",
-        "evidence": [
-          {
-            "path": ".github/workflows/oracle-gaps.yml"
-          }
-        ],
-        "constraint": "ci-deploy",
-        "hardToReverse": false
-      }
-    ],
+    "risks": [],
     "dependencyGraph": {
       "modules": [
         {
           "id": ".claude/hooks",
           "changed": false
-        },
-        {
-          "id": ".github/workflows",
-          "changed": true
         },
         {
           "id": "docs/adr",
@@ -224,21 +194,21 @@
       ]
     },
     "stats": {
-      "totalFiles": 4,
-      "includedFiles": 4,
+      "totalFiles": 3,
+      "includedFiles": 3,
       "excludedFiles": 0,
-      "totalAdditions": 103,
-      "totalDeletions": 11,
+      "totalAdditions": 99,
+      "totalDeletions": 10,
       "truncated": false
     }
   },
   "narrative": {
     "schemaVersion": 2,
     "summary": {
-      "headline": "Pull requests that only bump Behavvy's version or edit test helpers no oracle uses no longer start a full oracle-gaps run, and full runs in CI use every core of the runner.",
-      "why": "A full oracle-gaps run in CI had grown to 17 to 27 minutes. At least 17 of the 34 long pull request runs among the latest 100 runs were started only by files that could not change the result: 13 by tests/support/ and 4 by a release's version number. The aim is to stop those runs and shorten the ones that remain.",
-      "approach": "The scope check decides from content instead of path alone: it reads whether oracles import from tests/, and compares the package manifests without Behavvy's own version. The workflow passes the core count to the gap check.",
-      "what": "scripts/gaps-affected.mjs narrows when a pull request is affected, the workflow passes --contexts, the scope tests cover the new cases, and ADR-0050 records the decision.",
+      "headline": "Pull requests that only bump Behavvy's version or edit test helpers no oracle uses no longer start a full oracle-gaps run.",
+      "why": "A full oracle-gaps run in CI had grown to 17 to 27 minutes. At least 17 of the 34 long pull request runs among the latest 100 runs were started only by files that could not change the result: 13 by tests/support/ and 4 by a release's version number. The aim is to stop those runs.",
+      "approach": "The scope check decides from content instead of path alone: it reads whether oracles import from tests/, and compares the package manifests without Behavvy's own version.",
+      "what": "scripts/gaps-affected.mjs narrows when a pull request is affected, the scope tests cover the new cases, and ADR-0050 records the decision.",
       "userImpact": {
         "hasImpact": false,
         "description": "Users of the Behavvy package see no change. Contributors wait less for CI on release and test-helper pull requests."
@@ -246,9 +216,6 @@
       "evidence": [
         {
           "path": "scripts/gaps-affected.mjs"
-        },
-        {
-          "path": ".github/workflows/oracle-gaps.yml"
         },
         {
           "path": "docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md"
@@ -312,20 +279,6 @@
             }
           ]
         }
-      },
-      {
-        "topic": "Mutants judged at a time in CI",
-        "actor": "CI runner",
-        "asIs": "The check used its default, which leaves two cores free.",
-        "toBe": "The check uses as many contexts as the runner has cores, on pull requests, nightly and manual runs. Serves the aim of shortening the remaining runs; the gain in CI is not measured yet.",
-        "evidence": [
-          {
-            "path": ".github/workflows/oracle-gaps.yml"
-          }
-        ],
-        "verification": {
-          "status": "uncovered"
-        }
       }
     ],
     "discrepancies": {
@@ -341,20 +294,12 @@
         {
           "path": "tests/acceptance/harness/oracle-gaps-scope.test.ts",
           "reason": "Lists which changes run, skip or fail the check."
-        },
-        {
-          "path": ".github/workflows/oracle-gaps.yml",
-          "reason": "Shows where the core count reaches every full run, including the nightly one."
         }
       ],
       "fileSummaries": [
         {
-          "path": ".github/workflows/oracle-gaps.yml",
-          "summary": "Runs the gap check with as many contexts as the runner has cores."
-        },
-        {
           "path": "docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md",
-          "summary": "Records the narrower scope, the parallelism, the alternatives not taken and the known limit of the import search."
+          "summary": "Records the narrower scope, the alternatives not taken, including higher parallelism, and the known limit of the import search."
         },
         {
           "path": "scripts/gaps-affected.mjs",
@@ -378,17 +323,6 @@
           },
           {
             "path": "docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md"
-          }
-        ]
-      },
-      {
-        "kind": "performance",
-        "severity": "low",
-        "title": "The gain on the CI runner is not measured",
-        "detail": "Checking one source file went from 169 s to 121 s with 4 contexts instead of 2 on a 20-core machine. With 4 contexts on a 4-core runner each mutant has less spare CPU, so the gain can be smaller.",
-        "evidence": [
-          {
-            "path": ".github/workflows/oracle-gaps.yml"
           }
         ]
       }
@@ -429,13 +363,8 @@
         },
         {
           "id": "full",
-          "label": "Full run on every core",
-          "status": "changed",
-          "evidence": [
-            {
-              "path": ".github/workflows/oracle-gaps.yml"
-            }
-          ]
+          "label": "Full run",
+          "status": "unchanged"
         },
         {
           "id": "skip",

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Behavvy: Kei-naga/behavvy#212 — Skip oracle-gaps for releases and test helpers, and use every core</title>
+  <title>Behavvy: Kei-naga/behavvy#212 — Skip oracle-gaps for releases and test helpers</title>
   <style>
     :root {
       --bg: #f4f6fa;
@@ -382,13 +382,13 @@
         <div class="repo-ref"><span class="badge badge-fact" data-source="fact">事実</span> <code>Kei-naga/behavvy#212</code></div>
         <button type="button" class="theme-btn" data-theme-toggle>テーマ切替</button>
       </div>
-      <h1><a href="https://github.com/Kei-naga/behavvy/pull/212" rel="noopener noreferrer">Skip oracle-gaps for releases and test helpers, and use every core</a></h1>
-      <p class="board-headline" data-source="ai"><span class="badge badge-ai" data-source="ai">AI 推定</span> <span>Pull requests that only bump Behavvy&#39;s version or edit test helpers no oracle uses no longer start a full oracle-gaps run, and full runs in CI use every core of the runner.</span></p>
+      <h1><a href="https://github.com/Kei-naga/behavvy/pull/212" rel="noopener noreferrer">Skip oracle-gaps for releases and test helpers</a></h1>
+      <p class="board-headline" data-source="ai"><span class="badge badge-ai" data-source="ai">AI 推定</span> <span>Pull requests that only bump Behavvy&#39;s version or edit test helpers no oracle uses no longer start a full oracle-gaps run.</span></p>
       <div class="meta">
-        <span>対象範囲: <code>3547e576288ddb3927c1a87194fb66d26d073df5…08fcfaf12d6371042ec64699239054e55440b3f3</code></span>
-        <span>生成日時: <code>2026-12-29T14:19:54.283Z</code></span>
+        <span>対象範囲: <code>3547e576288ddb3927c1a87194fb66d26d073df5…3c98fed9b52fd95000af1a5a2e33a0437152a866</code></span>
+        <span>生成日時: <code>2026-12-30T03:31:36.980Z</code></span>
         <span>生成手段: <code>manual / mcp-client (claude-opus-5-6)</code></span>
-        <span>+103 / -11 (4/4)</span>
+        <span>+99 / -10 (3/3)</span>
       </div>
       <div class="triage-grid" aria-label="トリアージ要約">
     <button type="button" class="kpi-card" data-jump-view="overview">
@@ -401,23 +401,23 @@
     </button>
     <button type="button" class="kpi-card" data-jump-view="checks">
       <span class="kpi-label">裏付けのない振る舞い変化</span>
-      <span class="kpi-value kpi-warn">1 <span class="kpi-sub">/ 4</span></span>
+      <span class="kpi-value kpi-ok">0 <span class="kpi-sub">/ 3</span></span>
     </button>
     <button type="button" class="kpi-card" data-jump-view="checks">
       <span class="kpi-label">仕様・制約の変化</span>
-      <span class="kpi-value">1</span>
+      <span class="kpi-value kpi-ok">0</span>
     </button>
     <button type="button" class="kpi-card" data-jump-view="risks">
       <span class="kpi-label">リスクシグナル</span>
       <span class="kpi-pills">
           
           
-          <span class="sev-pill sev-low">L 2</span>
+          <span class="sev-pill sev-low">L 1</span>
         </span>
     </button>
     <button type="button" class="kpi-card" data-jump-view="reading">
       <span class="kpi-label">最初にたどる根拠</span>
-      <span class="kpi-value">3 <span class="kpi-sub">/ 4</span></span>
+      <span class="kpi-value">2 <span class="kpi-sub">/ 3</span></span>
     </button>
   </div>
     </header>
@@ -426,19 +426,14 @@
     <div class="view-tablist" role="tablist" aria-label="ボードビュー切替">
       <button type="button" id="tab-overview" role="tab" class="view-tab is-active" aria-selected="true" aria-controls="panel-overview" tabindex="0" data-view-tab="overview">概要</button>
       <button type="button" id="tab-flow" role="tab" class="view-tab" aria-selected="false" aria-controls="panel-flow" tabindex="-1" data-view-tab="flow">流れと影響 <span class="tab-count">2</span></button>
-      <button type="button" id="tab-checks" role="tab" class="view-tab" aria-selected="false" aria-controls="panel-checks" tabindex="-1" data-view-tab="checks">検証と制約 <span class="tab-count">2</span></button>
-      <button type="button" id="tab-reading" role="tab" class="view-tab" aria-selected="false" aria-controls="panel-reading" tabindex="-1" data-view-tab="reading">変更ファイル <span class="tab-count">4</span></button>
-      <button type="button" id="tab-risks" role="tab" class="view-tab" aria-selected="false" aria-controls="panel-risks" tabindex="-1" data-view-tab="risks">リスクと乖離 <span class="tab-count">2</span></button>
+      <button type="button" id="tab-checks" role="tab" class="view-tab" aria-selected="false" aria-controls="panel-checks" tabindex="-1" data-view-tab="checks">検証と制約</button>
+      <button type="button" id="tab-reading" role="tab" class="view-tab" aria-selected="false" aria-controls="panel-reading" tabindex="-1" data-view-tab="reading">変更ファイル <span class="tab-count">3</span></button>
+      <button type="button" id="tab-risks" role="tab" class="view-tab" aria-selected="false" aria-controls="panel-risks" tabindex="-1" data-view-tab="risks">リスクと乖離 <span class="tab-count">1</span></button>
     </div>
     <button type="button" class="view-tab view-tab-all" aria-pressed="false" aria-controls="panel-overview panel-flow panel-checks panel-reading panel-risks" data-view-all>すべて表示</button>
   </nav>
     <div class="view-panel" id="panel-overview" data-view-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
-      <section class="card card-attention" id="attention-signals">
-      <div class="section-head">
-        <h2>最初に確認したいシグナル</h2>
-      </div>
-      <ul class="attention-list"><li class="attention-item attention-high" data-source="fact"><span class="badge badge-fact" data-source="fact">事実</span> <strong>CI or deployment configuration changed (1 file)</strong> <button type="button" class="link-btn" data-jump-view="checks">詳細を見る →</button></li></ul>
-    </section>
+      <div class="calm-strip" role="status">高リスクシグナルおよび PR 説明との乖離は検出されませんでした。</div>
       <section class="card" id="summary" data-source="ai">
   <div class="section-head">
     <h2>サマリ <span class="badge badge-ai" data-source="ai">AI 推定</span></h2>
@@ -446,22 +441,22 @@
   <div class="summary-cards">
     <div class="summary-block">
       <div class="summary-label">Why（背景・課題）</div>
-      <p>A full oracle-gaps run in CI had grown to 17 to 27 minutes. At least 17 of the 34 long pull request runs among the latest 100 runs were started only by files that could not change the result: 13 by tests/support/ and 4 by a release&#39;s version number. The aim is to stop those runs and shorten the ones that remain.</p>
+      <p>A full oracle-gaps run in CI had grown to 17 to 27 minutes. At least 17 of the 34 long pull request runs among the latest 100 runs were started only by files that could not change the result: 13 by tests/support/ and 4 by a release&#39;s version number. The aim is to stop those runs.</p>
     </div>
     <div class="summary-block">
       <div class="summary-label">Approach（方針）</div>
-      <p>The scope check decides from content instead of path alone: it reads whether oracles import from tests/, and compares the package manifests without Behavvy&#39;s own version. The workflow passes the core count to the gap check.</p>
+      <p>The scope check decides from content instead of path alone: it reads whether oracles import from tests/, and compares the package manifests without Behavvy&#39;s own version.</p>
     </div>
     <div class="summary-block summary-block-emphasis">
       <div class="summary-label">What（振る舞いの変化）</div>
-      <p>scripts/gaps-affected.mjs narrows when a pull request is affected, the workflow passes --contexts, the scope tests cover the new cases, and ADR-0050 records the decision.</p>
+      <p>scripts/gaps-affected.mjs narrows when a pull request is affected, the scope tests cover the new cases, and ADR-0050 records the decision.</p>
     </div>
     <div class="summary-block">
       <div class="summary-label">利用者・呼び出し元への影響</div>
       <p><strong class="impact-tag impact-no">なし</strong> Users of the Behavvy package see no change. Contributors wait less for CI on release and test-helper pull requests.</p>
     </div>
   </div>
-  <div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file="scripts/gaps-affected.mjs"><code>scripts/gaps-affected.mjs</code></button> <button type="button" class="evidence-chip" data-jump-file=".github/workflows/oracle-gaps.yml"><code>.github/workflows/oracle-gaps.yml</code></button> <button type="button" class="evidence-chip" data-jump-file="docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md"><code>docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md</code></button></div>
+  <div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file="scripts/gaps-affected.mjs"><code>scripts/gaps-affected.mjs</code></button> <button type="button" class="evidence-chip" data-jump-file="docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md"><code>docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md</code></button></div>
 </section>
       <section class="card" id="as-is-to-be" data-source="ai">
   <div class="section-head">
@@ -537,29 +532,6 @@
         
       </div>
     </article>
-    <article class="comparison-card" data-source="ai">
-      <div class="comparison-head">
-        <h3 class="comparison-topic">Mutants judged at a time in CI</h3>
-        <span class="actor-pill">対象: CI runner</span>
-      </div>
-      <div class="comparison-grid">
-        <div class="comparison-pane comparison-as-is">
-          <div class="comparison-pane-label">変更前（As-Is）</div>
-          <p>The check used its default, which leaves two cores free.</p>
-        </div>
-        <div class="comparison-arrow" aria-hidden="true">→</div>
-        <div class="comparison-pane comparison-to-be">
-          <div class="comparison-pane-label">変更後（To-Be）</div>
-          <p>The check uses as many contexts as the runner has cores, on pull requests, nightly and manual runs. Serves the aim of shortening the remaining runs; the gain in CI is not measured yet.</p>
-        </div>
-      </div>
-      <div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file=".github/workflows/oracle-gaps.yml"><code>.github/workflows/oracle-gaps.yml</code></button></div>
-      <div class="verification verification-uncovered" data-verification-status="uncovered">
-        <span class="verification-pill verification-pill-uncovered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI 推定</span> 裏付けなし</span>
-        
-        
-      </div>
-    </article>
   </div>
 </section>
       <section class="card" id="starting-points-preview" data-source="ai">
@@ -584,14 +556,6 @@
           <span class="diff-stat"><span class="diff-add">+44</span><span class="diff-del">-3</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:94%"></span><span class="diff-bar-del" style="width:6%"></span></span></span>
         </div>
         <p class="starting-point-reason">Lists which changes run, skip or fail the check.</p>
-      </div>
-    </li><li class="starting-point-preview-item">
-      <div class="starting-point-body">
-        <div class="starting-point-top">
-          <button type="button" class="file-link-btn" data-jump-file=".github/workflows/oracle-gaps.yml"><code>.github/workflows/oracle-gaps.yml</code></button>
-          <span class="diff-stat"><span class="diff-add">+2</span><span class="diff-del">-1</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:67%"></span><span class="diff-bar-del" style="width:33%"></span></span></span>
-        </div>
-        <p class="starting-point-reason">Shows where the core count reaches every full run, including the nightly one.</p>
       </div>
     </li>
   </ul>
@@ -658,11 +622,11 @@
         <text x="1132" y="154" class="flow-node-status flow-status-changed">変更</text>
         <text x="1332" y="154" text-anchor="end" class="flow-node-evidence-count">1 ref</text>
         <text x="1232" y="174" text-anchor="middle" class="flow-node-label"><tspan x="1232" dy="0">Package manifest changed</tspan><tspan x="1232" dy="16">beyond Behavvy&#39;s ow…</tspan></text>
-      </g><g class="flow-node" data-node-id="full" data-status="changed" tabindex="0" role="button" aria-label="Full run on every core (変更)">
-        <rect x="1484" y="30" width="224" height="78" rx="10" class="flow-node-rect flow-status-changed"/>
-        <text x="1496" y="48" class="flow-node-status flow-status-changed">変更</text>
-        <text x="1696" y="48" text-anchor="end" class="flow-node-evidence-count">1 ref</text>
-        <text x="1596" y="76" text-anchor="middle" class="flow-node-label"><tspan x="1596" dy="0">Full run on every core</tspan></text>
+      </g><g class="flow-node" data-node-id="full" data-status="unchanged" tabindex="0" role="button" aria-label="Full run (変更なし)">
+        <rect x="1484" y="30" width="224" height="78" rx="10" class="flow-node-rect flow-status-unchanged"/>
+        <text x="1496" y="48" class="flow-node-status flow-status-unchanged">変更なし</text>
+        
+        <text x="1596" y="76" text-anchor="middle" class="flow-node-label"><tspan x="1596" dy="0">Full run</tspan></text>
       </g><g class="flow-node" data-node-id="skip" data-status="unchanged" tabindex="0" role="button" aria-label="End after judging the scope (変更なし)">
         <rect x="1484" y="136" width="224" height="78" rx="10" class="flow-node-rect flow-status-unchanged"/>
         <text x="1496" y="154" class="flow-node-status flow-status-unchanged">変更なし</text>
@@ -707,11 +671,11 @@
         <div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file="scripts/gaps-affected.mjs"><code>scripts/gaps-affected.mjs</code></button></div>
       </div><div class="flow-detail-card" data-node-detail-card="full" hidden>
         <div class="flow-detail-head">
-          <strong>Full run on every core</strong>
-          <span class="status-pill status-pill-changed">変更</span>
+          <strong>Full run</strong>
+          <span class="status-pill status-pill-unchanged">変更なし</span>
         </div>
         
-        <div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file=".github/workflows/oracle-gaps.yml"><code>.github/workflows/oracle-gaps.yml</code></button></div>
+        
       </div><div class="flow-detail-card" data-node-detail-card="skip" hidden>
         <div class="flow-detail-head">
           <strong>End after judging the scope</strong>
@@ -730,7 +694,7 @@
   </div>
   <details class="flow-fallback-list">
       <summary>全ノードの補足と根拠を開く (7)</summary>
-      <ul><li><strong>Pull request changes files</strong> <span class="status-pill status-pill-unchanged">変更なし</span></li><li><strong>Oracle, owned source or gap check setting changed?</strong> <span class="status-pill status-pill-unchanged">変更なし</span></li><li><strong>File under tests/, and an oracle imports from tests/?</strong> <span class="status-pill status-pill-changed">変更</span><div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file="scripts/gaps-affected.mjs"><code>scripts/gaps-affected.mjs</code></button></div></li><li><strong>Package manifest changed beyond Behavvy&#39;s own version?</strong> <span class="status-pill status-pill-changed">変更</span><div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file="scripts/gaps-affected.mjs"><code>scripts/gaps-affected.mjs</code></button></div></li><li><strong>Full run on every core</strong> <span class="status-pill status-pill-changed">変更</span><div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file=".github/workflows/oracle-gaps.yml"><code>.github/workflows/oracle-gaps.yml</code></button></div></li><li><strong>End after judging the scope</strong> <span class="status-pill status-pill-unchanged">変更なし</span></li><li><strong>Job fails</strong> <span class="status-pill status-pill-added">追加</span> — The manifests cannot be compared<div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file="scripts/gaps-affected.mjs"><code>scripts/gaps-affected.mjs</code></button></div></li></ul>
+      <ul><li><strong>Pull request changes files</strong> <span class="status-pill status-pill-unchanged">変更なし</span></li><li><strong>Oracle, owned source or gap check setting changed?</strong> <span class="status-pill status-pill-unchanged">変更なし</span></li><li><strong>File under tests/, and an oracle imports from tests/?</strong> <span class="status-pill status-pill-changed">変更</span><div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file="scripts/gaps-affected.mjs"><code>scripts/gaps-affected.mjs</code></button></div></li><li><strong>Package manifest changed beyond Behavvy&#39;s own version?</strong> <span class="status-pill status-pill-changed">変更</span><div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file="scripts/gaps-affected.mjs"><code>scripts/gaps-affected.mjs</code></button></div></li><li><strong>Full run</strong> <span class="status-pill status-pill-unchanged">変更なし</span></li><li><strong>End after judging the scope</strong> <span class="status-pill status-pill-unchanged">変更なし</span></li><li><strong>Job fails</strong> <span class="status-pill status-pill-added">追加</span> — The manifests cannot be compared<div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file="scripts/gaps-affected.mjs"><code>scripts/gaps-affected.mjs</code></button></div></li></ul>
     </details>
 </section>
       <section class="card" id="change-map" data-source="fact">
@@ -739,30 +703,27 @@
   </div>
   <div class="dep-graph-block" data-source="fact">
       <h3>モジュール依存グラフ <span class="badge badge-fact" data-source="fact">事実</span></h3>
-      <div class="svg-viewport"><svg class="board-svg dep-graph-svg" viewBox="0 0 492 308" role="img" aria-label="モジュール依存グラフ">
+      <div class="svg-viewport"><svg class="board-svg dep-graph-svg" viewBox="0 0 492 244" role="img" aria-label="モジュール依存グラフ">
     <defs><marker id="dep-arrow-unchanged" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" class="flow-arrow flow-arrow-unchanged"/></marker><marker id="dep-arrow-added" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" class="flow-arrow flow-arrow-added"/></marker><marker id="dep-arrow-changed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" class="flow-arrow flow-arrow-changed"/></marker><marker id="dep-arrow-removed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" class="flow-arrow flow-arrow-removed"/></marker></defs>
-    <path d="M 214 46 C 241 46, 247 78, 274 78" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 238 C 241 238, 247 142, 274 142" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 238 C 241 238, 247 206, 274 206" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/>
+    <path d="M 214 46 C 241 46, 247 46, 274 46" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 174 C 241 174, 247 110, 274 110" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/><path d="M 214 174 C 241 174, 247 174, 274 174" class="dep-edge-path" marker-end="url(#dep-arrow-unchanged)"/>
     <g class="dep-node dep-node-unchanged" data-filter-dir=".claude/hooks" tabindex="0" role="button" aria-label=".claude/hooks">
         <rect x="24" y="24" width="190" height="44" rx="8" class="dep-node-rect"/>
         <text x="119" y="50" text-anchor="middle" class="dep-node-label">.claude/hooks</text>
-      </g><g class="dep-node dep-node-changed" data-filter-dir=".github/workflows" tabindex="0" role="button" aria-label=".github/workflows">
-        <rect x="24" y="88" width="190" height="44" rx="8" class="dep-node-rect"/>
-        <text x="119" y="114" text-anchor="middle" class="dep-node-label">.github/workflows</text>
       </g><g class="dep-node dep-node-changed" data-filter-dir="docs/adr" tabindex="0" role="button" aria-label="docs/adr">
-        <rect x="24" y="152" width="190" height="44" rx="8" class="dep-node-rect"/>
-        <text x="119" y="178" text-anchor="middle" class="dep-node-label">docs/adr</text>
+        <rect x="24" y="88" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="114" text-anchor="middle" class="dep-node-label">docs/adr</text>
       </g><g class="dep-node dep-node-changed" data-filter-dir="scripts" tabindex="0" role="button" aria-label="scripts">
-        <rect x="278" y="56" width="190" height="44" rx="8" class="dep-node-rect"/>
-        <text x="373" y="82" text-anchor="middle" class="dep-node-label">scripts</text>
+        <rect x="278" y="24" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="373" y="50" text-anchor="middle" class="dep-node-label">scripts</text>
       </g><g class="dep-node dep-node-unchanged" data-filter-dir="src/core/analyze" tabindex="0" role="button" aria-label="src/core/analyze">
-        <rect x="278" y="120" width="190" height="44" rx="8" class="dep-node-rect"/>
-        <text x="373" y="146" text-anchor="middle" class="dep-node-label">src/core/analyze</text>
+        <rect x="278" y="88" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="373" y="114" text-anchor="middle" class="dep-node-label">src/core/analyze</text>
       </g><g class="dep-node dep-node-changed" data-filter-dir="tests/acceptance/harness" tabindex="0" role="button" aria-label="tests/acceptance/harness">
-        <rect x="24" y="216" width="190" height="44" rx="8" class="dep-node-rect"/>
-        <text x="119" y="242" text-anchor="middle" class="dep-node-label">tests/acceptance/har…</text>
+        <rect x="24" y="152" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="119" y="178" text-anchor="middle" class="dep-node-label">tests/acceptance/har…</text>
       </g><g class="dep-node dep-node-unchanged" data-filter-dir="tests/support" tabindex="0" role="button" aria-label="tests/support">
-        <rect x="278" y="184" width="190" height="44" rx="8" class="dep-node-rect"/>
-        <text x="373" y="210" text-anchor="middle" class="dep-node-label">tests/support</text>
+        <rect x="278" y="152" width="190" height="44" rx="8" class="dep-node-rect"/>
+        <text x="373" y="178" text-anchor="middle" class="dep-node-label">tests/support</text>
       </g>
   </svg></div>
     </div>
@@ -796,19 +757,9 @@
           </div>
           <div class="module-tile-meta">
             <span>1 ファイル</span>
-            <span>+28 / -0</span>
+            <span>+26 / -0</span>
           </div>
-          <div class="module-churn-track" aria-hidden="true"><div class="module-churn-fill" style="width:60%"></div></div>
-        </button><button type="button" class="module-tile module-tile-risk" data-filter-dir=".github/workflows">
-          <div class="module-tile-top">
-            <code>.github/workflows</code>
-            <span class="mini-pill mini-pill-risk">リスクあり</span>
-          </div>
-          <div class="module-tile-meta">
-            <span>1 ファイル</span>
-            <span>+2 / -1</span>
-          </div>
-          <div class="module-churn-track" aria-hidden="true"><div class="module-churn-fill" style="width:8%"></div></div>
+          <div class="module-churn-track" aria-hidden="true"><div class="module-churn-fill" style="width:55%"></div></div>
         </button>
       </div>
 </section>
@@ -839,13 +790,6 @@
         <div class="evidence"><span class="evidence-label">守る検証:</span> <button type="button" class="evidence-chip" data-jump-file="tests/acceptance/harness/oracle-gaps-scope.test.ts" data-test-origin="changed"><code>tests/acceptance/harness/oracle-gaps-scope.test.ts</code> <span class="origin-tag">PR で変更</span></button></div>
         
       </div>
-    </li><li class="verification-item">
-      <strong class="comparison-topic">Mutants judged at a time in CI</strong>
-      <div class="verification verification-uncovered" data-verification-status="uncovered">
-        <span class="verification-pill verification-pill-uncovered" data-source="ai"><span class="badge badge-ai" data-source="ai">AI 推定</span> 裏付けなし</span>
-        
-        
-      </div>
     </li></ul>
 </section>
       <section class="card" id="verification-changes" data-source="fact">
@@ -856,19 +800,9 @@
 </section>
       <section class="card" id="constraint-changes" data-source="fact">
   <div class="section-head">
-    <h2>仕様・制約の変化 (1) <span class="badge badge-fact" data-source="fact">事実</span></h2>
+    <h2>仕様・制約の変化 (0) <span class="badge badge-fact" data-source="fact">事実</span></h2>
   </div>
-  <ul class="risk-list"><li class="risk risk-high" data-source="fact">
-          <div class="risk-head">
-            <span class="badge badge-fact" data-source="fact">事実</span>
-            <span class="sev-pill sev-high">HIGH</span>
-            <span class="area-pill">CI／デプロイ</span>
-            <span class="kind-pill">ci-deploy</span>
-            <strong>CI or deployment configuration changed (1 file)</strong>
-          </div>
-          
-          <div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file=".github/workflows/oracle-gaps.yml"><code>.github/workflows/oracle-gaps.yml</code></button></div>
-        </li></ul>
+  <p class="muted">仕様・制約の変化は検出されませんでした。</p>
 </section>
     </div>
     <div class="view-panel" id="panel-reading" data-view-panel="reading" role="tabpanel" aria-labelledby="tab-reading">
@@ -893,17 +827,10 @@
               </div>
               <p class="starting-point-reason">Lists which changes run, skip or fail the check.</p>
               
-            </li><li class="starting-point-card" data-source="ai">
-              <div class="starting-point-card-head">
-                <button type="button" class="file-link-btn" data-jump-file=".github/workflows/oracle-gaps.yml"><code>.github/workflows/oracle-gaps.yml</code></button>
-                <span class="diff-stat"><span class="diff-add">+2</span><span class="diff-del">-1</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:67%"></span><span class="diff-bar-del" style="width:33%"></span></span></span>
-              </div>
-              <p class="starting-point-reason">Shows where the core count reaches every full run, including the nightly one.</p>
-              
             </li></ul>
 </div>
   <div class="subsection" id="included-files">
-    <h3>対象ファイル一覧 (4)</h3>
+    <h3>対象ファイル一覧 (3)</h3>
     <div class="toolbar">
       <input type="search" class="search-input" data-file-search placeholder="ファイルパスや要約で絞り込み…" aria-label="ファイルパスや要約で絞り込み…">
       <div class="filter-group" role="group">
@@ -926,24 +853,15 @@
             <th>振る舞い・役割の要約</th>
           </tr>
         </thead>
-        <tbody><tr data-file-row data-file-path=".github/workflows/oracle-gaps.yml" data-file-dir=".github/workflows" data-file-summary="Runs the gap check with as many contexts as the runner has cores." data-starting-point="true" data-has-risk="true">
-        <td>
-          <code>.github/workflows/oracle-gaps.yml</code>
-          <span class="mini-pill mini-pill-priority">起点</span>
-          <span class="mini-pill mini-pill-risk">リスクあり</span>
-        </td>
-        <td><span class="file-status file-status-modified">modified</span></td>
-        <td><span class="diff-stat"><span class="diff-add">+2</span><span class="diff-del">-1</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:67%"></span><span class="diff-bar-del" style="width:33%"></span></span></span></td>
-        <td><span data-source="ai">Runs the gap check with as many contexts as the runner has cores.</span></td>
-      </tr><tr data-file-row data-file-path="docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md" data-file-dir="docs/adr" data-file-summary="Records the narrower scope, the parallelism, the alternatives not taken and the known limit of the import search." data-starting-point="false" data-has-risk="true">
+        <tbody><tr data-file-row data-file-path="docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md" data-file-dir="docs/adr" data-file-summary="Records the narrower scope, the alternatives not taken, including higher parallelism, and the known limit of the import search." data-starting-point="false" data-has-risk="true">
         <td>
           <code>docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md</code>
           
           <span class="mini-pill mini-pill-risk">リスクあり</span>
         </td>
         <td><span class="file-status file-status-added">added</span></td>
-        <td><span class="diff-stat"><span class="diff-add">+28</span><span class="diff-del">-0</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:100%"></span><span class="diff-bar-del" style="width:0%"></span></span></span></td>
-        <td><span data-source="ai">Records the narrower scope, the parallelism, the alternatives not taken and the known limit of the import search.</span></td>
+        <td><span class="diff-stat"><span class="diff-add">+26</span><span class="diff-del">-0</span><span class="diff-bar" aria-hidden="true"><span class="diff-bar-add" style="width:100%"></span><span class="diff-bar-del" style="width:0%"></span></span></span></td>
+        <td><span data-source="ai">Records the narrower scope, the alternatives not taken, including higher parallelism, and the known limit of the import search.</span></td>
       </tr><tr data-file-row data-file-path="scripts/gaps-affected.mjs" data-file-dir="scripts" data-file-summary="Ignores changes to only Behavvy&#39;s version, and counts tests/ only while an oracle imports from it." data-starting-point="true" data-has-risk="true">
         <td>
           <code>scripts/gaps-affected.mjs</code>
@@ -973,7 +891,7 @@
     <div class="view-panel" id="panel-risks" data-view-panel="risks" role="tabpanel" aria-labelledby="tab-risks">
       <section class="card" id="risks">
   <div class="section-head">
-    <h2>リスク・副作用シグナル (2)</h2>
+    <h2>リスク・副作用シグナル (1)</h2>
   </div>
   <div class="toolbar">
     <div class="filter-group" role="group" aria-label="深刻度">
@@ -981,13 +899,13 @@
       <button type="button" class="filter-btn is-active" data-risk-severity-filter="all">すべて</button>
       <button type="button" class="filter-btn" data-risk-severity-filter="high">High (0)</button>
       <button type="button" class="filter-btn" data-risk-severity-filter="medium">Medium (0)</button>
-      <button type="button" class="filter-btn" data-risk-severity-filter="low">Low (2)</button>
+      <button type="button" class="filter-btn" data-risk-severity-filter="low">Low (1)</button>
     </div>
     <div class="filter-group" role="group" aria-label="出所">
       <span class="filter-label">出所:</span>
       <button type="button" class="filter-btn is-active" data-risk-source-filter="all">すべて</button>
       <button type="button" class="filter-btn" data-risk-source-filter="fact">事実 (0)</button>
-      <button type="button" class="filter-btn" data-risk-source-filter="ai">AI 推定 (2)</button>
+      <button type="button" class="filter-btn" data-risk-source-filter="ai">AI 推定 (1)</button>
     </div>
   </div>
   <ul class="risk-list"><li class="risk risk-low" data-risk-item data-severity="low" data-source="ai">
@@ -999,15 +917,6 @@
           </div>
           <p class="risk-detail">An oracle that reaches a test helper through a computed path, or through a file outside oracles/, does not bring tests/ back into scope. A gap from such a change would first show in the nightly run.</p>
           <div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file="scripts/gaps-affected.mjs"><code>scripts/gaps-affected.mjs</code></button> <button type="button" class="evidence-chip" data-jump-file="docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md"><code>docs/adr/0050-skip-gap-runs-for-releases-and-test-helpers.md</code></button></div>
-        </li><li class="risk risk-low" data-risk-item data-severity="low" data-source="ai">
-          <div class="risk-head">
-            <span class="badge badge-ai" data-source="ai">AI 推定</span>
-            <span class="sev-pill sev-low">LOW</span>
-            <span class="kind-pill">performance</span>
-            <strong>The gain on the CI runner is not measured</strong>
-          </div>
-          <p class="risk-detail">Checking one source file went from 169 s to 121 s with 4 contexts instead of 2 on a 20-core machine. With 4 contexts on a 4-core runner each mutant has less spare CPU, so the gain can be smaller.</p>
-          <div class="evidence"><span class="evidence-label">根拠:</span> <button type="button" class="evidence-chip" data-jump-file=".github/workflows/oracle-gaps.yml"><code>.github/workflows/oracle-gaps.yml</code></button></div>
         </li></ul>
   <p class="muted empty-notice" data-risk-empty hidden>条件に一致する項目はありません。</p>
 </section>
