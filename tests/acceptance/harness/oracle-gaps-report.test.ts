@@ -77,13 +77,16 @@ beforeEach(() => {
 
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-async function report(result: string, log?: string): Promise<void> {
-  const logPath = path.join(dir, "gaps.log");
-  if (log !== undefined) writeFileSync(logPath, log);
+// Each log is that of a failed shard. A shard can fail without leaving one.
+async function report(result: string, ...logs: Array<string>): Promise<void> {
+  const logPaths = Array.from({ length: 3 }, (_, i) => path.join(dir, `gaps-${i + 1}.log`));
+  logs.forEach((log, i) => {
+    writeFileSync(logPaths[i] as string, log);
+  });
   const { reportGaps } = await import(SCRIPT);
   await reportGaps({
     result,
-    logPath,
+    logPaths,
     fetch: fakeFetch,
     env: {
       GITHUB_API_URL: "https://api.github.test",
@@ -129,8 +132,18 @@ describe("the report of a full oracle-gaps run on main", () => {
     expect(issues[0]?.body).toContain("bad1234");
   });
 
+  it("shows every failed shard, both one with gaps and one that broke off", async () => {
+    await report("failure", "oracle-gaps: gap src/a.ts:M1 survived\n", "out of memory\n");
+    expect(issues[0]?.body).toContain("gaps-1.log");
+    expect(issues[0]?.body).toContain("src/a.ts:M1");
+    expect(issues[0]?.body).toContain("gaps-2.log");
+    expect(issues[0]?.body).toContain("out of memory");
+    expect(issues[0]?.body).not.toContain("gaps-3.log");
+  });
+
   it("keeps the issue within GitHub's size limit however many gaps there are", async () => {
-    await report("failure", `oracle-gaps: gap ${"x".repeat(4000)}\n`.repeat(1000));
+    const log = `oracle-gaps: gap ${"x".repeat(4000)}\n`.repeat(1000);
+    await report("failure", log, log, log);
     expect(issues[0]?.body.length).toBeLessThan(65_536);
     expect(issues[0]?.body).toContain("https://github.com/o/r/actions/runs/77");
   });
