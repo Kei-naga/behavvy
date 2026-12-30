@@ -20,6 +20,16 @@ function write(file: string, content: string): void {
   writeFileSync(path.join(repo, file), content);
 }
 
+function writeManifests(version: string, vitest: string): void {
+  const devDependencies = { vitest };
+  write("package.json", JSON.stringify({ name: "a", version, devDependencies }));
+  const packages = {
+    "": { name: "a", version, devDependencies },
+    "node_modules/vitest": { version: vitest },
+  };
+  write("package-lock.json", JSON.stringify({ name: "a", version, packages }));
+}
+
 function commitAll(): void {
   git("add", "-A");
   git("commit", "-q", "-m", "change");
@@ -35,6 +45,7 @@ beforeEach(() => {
   git("init", "-q");
   write("oracles/a.oracle.test.ts", 'x({ owns: ["src/owned.ts", "src/part.ts#only"] });\n');
   for (const file of ["src/owned.ts", "src/part.ts", "src/free.ts"]) write(file, "one\n");
+  writeManifests("1.0.0", "5.0.0");
   commitAll();
 });
 
@@ -47,13 +58,10 @@ describe("oracle-gaps on a pull request", () => {
     "oracles/model.ts",
     "oracles/mutants/a.json",
     "oracles/日本語.ts",
-    "tests/support/world.ts",
     "scripts/run-gaps.mjs",
     "scripts/owned-sources.mjs",
     "vitest.oracle.config.ts",
     "tsconfig.json",
-    "package.json",
-    "package-lock.json",
     ".github/workflows/oracle-gaps.yml",
   ])("runs when %s changes, whatever else changes with it", (file) => {
     write(file, "two\n");
@@ -67,11 +75,44 @@ describe("oracle-gaps on a pull request", () => {
     "src/owned.ts.md",
     "docs/adr/0001.md",
     "tests/acceptance/a.test.ts",
+    "tests/support/world.ts",
     "scripts/other.mjs",
   ])("does not run when only %s changes", (file) => {
     write(file, "two\n");
     commitAll();
     expect(run()).toMatchObject({ status: 0, out: "affected=false" });
+  });
+
+  it("runs when a test helper changes that an oracle imports", () => {
+    write("oracles/model.ts", 'import { world } from "../tests/support/world.js";\n');
+    commitAll();
+    write("tests/support/world.ts", "two\n");
+    commitAll();
+    expect(run()).toMatchObject({ status: 0, out: "affected=true" });
+  });
+
+  it("does not run when a release changes only the version of the package", () => {
+    writeManifests("1.0.1", "5.0.0");
+    commitAll();
+    expect(run()).toMatchObject({ status: 0, out: "affected=false" });
+  });
+
+  it.each(["package.json", "package-lock.json"])(
+    "runs when the version of a dependency changes in %s, even in a release",
+    (file) => {
+      writeManifests("1.0.1", "5.0.1");
+      git("add", file);
+      git("commit", "-q", "-m", "change");
+      expect(run()).toMatchObject({ status: 0, out: "affected=true" });
+    },
+  );
+
+  it("fails instead of skipping the check when a manifest cannot be read", () => {
+    write("package.json", "not json");
+    commitAll();
+    const result = run();
+    expect(result.status).not.toBe(0);
+    expect(result.out).toBe("");
   });
 
   it("runs when an owned file is renamed away", () => {
